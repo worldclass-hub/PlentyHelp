@@ -1,0 +1,646 @@
+{% extends 'base.html' %}
+{% block title %}Taking Exam - EMIFORPHS CBT{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center h-[calc(100vh-130px)] w-full py-2">
+    <div class="glass-card rounded-xl overflow-hidden max-w-6xl w-full p-4">
+
+        <!-- Exam Header -->
+        <div class="flex items-center justify-between mb-2 pb-2 border-b border-white/10">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-bold text-teal-300 bg-teal-500/20 px-2 py-0.5 rounded-full border border-teal-500/20">
+                        Q{{ current_position|add:1 }}/{{ total_questions }}
+                    </span>
+                    <span class="text-[8px] text-white/40">{{ exam.subject.name }}</span>
+                </div>
+                <div class="flex items-center gap-3 text-[10px] text-white/40">
+                    <span><i class="fas fa-check-circle mr-1 text-emerald-400"></i>Answered: <span id="answered-count-display">{{ answers_count }}</span></span>
+                    <span><i class="fas fa-circle mr-1 text-white/20"></i>Unanswered: <span id="unanswered-count-display">{{ total_questions|add:answers_count|add:"-" }}</span></span>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <div class="text-[10px] text-white/40">Time Remaining</div>
+                    <div id="timer" class="text-xl font-bold text-teal-300 tabular-nums">--:--</div>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <button type="button" onclick="finishExam()" 
+                            class="bg-emerald-500/70 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-[10px] font-medium transition duration-200">
+                        <i class="fas fa-check mr-1"></i>Finish
+                    </button>
+                    <button onclick="quitExam()" 
+                            class="bg-red-500/50 hover:bg-red-500 text-white px-3 py-0.5 rounded-lg text-[8px] font-medium transition duration-200">
+                        <i class="fas fa-times mr-1"></i>Quit
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mb-2">
+            <div id="progress-bar" class="h-full rounded-full bg-teal-500 transition-all duration-500" style="width: {{ progress }}%;"></div>
+        </div>
+
+        <!-- ============================================================
+        MOBILE QUESTION NAVIGATOR - Shows numbers in a scrollable row
+        ============================================================ -->
+        <div class="md:hidden mb-3">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-[8px] text-white/40">Jump to question:</span>
+                <span class="text-[8px] text-white/40">
+                    <span class="text-teal-300">{{ answers_count }}</span> answered
+                </span>
+            </div>
+            <div class="flex gap-1 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-teal-500/30 scrollbar-track-transparent" id="mobile-question-nav">
+                {% for q in questions_data %}
+                    <a href="?q={{ q.position }}" 
+                       class="mobile-q-btn flex-shrink-0 w-7 h-7 rounded text-[8px] font-bold flex items-center justify-center transition-all duration-200
+                              {% if q.position == current_position %}ring-2 ring-teal-400 scale-110 shadow-lg shadow-teal-500/30{% endif %}
+                              {% if q.answered %}bg-teal-500/60 text-white border border-teal-400/50{% else %}bg-white/10 text-white/60 border border-white/10 hover:bg-white/20{% endif %}"
+                       title="Question {{ q.number }} - {% if q.answered %}Answered{% else %}Unanswered{% endif %}">
+                        {{ q.number }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ============================================================
+        MAIN CONTENT: Sidebar + Question
+        ============================================================ -->
+        <div class="flex gap-3">
+            
+            <!-- ============================================================
+            LEFT SIDEBAR - Desktop only (hidden on mobile)
+            ============================================================ -->
+            <div class="hidden md:block w-48 flex-shrink-0">
+                <div class="bg-white/5 border border-white/10 rounded-lg p-2 max-h-[calc(100vh-350px)] overflow-y-auto">
+                    <h4 class="text-[8px] font-bold text-white/40 uppercase tracking-wider mb-2 text-center">
+                        Questions
+                        <span class="text-[7px] text-white/30">({{ total_questions }} total)</span>
+                    </h4>
+                    
+                    <div class="grid grid-cols-5 gap-0.5" id="question-grid">
+                        {% for q in questions_data %}
+                            <a href="?q={{ q.position }}" 
+                               id="q-btn-{{ q.position }}"
+                               class="question-nav-btn w-6 h-6 rounded text-[8px] font-bold flex items-center justify-center transition-all duration-200
+                                      {% if q.position == current_position %}ring-2 ring-teal-400 scale-110 shadow-lg shadow-teal-500/30{% endif %}
+                                      {% if q.answered %}bg-teal-500/60 text-white border border-teal-400/50{% else %}bg-white/10 text-white/60 border border-white/10 hover:bg-white/20{% endif %}"
+                               data-answered="{{ q.answered|yesno:'true,false' }}"
+                               title="Question {{ q.number }} - {% if q.answered %}Answered{% else %}Unanswered{% endif %}">
+                                {{ q.number }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Legend with Counts -->
+                <div class="mt-2 flex items-center justify-between text-[8px] text-white/40">
+                    <div class="flex items-center gap-3">
+                        <span class="flex items-center gap-1">
+                            <span class="w-3 h-3 rounded bg-teal-500/60 border border-teal-400/50"></span> 
+                            <span id="sidebar-answered-count">{{ answers_count }}</span>
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <span class="w-3 h-3 rounded bg-white/10 border border-white/10"></span> 
+                            <span id="sidebar-unanswered-count">{{ total_questions|add:answers_count|add:"-" }}</span>
+                        </span>
+                    </div>
+                    <span class="text-[7px] text-white/20">Total: {{ total_questions }}</span>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RIGHT SIDE - Question
+            ============================================================ -->
+            <div class="flex-1 min-w-0">
+                
+                <!-- Question Form -->
+                <form id="question-form" method="post" action="{% url 'student_portal:submit_exam' attempt.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="question_id" value="{{ question.id }}">
+                    <input type="hidden" name="current_position" value="{{ current_position }}">
+                    <input type="hidden" name="finish" id="finish-flag" value="false">
+                    
+                    <div class="bg-white/5 border border-white/10 rounded-lg p-4 mb-3">
+                        <div class="flex items-start gap-2">
+                            <span class="text-[10px] font-bold text-teal-300 bg-teal-500/20 px-2 py-0.5 rounded-full border border-teal-500/20 flex-shrink-0">
+                                Q{{ current_position|add:1 }}
+                            </span>
+                            <div class="flex-1">
+                                <p class="text-sm text-white mb-3">{{ question.text }}</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                                    {% for option in options %}
+                                        <label class="flex items-center gap-2 p-2 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-all duration-200 cursor-pointer text-xs text-white/80">
+                                            <input type="radio" name="answer" value="{{ option.label }}" 
+                                                   class="w-3 h-3 text-teal-500 focus:ring-teal-500"
+                                                   {% if selected_answer == option.label %}checked{% endif %}
+                                                   data-question="{{ question.id }}">
+                                            <span class="font-medium text-teal-300">{{ option.label }}.</span>
+                                            <span>{{ option.text }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Navigation Buttons -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-[10px] text-white/40">
+                        Question {{ current_position|add:1 }} of {{ total_questions }}
+                    </div>
+                    <div class="flex gap-2">
+                        {% if current_position > 0 %}
+                            <button type="button" id="prev-button" onclick="goToPrevious()" 
+                                    class="bg-white/10 hover:bg-white/20 text-white px-4 py-1.5 rounded-lg text-[10px] font-medium transition duration-200">
+                                <i class="fas fa-arrow-left mr-1"></i>Previous
+                            </button>
+                        {% endif %}
+                        
+                        {% if not is_last %}
+                            <button type="button" onclick="submitAnswer()" 
+                                    class="btn-primary text-white px-4 py-1.5 rounded-lg text-[10px] font-medium transition duration-200 shadow-lg shadow-teal-500/25">
+                                Next <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        {% else %}
+                            <button type="button" onclick="finishExam()" 
+                                    class="bg-emerald-500/70 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-[10px] font-medium transition duration-200">
+                                <i class="fas fa-check mr-1"></i>Finish Exam
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form for quitting -->
+<form id="quit-form" method="post" action="{% url 'student_portal:quit_exam' attempt.id %}" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+    // ============================================================
+    // TIMER
+    // ============================================================
+    let timeLeft = parseInt(sessionStorage.getItem('school_exam_time_left'));
+    const totalTime = {{ duration_minutes }} * 60;
+    
+    if (isNaN(timeLeft) || timeLeft <= 0) {
+        timeLeft = totalTime;
+        sessionStorage.setItem('school_exam_time_left', timeLeft);
+        sessionStorage.setItem('school_exam_total_time', totalTime);
+    }
+    
+    const storedTotal = parseInt(sessionStorage.getItem('school_exam_total_time'));
+    if (storedTotal !== totalTime) {
+        timeLeft = totalTime;
+        sessionStorage.setItem('school_exam_time_left', timeLeft);
+        sessionStorage.setItem('school_exam_total_time', totalTime);
+    }
+    
+    let timerInterval = null;
+    
+    function startTimer() {
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                sessionStorage.removeItem('school_exam_time_left');
+                alert('Time is up! Your exam will be submitted automatically.');
+                finishExam();
+                return;
+            }
+            timeLeft--;
+            sessionStorage.setItem('school_exam_time_left', timeLeft);
+        }
+        
+        timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+    }
+    
+    function clearTimer() {
+        clearInterval(timerInterval);
+        sessionStorage.removeItem('school_exam_time_left');
+        sessionStorage.removeItem('school_exam_total_time');
+    }
+
+    // ============================================================
+    // UPDATE PROGRESS - FIXED: Uses server data
+    // ============================================================
+    function updateProgress() {
+        // Fetch progress from server
+        fetch("{% url 'student_portal:get_progress' attempt.id %}")
+            .then(response => response.json())
+            .then(data => {
+                const answered = data.answered || 0;
+                const total = data.total || {{ total_questions }};
+                const unanswered = total - answered;
+                
+                console.log(`📊 Progress from server: ${answered}/${total} answered, ${unanswered} unanswered`);
+                
+                // 1. Update the answered count display (top header)
+                const answeredDisplay = document.getElementById('answered-count-display');
+                if (answeredDisplay) {
+                    answeredDisplay.textContent = answered;
+                }
+                
+                // 2. Update the unanswered count display (top header)
+                const unansweredDisplay = document.getElementById('unanswered-count-display');
+                if (unansweredDisplay) {
+                    unansweredDisplay.textContent = unanswered;
+                }
+                
+                // 3. Update sidebar answered count
+                const sidebarAnswered = document.getElementById('sidebar-answered-count');
+                if (sidebarAnswered) {
+                    sidebarAnswered.textContent = answered;
+                }
+                
+                // 4. Update sidebar unanswered count
+                const sidebarUnanswered = document.getElementById('sidebar-unanswered-count');
+                if (sidebarUnanswered) {
+                    sidebarUnanswered.textContent = unanswered;
+                }
+                
+                // 5. Update progress bar
+                const progressBar = document.getElementById('progress-bar');
+                if (progressBar) {
+                    const percentage = (answered / total) * 100;
+                    progressBar.style.width = Math.min(percentage, 100) + '%';
+                    
+                    // Change color based on progress
+                    if (percentage >= 80) {
+                        progressBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-500';
+                    } else if (percentage >= 40) {
+                        progressBar.className = 'h-full rounded-full bg-yellow-500 transition-all duration-500';
+                    } else {
+                        progressBar.className = 'h-full rounded-full bg-teal-500 transition-all duration-500';
+                    }
+                }
+                
+                // 6. Update hidden data for warning modal
+                const hiddenAnswered = document.getElementById('exam-answered-count');
+                const hiddenTotal = document.getElementById('exam-total-questions');
+                const hiddenUnanswered = document.getElementById('exam-unanswered-count');
+                
+                if (hiddenAnswered) hiddenAnswered.textContent = answered;
+                if (hiddenTotal) hiddenTotal.textContent = total;
+                if (hiddenUnanswered) hiddenUnanswered.textContent = unanswered;
+            })
+            .catch(error => {
+                console.error('❌ Error fetching progress:', error);
+                // Fallback: use the server-rendered values
+                const answered = {{ answers_count }};
+                const total = {{ total_questions }};
+                const unanswered = total - answered;
+                
+                document.getElementById('answered-count-display').textContent = answered;
+                document.getElementById('unanswered-count-display').textContent = unanswered;
+                document.getElementById('sidebar-answered-count').textContent = answered;
+                document.getElementById('sidebar-unanswered-count').textContent = unanswered;
+                
+                const progressBar = document.getElementById('progress-bar');
+                if (progressBar) {
+                    const percentage = (answered / total) * 100;
+                    progressBar.style.width = Math.min(percentage, 100) + '%';
+                }
+            });
+    }
+
+    // ============================================================
+    // RADIO BUTTON - AUTO SAVE VIA AJAX
+    // ============================================================
+    document.querySelectorAll('input[name="answer"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const questionId = {{ question.id }};
+            const answer = this.value;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            console.log(`📝 Radio changed: Question ${questionId}, Answer: ${answer}`);
+            
+            // Save via AJAX
+            fetch("{% url 'student_portal:save_answer' attempt.id %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: `question_id=${questionId}&answer=${answer}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('✅ Answer saved:', questionId, answer);
+                    // Update progress from server
+                    updateProgress();
+                } else {
+                    console.error('❌ Save failed:', data);
+                }
+            })
+            .catch(error => console.error('❌ Error saving answer:', error));
+        });
+    });
+
+    // ============================================================
+    // SUBMIT ANSWER - Moves to next
+    // ============================================================
+    function submitAnswer() {
+        const selected = document.querySelector('input[name="answer"]:checked');
+        if (!selected) {
+            alert('Please select an answer before proceeding.');
+            return;
+        }
+        // Set finish flag to false (just go to next question)
+        document.getElementById('finish-flag').value = 'false';
+        document.getElementById('question-form').submit();
+    }
+
+    // ============================================================
+    // GO TO PREVIOUS - Saves answer then navigates back
+    // ============================================================
+    function goToPrevious() {
+        const selected = document.querySelector('input[name="answer"]:checked');
+        const questionId = {{ question.id }};
+        const answer = selected ? selected.value : '';
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const previousUrl = "?q={{ current_position|add:-1 }}";
+        
+        const prevBtn = document.getElementById('prev-button');
+        
+        if (answer) {
+            if (prevBtn) {
+                prevBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Saving...';
+                prevBtn.disabled = true;
+            }
+            
+            fetch("{% url 'student_portal:save_answer' attempt.id %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: `question_id=${questionId}&answer=${answer}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('✅ Answer saved successfully, navigating back...');
+                    window.location.href = previousUrl;
+                } else {
+                    throw new Error('Save failed');
+                }
+            })
+            .catch(error => {
+                console.error('Error saving answer:', error);
+                if (prevBtn) {
+                    prevBtn.innerHTML = '<i class="fas fa-arrow-left mr-1"></i>Previous';
+                    prevBtn.disabled = false;
+                }
+                if (confirm('⚠️ There was an issue saving your answer. Do you want to continue to the previous question anyway?')) {
+                    window.location.href = previousUrl;
+                }
+            });
+        } else {
+            console.log('No answer selected, navigating back directly');
+            window.location.href = previousUrl;
+        }
+    }
+
+    // ============================================================
+    // FINISH EXAM - Always checks for unanswered questions
+    // ============================================================
+    function finishExam() {
+        // Get latest progress from server first
+        fetch("{% url 'student_portal:get_progress' attempt.id %}")
+            .then(response => response.json())
+            .then(data => {
+                const answered = data.answered || 0;
+                const total = data.total || {{ total_questions }};
+                const unanswered = total - answered;
+                
+                console.log(`📊 Progress: ${answered}/${total} answered, ${unanswered} unanswered`);
+                
+                if (unanswered > 0) {
+                    const confirmSubmit = confirm(
+                        `⚠️ You have ${unanswered} unanswered question(s) out of ${total}.\n\n` +
+                        `✅ Answered: ${answered}\n` +
+                        `❌ Unanswered: ${unanswered}\n\n` +
+                        'Are you sure you want to finish?'
+                    );
+                    if (!confirmSubmit) {
+                        console.log('❌ Submission cancelled by user');
+                        return;
+                    }
+                } else {
+                    const confirmSubmit = confirm(
+                        `✅ You have answered all ${total} questions!\n\n` +
+                        'Are you ready to submit your exam?'
+                    );
+                    if (!confirmSubmit) {
+                        console.log('❌ Submission cancelled by user');
+                        return;
+                    }
+                }
+                
+                console.log('✅ Submitting exam...');
+                clearTimer();
+                
+                // Set finish flag to true and submit the question form
+                const form = document.getElementById('question-form');
+                const finishFlag = document.getElementById('finish-flag');
+                if (finishFlag) {
+                    finishFlag.value = 'true';
+                }
+                
+                form.submit();
+            })
+            .catch(error => {
+                console.error('❌ Error checking progress:', error);
+                // Fallback: use server-rendered values
+                const answered = {{ answers_count }};
+                const total = {{ total_questions }};
+                const unanswered = total - answered;
+                
+                if (unanswered > 0) {
+                    const confirmSubmit = confirm(
+                        `⚠️ You have ${unanswered} unanswered question(s) out of ${total}.\n\n` +
+                        `✅ Answered: ${answered}\n` +
+                        `❌ Unanswered: ${unanswered}\n\n` +
+                        'Are you sure you want to finish?'
+                    );
+                    if (!confirmSubmit) {
+                        return;
+                    }
+                }
+                
+                clearTimer();
+                const form = document.getElementById('question-form');
+                const finishFlag = document.getElementById('finish-flag');
+                if (finishFlag) {
+                    finishFlag.value = 'true';
+                }
+                form.submit();
+            });
+    }
+
+    // ============================================================
+    // QUIT EXAM
+    // ============================================================
+    function quitExam() {
+        fetch("{% url 'student_portal:get_progress' attempt.id %}")
+            .then(response => response.json())
+            .then(data => {
+                const answered = data.answered || 0;
+                const total = data.total || {{ total_questions }};
+                const unanswered = total - answered;
+                
+                const confirmQuit = confirm(
+                    `⚠️ You are about to quit this exam!\n\n` +
+                    `✅ Answered: ${answered}\n` +
+                    `❌ Unanswered: ${unanswered}\n\n` +
+                    'Your progress will be saved and you will see your performance analysis.\n\n' +
+                    'Are you sure you want to quit?'
+                );
+                if (confirmQuit) {
+                    clearTimer();
+                    document.getElementById('quit-form').submit();
+                }
+            })
+            .catch(() => {
+                const confirmQuit = confirm(
+                    'Are you sure you want to quit this exam?\n\n' +
+                    'Your current progress will be saved and you will see your performance analysis.'
+                );
+                if (confirmQuit) {
+                    clearTimer();
+                    document.getElementById('quit-form').submit();
+                }
+            });
+    }
+
+    // ============================================================
+    // KEYBOARD SHORTCUTS
+    // ============================================================
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            submitAnswer();
+        }
+        if (e.key === 'Escape') {
+            quitExam();
+        }
+    });
+
+    // ============================================================
+    // START EXAM
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        startTimer();
+        
+        // Initial progress update from server
+        setTimeout(function() {
+            updateProgress();
+        }, 200);
+        
+        // Update progress every 5 seconds
+        setInterval(updateProgress, 5000);
+        
+        console.log('✅ School exam started');
+        console.log('⌨️ Enter=Submit Answer | ESC=Quit');
+        console.log('📊 Total Questions: {{ total_questions }}');
+        console.log('📊 Initial Answered: {{ answers_count }}');
+        console.log('⏱️ Time remaining: ' + Math.floor(timeLeft / 60) + ':' + String(timeLeft % 60).padStart(2, '0'));
+    });
+</script>
+
+<!-- ============================================================
+STYLES
+============================================================ -->
+<style>
+    .question-nav-btn {
+        transition: all 0.2s ease;
+    }
+    .question-nav-btn:hover {
+        transform: scale(1.1);
+    }
+    
+    /* Mobile question navigator scrollbar */
+    #mobile-question-nav {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(13, 148, 136, 0.3) transparent;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    #mobile-question-nav::-webkit-scrollbar {
+        height: 2px;
+    }
+    
+    #mobile-question-nav::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    
+    #mobile-question-nav::-webkit-scrollbar-thumb {
+        background: rgba(13, 148, 136, 0.3);
+        border-radius: 10px;
+    }
+    
+    .mobile-q-btn {
+        transition: all 0.2s ease;
+        min-width: 28px;
+        min-height: 28px;
+    }
+    .mobile-q-btn:hover {
+        transform: scale(1.1);
+    }
+    
+    .glass-card {
+        background: rgba(15, 23, 42, 0.75) !important;
+        backdrop-filter: blur(40px) !important;
+        -webkit-backdrop-filter: blur(40px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6) !important;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+        transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #0f766e, #064e3b);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(13, 148, 136, 0.4);
+    }
+    
+    .max-h-\[calc\(100vh-350px\)\]::-webkit-scrollbar {
+        width: 2px;
+    }
+    .max-h-\[calc\(100vh-350px\)\]::-webkit-scrollbar-thumb {
+        background: rgba(13, 148, 136, 0.4);
+        border-radius: 10px;
+    }
+    
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+</style>
+
+<!-- ============================================================
+HIDDEN DATA FOR WARNING MODAL - ACCURATE COUNTS
+============================================================ -->
+<div style="display: none;">
+    <span id="exam-answered-count">{{ answers_count }}</span>
+    <span id="exam-total-questions">{{ total_questions }}</span>
+    <span id="exam-unanswered-count">{{ total_questions|add:answers_count|add:"-" }}</span>
+</div>
+
+{% endblock %}

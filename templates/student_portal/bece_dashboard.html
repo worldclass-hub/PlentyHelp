@@ -1,0 +1,554 @@
+{% extends 'base.html' %}
+{% block title %}BECE Dashboard - EMIFORPHS CBT{% endblock %}
+
+{% block content %}
+<div class="bece-dashboard-wrapper">
+    
+    <!-- HERO SECTION (solid background) -->
+    <div class="dashboard-hero">
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge"><i class="fas fa-star"></i> BECE Preparation</div>
+                <h1 class="hero-title">📚 BECE <span class="hero-highlight">Exam</span></h1>
+                <p class="hero-subtitle">Select your subjects and exam type to begin your <strong>Basic Education Certificate Examination</strong> practice</p>
+            </div>
+            <div class="hero-right">
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <span class="hero-stat-number">{{ subjects|length }}</span>
+                        <span class="hero-stat-label">Subjects Available</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-number">{{ available_years|length }}</span>
+                        <span class="hero-stat-label">Years Available</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-glow"></div>
+    </div>
+
+    <!-- MAIN FORM CARD (solid, non-transparent) -->
+    <div class="main-card">
+        <form method="post" action="{% url 'student_portal:start_bece_exam' %}" id="beceForm">
+            {% csrf_token %}
+            
+            <!-- unified selection box -->
+            <div class="selection-box">
+                <!-- SUBJECTS -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon"><i class="fas fa-book-open"></i></div>
+                        <div class="section-header-content">
+                            <h3 class="section-title">Select Subjects</h3>
+                            <p class="section-subtitle">Click to open modal & pick subjects</p>
+                        </div>
+                        <div class="section-badge"><span id="selected-count">0</span> selected</div>
+                    </div>
+                    <div class="subjects-modal-trigger" id="subjectModalTrigger">
+                        <div class="trigger-content">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Click to select subjects</span>
+                            <span class="trigger-badge" id="subjectTriggerBadge">0 subjects</span>
+                        </div>
+                    </div>
+                    <!-- hidden checkboxes for tracking -->
+                    <div style="display:none;">
+                        {% for subject in subjects %}
+                            <label class="subject-card" data-subject-id="{{ subject.id }}">
+                                <input type="checkbox" name="subjects" value="{{ subject.id }}" class="subject-checkbox">
+                                <span class="subject-card-name">{{ subject.name }}</span>
+                                <span class="subject-card-count">{{ subject.question_count|default:0 }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- YEAR -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon years-icon"><i class="fas fa-calendar-alt"></i></div>
+                        <div class="section-header-content">
+                            <h3 class="section-title">Select Year</h3>
+                            <p class="section-subtitle">Click to open modal & pick year</p>
+                        </div>
+                        <div class="section-badge year-badge"><span id="year-count">0</span> selected</div>
+                    </div>
+                    <div class="years-modal-trigger" id="yearModalTrigger">
+                        <div class="trigger-content">
+                            <i class="fas fa-calendar-plus"></i>
+                            <span>Click to select year</span>
+                            <span class="trigger-badge" id="yearTriggerBadge">0 years</span>
+                        </div>
+                    </div>
+                    <div style="display:none;">
+                        {% for year in available_years %}
+                            <label class="year-chip" data-year="{{ year }}">
+                                <input type="checkbox" name="years" value="{{ year }}" class="year-checkbox">
+                                <span>{{ year }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- EXAM TYPE - UPDATED: Both Objective and Theory -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon type-icon"><i class="fas fa-list-ul"></i></div>
+                        <div class="section-header-content">
+                            <h3 class="section-title">Select Exam Type</h3>
+                            <p class="section-subtitle">Choose Objective, Theory, or Both</p>
+                        </div>
+                        <div class="section-badge type-badge"><span id="type-count">0</span> selected</div>
+                    </div>
+                    <div class="examtype-modal-trigger" id="examTypeModalTrigger">
+                        <div class="trigger-content">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>Click to select exam type</span>
+                            <span class="trigger-badge" id="examTypeBadge">Not selected</span>
+                        </div>
+                    </div>
+                    <div style="display:none;">
+                        <label><input type="checkbox" name="exam_type" value="OBJECTIVE" class="exam-type-checkbox"> Objective</label>
+                        <label><input type="checkbox" name="exam_type" value="THEORY" class="exam-type-checkbox"> Theory</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIME ALLOCATION BOX (solid, read-only) -->
+            <div class="time-allocation-box">
+                <div class="time-icon"><i class="fas fa-clock"></i></div>
+                <div class="time-content">
+                    <span class="time-label">Time Allocation</span>
+                    <span class="time-value" id="timeDisplay">—</span>
+                </div>
+                <div class="time-badge" id="subjectCountBadge">0 subjects</div>
+            </div>
+
+            <!-- FOOTER ACTIONS -->
+            <div class="form-actions">
+                <div class="actions-left">
+                    <div class="selection-summary">
+                        <span class="summary-item"><i class="fas fa-book"></i> <span id="selected-count-footer">0</span> Subjects</span>
+                        <span class="summary-divider">•</span>
+                        <span class="summary-item"><i class="fas fa-calendar-alt"></i> <span id="year-count-footer">0</span> Years</span>
+                        <span class="summary-divider">•</span>
+                        <span class="summary-item" id="exam-type-display"><i class="fas fa-question-circle"></i> <span>Not selected</span></span>
+                    </div>
+                </div>
+                <div class="actions-right">
+                    <a href="{% url 'student_portal:available_exams' %}" class="btn-cancel"><i class="fas fa-arrow-left"></i> Cancel</a>
+                    <button type="submit" id="startBtn" class="btn-start" disabled>
+                        <span class="btn-text"><i class="fas fa-play"></i> Start Exam</span>
+                        <span class="btn-loader"><i class="fas fa-spinner fa-spin"></i></span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL (solid, beautiful) -->
+<div class="modal-overlay" id="selectionModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modalTitle">Select</h3>
+            <button class="modal-close" id="modalCloseBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button class="modal-btn modal-cancel" id="modalCancelBtn">Cancel</button>
+            <button class="modal-btn modal-confirm" id="modalConfirmBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- STYLES -->
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { background:#0b1120; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height:100vh; }
+
+    .bece-dashboard-wrapper {
+        min-height:100vh; padding:20px; max-width:1100px; margin:0 auto;
+        display:flex; flex-direction:column; gap:20px;
+    }
+
+    .dashboard-hero {
+        position:relative; background: linear-gradient(145deg, #1e293b, #0f172a);
+        border:1px solid #2d3a4f; border-radius:24px; padding:28px 32px; overflow:hidden; flex-shrink:0;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    .hero-glow { position:absolute; top:-40%; right:-10%; width:350px; height:350px; background:radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%); border-radius:50%; pointer-events:none; }
+    .hero-content { display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1; flex-wrap:wrap; gap:16px; }
+    .hero-left { flex:1; min-width:200px; }
+    .hero-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 14px; border-radius:30px; background:#2d3a4f; border:1px solid #4b5a73; font-size:10px; font-weight:600; color:#a5b4fc; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px; }
+    .hero-badge i { color:#fbbf24; font-size:8px; }
+    .hero-title { font-size:30px; font-weight:800; color:#f1f5f9; margin:0 0 4px; line-height:1.2; letter-spacing:-0.5px; }
+    .hero-highlight { background:linear-gradient(135deg, #a5b4fc, #818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-subtitle { font-size:14px; color:#94a3b8; line-height:1.5; max-width:500px; }
+    .hero-subtitle strong { color:#e2e8f0; font-weight:600; }
+    .hero-right { flex-shrink:0; }
+    .hero-stats { display:flex; align-items:center; gap:20px; background:#1e293b; border:1px solid #334155; border-radius:16px; padding:12px 24px; }
+    .hero-stat { text-align:center; }
+    .hero-stat-number { display:block; font-size:24px; font-weight:700; color:#a5b4fc; line-height:1.2; }
+    .hero-stat-label { font-size:9px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; }
+    .hero-stat-divider { width:1px; height:30px; background:#334155; }
+
+    .main-card {
+        background:#1e293b; border-radius:24px; padding:28px 32px; flex:1;
+        border:1px solid #2d3a4f; box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+
+    .selection-box { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; margin-bottom:24px; }
+    .form-section { background:#0f172a; border-radius:18px; padding:18px 20px; border:1px solid #2d3a4f; transition:border-color 0.2s; }
+    .form-section:hover { border-color:#4b5a73; }
+    .section-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+    .section-icon { width:34px; height:34px; border-radius:12px; background:#2d3a4f; border:1px solid #4b5a73; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .section-icon i { color:#a5b4fc; font-size:15px; }
+    .section-icon.years-icon i { color:#fcd34d; }
+    .section-icon.type-icon i { color:#6ee7b7; }
+    .section-header-content { flex:1; min-width:0; }
+    .section-title { font-size:14px; font-weight:600; color:#f1f5f9; margin:0; line-height:1.2; }
+    .section-subtitle { font-size:10px; color:#64748b; margin:0; }
+    .section-badge { font-size:10px; color:#a5b4fc; background:#2d3a4f; padding:2px 12px; border-radius:20px; border:1px solid #4b5a73; white-space:nowrap; }
+    .section-badge.year-badge { color:#fcd34d; background:#2d3a4f; border-color:#4b5a73; }
+    .section-badge.type-badge { color:#6ee7b7; background:#2d3a4f; border-color:#4b5a73; }
+
+    .subjects-modal-trigger, .years-modal-trigger, .examtype-modal-trigger {
+        background:#0f172a; border:1px dashed #334155; border-radius:14px; padding:14px 16px; cursor:pointer; transition:all 0.25s ease;
+    }
+    .subjects-modal-trigger:hover, .years-modal-trigger:hover, .examtype-modal-trigger:hover {
+        background:#1e293b; border-color:#818cf8; border-style:solid;
+    }
+    .trigger-content { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
+    .trigger-content i { font-size:20px; color:#818cf8; opacity:0.7; }
+    .trigger-content span { font-size:13px; color:#94a3b8; font-weight:400; }
+    .trigger-badge { background:#2d3a4f; padding:3px 14px; border-radius:30px; font-size:11px; color:#e2e8f0; font-weight:500; border:1px solid #4b5a73; }
+
+    .time-allocation-box {
+        display:flex; align-items:center; gap:18px; background:#0f172a; border-radius:18px; padding:16px 24px; margin-bottom:24px;
+        border-left:5px solid #818cf8; border:1px solid #2d3a4f; border-left-width:5px;
+    }
+    .time-icon i { font-size:28px; color:#818cf8; }
+    .time-content { flex:1; }
+    .time-label { display:block; font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; }
+    .time-value { font-size:24px; font-weight:700; color:#f1f5f9; }
+    .time-badge { font-size:13px; background:#2d3a4f; padding:4px 18px; border-radius:30px; color:#e2e8f0; border:1px solid #4b5a73; }
+
+    .form-actions { display:flex; justify-content:space-between; align-items:center; padding-top:20px; border-top:1px solid #2d3a4f; flex-wrap:wrap; gap:14px; }
+    .actions-left { flex:1; min-width:150px; }
+    .selection-summary { display:flex; align-items:center; gap:10px; font-size:11px; color:#64748b; flex-wrap:wrap; }
+    .summary-item { display:inline-flex; align-items:center; gap:5px; color:#94a3b8; }
+    .summary-item i { font-size:10px; color:#4b5a73; }
+    .summary-divider { color:#2d3a4f; }
+    .actions-right { display:flex; gap:10px; flex-shrink:0; }
+    .btn-cancel { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; border-radius:12px; font-size:11px; font-weight:500; color:#94a3b8; background:#0f172a; border:1px solid #2d3a4f; text-decoration:none; transition:all 0.2s; }
+    .btn-cancel:hover { background:#1e293b; color:#e2e8f0; border-color:#4b5a73; }
+    .btn-start { display:inline-flex; align-items:center; gap:8px; padding:10px 24px; border-radius:12px; font-size:12px; font-weight:600; border:none; cursor:pointer; transition:all 0.3s; background:linear-gradient(145deg, #818cf8, #6366f1); color:white; box-shadow:0 4px 16px rgba(99,102,241,0.25); min-width:130px; justify-content:center; }
+    .btn-start:disabled { opacity:0.4; cursor:not-allowed; box-shadow:none; }
+    .btn-start:not(:disabled):hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(99,102,241,0.35); background:linear-gradient(145deg, #6366f1, #4f46e5); }
+    .btn-loader { display:none; }
+    .btn-start.loading .btn-text { display:none; }
+    .btn-start.loading .btn-loader { display:inline-block; }
+
+    .modal-overlay { position:fixed; inset:0; background:rgba(11,17,32,0.85); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:999; padding:20px; }
+    .modal-overlay.active { display:flex; }
+    .modal-box { background:#1e293b; border-radius:28px; max-width:520px; width:100%; max-height:80vh; display:flex; flex-direction:column; border:1px solid #2d3a4f; box-shadow:0 30px 60px rgba(0,0,0,0.7); overflow:hidden; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; padding:18px 24px; border-bottom:1px solid #2d3a4f; background:#0f172a; }
+    .modal-header h3 { color:#f1f5f9; font-size:18px; font-weight:600; }
+    .modal-close { background:none; border:none; color:#64748b; font-size:32px; cursor:pointer; line-height:1; transition:color 0.2s; padding:0 4px; }
+    .modal-close:hover { color:#f1f5f9; }
+    .modal-body { padding:20px 24px; overflow-y:auto; flex:1; background:#0f172a; }
+    .modal-body .option-item { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:14px; background:#1e293b; border:1px solid #2d3a4f; margin-bottom:10px; cursor:pointer; transition:all 0.2s; }
+    .modal-body .option-item:hover { background:#2d3a4f; border-color:#4b5a73; }
+    .modal-body .option-item.selected { background:#2d3a4f; border-color:#818cf8; box-shadow:0 0 0 1px #818cf8; }
+    .modal-body .option-item input[type="checkbox"], .modal-body .option-item input[type="radio"] { accent-color:#818cf8; width:18px; height:18px; cursor:pointer; flex-shrink:0; }
+    .modal-body .option-item label { color:#e2e8f0; font-size:14px; cursor:pointer; flex:1; font-weight:400; }
+    .modal-footer { display:flex; justify-content:flex-end; gap:12px; padding:14px 24px; border-top:1px solid #2d3a4f; background:#0f172a; }
+    .modal-btn { padding:10px 24px; border-radius:12px; font-size:13px; font-weight:500; border:none; cursor:pointer; transition:all 0.2s; }
+    .modal-cancel { background:#2d3a4f; color:#94a3b8; border:1px solid #4b5a73; }
+    .modal-cancel:hover { background:#334155; color:#e2e8f0; }
+    .modal-confirm { background:linear-gradient(145deg, #818cf8, #6366f1); color:white; box-shadow:0 4px 16px rgba(99,102,241,0.2); }
+    .modal-confirm:hover { transform:scale(1.02); box-shadow:0 6px 20px rgba(99,102,241,0.3); }
+
+    @media (max-width: 820px) {
+        .bece-dashboard-wrapper { padding:14px; gap:14px; }
+        .dashboard-hero { padding:20px 22px; }
+        .hero-title { font-size:24px; }
+        .main-card { padding:20px; }
+        .selection-box { grid-template-columns:1fr 1fr; gap:14px; }
+    }
+    @media (max-width: 600px) {
+        .bece-dashboard-wrapper { padding:10px; gap:12px; }
+        .dashboard-hero { padding:16px 18px; border-radius:18px; }
+        .hero-title { font-size:20px; }
+        .hero-subtitle { font-size:12px; }
+        .hero-stats { padding:8px 14px; gap:12px; }
+        .hero-stat-number { font-size:18px; }
+        .main-card { padding:14px 16px; border-radius:18px; }
+        .selection-box { grid-template-columns:1fr; gap:12px; }
+        .time-allocation-box { flex-wrap:wrap; padding:14px 18px; }
+        .time-value { font-size:20px; }
+        .form-actions { flex-direction:column; align-items:stretch; gap:12px; }
+        .actions-right { justify-content:center; flex-wrap:wrap; }
+        .modal-box { max-width:95%; }
+        .modal-body .option-item { padding:10px 14px; }
+    }
+    @media (max-width: 400px) {
+        .hero-title { font-size:17px; }
+        .hero-stats { flex-wrap:wrap; justify-content:center; gap:4px; }
+        .hero-stat-divider { display:none; }
+        .trigger-content span { font-size:11px; }
+        .time-value { font-size:17px; }
+        .btn-start { min-width:100px; padding:8px 16px; font-size:11px; }
+    }
+</style>
+
+<!-- JAVASCRIPT - UPDATED for Both Exam Types -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // DOM refs
+        const subjectCheckboxes = document.querySelectorAll('.subject-checkbox');
+        const yearCheckboxes = document.querySelectorAll('.year-checkbox');
+        const examTypeCheckboxes = document.querySelectorAll('.exam-type-checkbox');
+        const startBtn = document.getElementById('startBtn');
+        const form = document.getElementById('beceForm');
+
+        const selectedCount = document.getElementById('selected-count');
+        const yearCount = document.getElementById('year-count');
+        const typeCount = document.getElementById('type-count');
+        const selectedCountFooter = document.getElementById('selected-count-footer');
+        const yearCountFooter = document.getElementById('year-count-footer');
+        const examTypeDisplay = document.getElementById('exam-type-display');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const subjectCountBadge = document.getElementById('subjectCountBadge');
+        const subjectTriggerBadge = document.getElementById('subjectTriggerBadge');
+        const yearTriggerBadge = document.getElementById('yearTriggerBadge');
+        const examTypeBadge = document.getElementById('examTypeBadge');
+
+        // Modal
+        const modal = document.getElementById('selectionModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        const modalConfirm = document.getElementById('modalConfirmBtn');
+        const modalCancel = document.getElementById('modalCancelBtn');
+        const modalClose = document.getElementById('modalCloseBtn');
+
+        let modalMode = 'subjects';
+
+        // TIME MAP (1–40)
+        const timeMap = {
+            1:'45 minutes',2:'1h 30m',3:'2h 15m',4:'3h',5:'3h 45m',
+            6:'4h 30m',7:'5h 15m',8:'6h',9:'6h 45m',10:'7h 30m',
+            11:'8h 15m',12:'9h',13:'9h 45m',14:'10h 30m',15:'11h 15m',
+            16:'12h',17:'12h 45m',18:'13h 30m',19:'14h 15m',20:'15h',
+            21:'15h 45m',22:'16h 30m',23:'17h 15m',24:'18h',25:'18h 45m',
+            26:'19h 30m',27:'20h 15m',28:'21h',29:'21h 45m',30:'22h 30m',
+            31:'23h 15m',32:'24h',33:'24h 45m',34:'25h 30m',35:'26h 15m',
+            36:'27h',37:'27h 45m',38:'28h 30m',39:'29h 15m',40:'30h'
+        };
+
+        function updateAll() {
+            const checkedSubjects = document.querySelectorAll('.subject-checkbox:checked');
+            const subjectCount = checkedSubjects.length;
+            const checkedYears = document.querySelectorAll('.year-checkbox:checked');
+            const yearCountVal = checkedYears.length;
+            const selectedTypes = document.querySelectorAll('.exam-type-checkbox:checked');
+            const typeCountVal = selectedTypes.length;
+
+            // Update all UI elements
+            selectedCount.textContent = subjectCount;
+            selectedCountFooter.textContent = subjectCount;
+            yearCount.textContent = yearCountVal;
+            yearCountFooter.textContent = yearCountVal;
+            typeCount.textContent = typeCountVal;
+            subjectTriggerBadge.textContent = subjectCount + ' subjects';
+            yearTriggerBadge.textContent = yearCountVal + ' years';
+            subjectCountBadge.textContent = subjectCount + ' subjects';
+
+            // Update Time Display based on subject count
+            if (subjectCount >= 1 && subjectCount <= 40) {
+                timeDisplay.textContent = timeMap[subjectCount] || '—';
+            } else if (subjectCount > 40) {
+                timeDisplay.textContent = '30h+';
+            } else {
+                timeDisplay.textContent = '—';
+            }
+
+            // Update exam type
+            const typeLabels = [];
+            selectedTypes.forEach(cb => {
+                if (cb.value === 'THEORY') {
+                    typeLabels.push('✍️ Theory');
+                } else {
+                    typeLabels.push('📝 Objective');
+                }
+            });
+
+            if (selectedTypes.length === 0) {
+                examTypeBadge.textContent = 'Not selected';
+                examTypeDisplay.innerHTML = `<i class="fas fa-question-circle"></i> <span>Not selected</span>`;
+            } else {
+                const label = typeLabels.join(' + ');
+                examTypeBadge.textContent = label;
+                const icon = selectedTypes.length > 1 ? 'fa-layer-group' : 'fa-check-circle';
+                const color = selectedTypes.length > 1 ? '#fcd34d' : '#34d399';
+                examTypeDisplay.innerHTML = `<i class="fas ${icon}" style="color:${color};"></i> <span>${label}</span>`;
+            }
+
+            // Enable/disable start button
+            const canStart = subjectCount >= 1 && yearCountVal >= 1 && selectedTypes.length >= 1;
+            startBtn.disabled = !canStart;
+            startBtn.style.opacity = canStart ? '1' : '0.4';
+            startBtn.style.cursor = canStart ? 'pointer' : 'not-allowed';
+        }
+
+        // ============================================================
+        // MODAL FUNCTIONS - UPDATED for Exam Types (Checkboxes)
+        // ============================================================
+        function openModal(mode) {
+            modalMode = mode;
+            modal.classList.add('active');
+            let itemsHTML = '';
+            let title = '';
+
+            if (mode === 'subjects') {
+                title = 'Select Subjects';
+                const allSubjects = document.querySelectorAll('.subject-card');
+                allSubjects.forEach(card => {
+                    const cb = card.querySelector('.subject-checkbox');
+                    const name = card.querySelector('.subject-card-name')?.textContent || 'Subject';
+                    const count = card.querySelector('.subject-card-count')?.textContent || '0';
+                    const checked = cb.checked ? 'selected' : '';
+                    itemsHTML += `
+                        <div class="option-item ${checked}" data-value="${cb.value}">
+                            <input type="checkbox" ${cb.checked ? 'checked' : ''} value="${cb.value}">
+                            <label>${name} <span style="color:#64748b;font-size:11px;">(${count} questions)</span></label>
+                        </div>
+                    `;
+                });
+            } else if (mode === 'years') {
+                title = 'Select Year';
+                const allYears = document.querySelectorAll('.year-chip');
+                allYears.forEach(chip => {
+                    const cb = chip.querySelector('.year-checkbox');
+                    const val = cb.value;
+                    const checked = cb.checked ? 'selected' : '';
+                    itemsHTML += `
+                        <div class="option-item ${checked}" data-value="${val}">
+                            <input type="checkbox" ${cb.checked ? 'checked' : ''} value="${val}">
+                            <label>${val}</label>
+                        </div>
+                    `;
+                });
+            } else if (mode === 'examtype') {
+                title = 'Select Exam Type (Choose one or both)';
+                const types = [
+                    { value: 'OBJECTIVE', label: '📝 Objective' },
+                    { value: 'THEORY', label: '✍️ Theory' }
+                ];
+                const selectedValues = [];
+                document.querySelectorAll('.exam-type-checkbox:checked').forEach(cb => {
+                    selectedValues.push(cb.value);
+                });
+                types.forEach(t => {
+                    const checked = selectedValues.includes(t.value) ? 'selected' : '';
+                    itemsHTML += `
+                        <div class="option-item ${checked}" data-value="${t.value}">
+                            <input type="checkbox" name="modal_exam_type" value="${t.value}" ${selectedValues.includes(t.value) ? 'checked' : ''}>
+                            <label>${t.label}</label>
+                        </div>
+                    `;
+                });
+            }
+
+            modalTitle.textContent = title;
+            modalBody.innerHTML = itemsHTML;
+
+            modalBody.querySelectorAll('.option-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    if (e.target.tagName === 'INPUT') return;
+                    const input = this.querySelector('input');
+                    if (!input) return;
+                    if (input.type === 'checkbox') {
+                        input.checked = !input.checked;
+                        this.classList.toggle('selected', input.checked);
+                    }
+                });
+            });
+        }
+
+        function closeModal() { modal.classList.remove('active'); }
+
+        function confirmModal() {
+            const items = modalBody.querySelectorAll('.option-item');
+            if (modalMode === 'subjects') {
+                const realCbs = document.querySelectorAll('.subject-checkbox');
+                realCbs.forEach((cb, idx) => {
+                    const item = items[idx];
+                    if (item) {
+                        const inp = item.querySelector('input[type="checkbox"]');
+                        if (inp) cb.checked = inp.checked;
+                    }
+                });
+            } else if (modalMode === 'years') {
+                const realCbs = document.querySelectorAll('.year-checkbox');
+                realCbs.forEach((cb, idx) => {
+                    const item = items[idx];
+                    if (item) {
+                        const inp = item.querySelector('input[type="checkbox"]');
+                        if (inp) cb.checked = inp.checked;
+                    }
+                });
+            } else if (modalMode === 'examtype') {
+                // ✅ Update all selected exam types
+                const selectedCheckboxes = modalBody.querySelectorAll('input[type="checkbox"]:checked');
+                const realCheckboxes = document.querySelectorAll('.exam-type-checkbox');
+                realCheckboxes.forEach(cb => {
+                    cb.checked = false;
+                });
+                selectedCheckboxes.forEach(checkbox => {
+                    realCheckboxes.forEach(cb => {
+                        if (cb.value === checkbox.value) {
+                            cb.checked = true;
+                        }
+                    });
+                });
+            }
+            closeModal();
+            updateAll();
+        }
+
+        // ============================================================
+        // EVENT LISTENERS
+        // ============================================================
+        document.getElementById('subjectModalTrigger').addEventListener('click', () => openModal('subjects'));
+        document.getElementById('yearModalTrigger').addEventListener('click', () => openModal('years'));
+        document.getElementById('examTypeModalTrigger').addEventListener('click', () => openModal('examtype'));
+
+        modalConfirm.addEventListener('click', confirmModal);
+        modalCancel.addEventListener('click', closeModal);
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+        // Submit loading
+        form.addEventListener('submit', function() {
+            startBtn.classList.add('loading');
+            startBtn.disabled = true;
+        });
+
+        // ============================================================
+        // INITIAL UPDATE
+        // ============================================================
+        updateAll();
+
+        // ============================================================
+        // CONSOLE LOG
+        // ============================================================
+        console.log('%c📚 EMIFORPHS CBT - BECE Dashboard', 'font-size:16px; font-weight:bold; color:#a5b4fc;');
+        console.log('%c✅ Select Objective, Theory, or Both for your exam', 'font-size:11px; color:#6ee7b7;');
+        console.log('%c✅ Time allocation correlates with number of subjects selected', 'font-size:11px; color:#fcd34d;');
+    });
+</script>
+{% endblock %}

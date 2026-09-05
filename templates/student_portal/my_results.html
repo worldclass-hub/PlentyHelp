@@ -1,0 +1,710 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Results - EMIFORPHS CBT{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    
+    <!-- ============================================================
+    HEADER - Compact Mobile First
+    ============================================================ -->
+    <div class="results-header">
+        <div class="header-top">
+            <div class="header-left">
+                <div class="header-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="header-info">
+                    <h2>My Results</h2>
+                    <p>View your exam performance, {{ user.get_full_name }}</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="exam-count">
+                    <span class="count-number">{{ attempts|length }}</span>
+                    <span class="count-label">Exams Taken</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    STATS SUMMARY - Compact Grid
+    ============================================================ -->
+    {% if attempts %}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon average"><i class="fas fa-calculator"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">
+                    {% with total=0 count=0 %}
+                        {% for attempt in attempts %}
+                            {% with total=total|add:attempt.percentage count=count|add:1 %}
+                            {% endwith %}
+                        {% endfor %}
+                        {% if count > 0 %}{{ total|floatformat:0 }}%{% else %}0%{% endif %}
+                    {% endwith %}
+                </span>
+                <span class="stat-label">Average</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon best"><i class="fas fa-trophy"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">
+                    {% with best=0 %}
+                        {% for attempt in attempts %}
+                            {% if attempt.percentage > best %}
+                                {% with best=attempt.percentage %}
+                                {% endwith %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ best|floatformat:0 }}%
+                    {% endwith %}
+                </span>
+                <span class="stat-label">Best Score</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon passed"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">
+                    {% with passed=0 %}
+                        {% for attempt in attempts %}
+                            {% if attempt.percentage >= 70 %}
+                                {% with passed=passed|add:1 %}
+                                {% endwith %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ passed }}
+                    {% endwith %}
+                </span>
+                <span class="stat-label">Passed</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    MAIN CONTENT: Sidebar + Results
+    ============================================================ -->
+    <div class="main-content-wrapper">
+        
+        <!-- ============================================================
+        LEFT SIDEBAR - Desktop only (hidden on mobile)
+        ============================================================ -->
+        <div class="desktop-sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">📊 Results</span>
+                <span class="sidebar-count">{{ attempts|length }} exams</span>
+            </div>
+            <div class="sidebar-stats">
+                <div class="sidebar-stat">
+                    <span class="stat-label-sm">Average</span>
+                    <span class="stat-value-sm">
+                        {% with total=0 count=0 %}
+                            {% for attempt in attempts %}
+                                {% with total=total|add:attempt.percentage count=count|add:1 %}
+                                {% endwith %}
+                            {% endfor %}
+                            {% if count > 0 %}{{ total|floatformat:0 }}%{% else %}0%{% endif %}
+                        {% endwith %}
+                    </span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="stat-label-sm">Best</span>
+                    <span class="stat-value-sm">
+                        {% with best=0 %}
+                            {% for attempt in attempts %}
+                                {% if attempt.percentage > best %}
+                                    {% with best=attempt.percentage %}
+                                    {% endwith %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ best|floatformat:0 }}%
+                        {% endwith %}
+                    </span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="stat-label-sm">Passed</span>
+                    <span class="stat-value-sm">
+                        {% with passed=0 %}
+                            {% for attempt in attempts %}
+                                {% if attempt.percentage >= 70 %}
+                                    {% with passed=passed|add:1 %}
+                                    {% endwith %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ passed }}
+                        {% endwith %}
+                    </span>
+                </div>
+            </div>
+            <div class="sidebar-legend">
+                <span><span class="legend-dot passed"></span> Passed (≥70%)</span>
+                <span><span class="legend-dot average"></span> Average (40-69%)</span>
+                <span><span class="legend-dot failed"></span> Failed (&lt;40%)</span>
+            </div>
+            <div class="sidebar-back">
+                <a href="{% url 'dashboard' %}" class="sidebar-back-btn">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        RIGHT SIDE - Results List
+        ============================================================ -->
+        <div class="results-card">
+            
+            <!-- ============================================================
+            MOBILE FILTER - Mobile only
+            ============================================================ -->
+            <div class="mobile-filter-wrapper">
+                <div class="mobile-filter-scroll">
+                    <span class="filter-chip active">All ({{ attempts|length }})</span>
+                    <span class="filter-chip">Passed ({% with p=0 %}{% for a in attempts %}{% if a.percentage >= 70 %}{% with p=p|add:1 %}{% endwith %}{% endif %}{% endfor %}{{ p }}{% endwith %})</span>
+                    <span class="filter-chip">Failed ({% with f=0 %}{% for a in attempts %}{% if a.percentage < 40 %}{% with f=f|add:1 %}{% endwith %}{% endif %}{% endfor %}{{ f }}{% endwith %})</span>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RESULTS SCROLL - Shows Both Objective and Theory
+            ============================================================ -->
+            <div class="results-scroll">
+                {% for attempt in attempts %}
+                    <div class="result-item-wrapper">
+                        <a href="{% url 'student_portal:view_result' attempt.id %}" 
+                           class="result-item {% if attempt.percentage >= 70 %}passed{% elif attempt.percentage >= 40 %}average{% else %}failed{% endif %}">
+                            <div class="result-item-content">
+                                <div class="result-main">
+                                    <div class="result-title">
+                                        <h4>{{ attempt.display_title|default:attempt.exam.title }}</h4>
+                                        <div class="result-badges">
+                                            <span class="badge-subject">{{ attempt.display_subject|default:attempt.exam.subject.name }}</span>
+                                            {% if attempt.exam.category == 'BECE' %}
+                                                <span class="badge-bece">BECE</span>
+                                            {% endif %}
+                                            {% if attempt.exam.class_level %}
+                                                <span class="badge-level">{{ attempt.exam.class_level }}</span>
+                                            {% endif %}
+                                            <span class="badge-year">{{ attempt.display_years|default:attempt.display_year|default:"2026" }}</span>
+                                            <!-- ✅ Show both types if BOTH, otherwise show single type -->
+                                            {% if attempt.display_type == 'BOTH' %}
+                                                <span class="badge-theory">📝 Theory</span>
+                                                <span class="badge-objective">🎯 Objective</span>
+                                            {% elif attempt.display_type == 'THEORY' %}
+                                                <span class="badge-theory">📝 Theory</span>
+                                            {% elif attempt.display_type == 'OBJECTIVE' %}
+                                                <span class="badge-objective">🎯 Objective</span>
+                                            {% else %}
+                                                <span class="badge-objective">🎯 Objective</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="result-meta">
+                                        <span><i class="fas fa-calendar-alt"></i> {{ attempt.submitted_at|date:"d M Y" }}</span>
+                                        <span><i class="fas fa-clock"></i> {{ attempt.submitted_at|time:"H:i" }}</span>
+                                    </div>
+                                </div>
+                                <div class="result-score">
+                                    <div class="score-number">
+                                        {{ attempt.score }}/{{ attempt.total_questions }}
+                                    </div>
+                                    <div class="score-bar">
+                                        <div class="score-progress {% if attempt.percentage >= 70 %}passed{% elif attempt.percentage >= 40 %}average{% else %}failed{% endif %}" 
+                                             style="width: {{ attempt.percentage }}%;"></div>
+                                    </div>
+                                    <div class="score-percentage">
+                                        {{ attempt.percentage|floatformat:0 }}%
+                                    </div>
+                                    <span class="result-status {% if attempt.percentage >= 70 %}passed{% elif attempt.percentage >= 40 %}average{% else %}failed{% endif %}">
+                                        {% if attempt.percentage >= 70 %}✅ Passed{% elif attempt.percentage >= 40 %}📝 Average{% else %}❌ Failed{% endif %}
+                                    </span>
+                                    <i class="fas fa-chevron-right result-arrow"></i>
+                                </div>
+                            </div>
+                        </a>
+                        <!-- DELETE BUTTON -->
+                        <button type="button" class="delete-btn" onclick="openDeleteModal('{{ attempt.id }}', '{{ attempt.display_title|default:attempt.exam.title|escapejs }}')">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <p>You haven't taken any exams yet</p>
+                        <p class="empty-sub">Start your CBT journey today!</p>
+                        <a href="{% url 'student_portal:available_exams' %}" class="empty-btn">
+                            View available exams <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- ============================================================
+            BACK BUTTON - Mobile only
+            ============================================================ -->
+            <div class="mobile-back">
+                <a href="{% url 'dashboard' %}" class="mobile-back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- ============================================================
+    EMPTY STATE - Full width
+    ============================================================ -->
+    <div class="empty-state-full">
+        <div class="empty-icon">📊</div>
+        <p>You haven't taken any exams yet</p>
+        <p class="empty-sub">Start your CBT journey today!</p>
+        <a href="{% url 'student_portal:available_exams' %}" class="empty-btn">
+            View available exams <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ============================================================
+DELETE CONFIRMATION MODAL
+============================================================ -->
+<div id="deleteModal" class="delete-modal">
+    <div class="delete-modal-content">
+        <div class="delete-modal-header">
+            <div class="delete-modal-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>Delete Exam Result?</h3>
+        </div>
+        <div class="delete-modal-body">
+            <p>You are about to permanently delete:</p>
+            <p class="delete-exam-title" id="deleteExamTitle">—</p>
+            <p class="delete-warning">⚠️ This action cannot be undone. All answers and progress for this exam will be permanently removed.</p>
+        </div>
+        <div class="delete-modal-footer">
+            <button type="button" class="delete-modal-cancel" onclick="closeDeleteModal()">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <form id="deleteForm" method="post" action="">
+                {% csrf_token %}
+                <button type="submit" class="delete-modal-confirm">
+                    <i class="fas fa-trash-alt"></i> Yes, Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+STYLES
+============================================================ -->
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background: #0f172a; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+    
+    .results-container {
+        display: flex; flex-direction: column; height: 100vh; width: 100%; padding: 8px; gap: 6px;
+        background: #0f172a; overflow: hidden;
+    }
+    
+    .results-header {
+        background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px; padding: 10px 12px; flex-shrink: 0;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(52,211,153,0.2); border: 1px solid rgba(52,211,153,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .header-icon i { color: #5eead4; font-size: 16px; }
+    .header-info { min-width: 0; }
+    .header-info h2 { color: white; font-size: 14px; font-weight: 700; margin: 0; line-height: 1.2; }
+    .header-info p { color: rgba(255,255,255,0.4); font-size: 9px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { flex-shrink: 0; }
+    .exam-count { text-align: right; }
+    .count-number { display: block; font-size: 18px; font-weight: 700; color: #5eead4; line-height: 1.1; }
+    .count-label { font-size: 7px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
+    .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+    .stat-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .stat-icon.average { background: rgba(13,148,136,0.2); color: #5eead4; }
+    .stat-icon.best { background: rgba(251,191,36,0.2); color: #fbbf24; }
+    .stat-icon.passed { background: rgba(52,211,153,0.2); color: #34d399; }
+    .stat-icon i { font-size: 12px; }
+    .stat-info { flex: 1; min-width: 0; }
+    .stat-value { display: block; font-size: 14px; font-weight: 700; color: white; line-height: 1.2; }
+    .stat-label { font-size: 7px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    .main-content-wrapper { display: flex; gap: 10px; flex: 1; min-height: 0; }
+    
+    .desktop-sidebar {
+        display: none; width: 180px; flex-shrink: 0; background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 10px;
+        flex-direction: column; overflow: hidden;
+    }
+    .sidebar-header { text-align: center; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+    .sidebar-title { display: block; font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.5px; }
+    .sidebar-count { display: block; font-size: 8px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+    .sidebar-stats { flex: 1; padding: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-stat { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); border-radius: 6px; padding: 6px 10px; }
+    .stat-label-sm { font-size: 8px; color: rgba(255,255,255,0.4); }
+    .stat-value-sm { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.8); }
+    .sidebar-legend { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+    .sidebar-legend span { display: flex; align-items: center; gap: 6px; font-size: 7px; color: rgba(255,255,255,0.3); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .legend-dot.passed { background: #34d399; }
+    .legend-dot.average { background: #fbbf24; }
+    .legend-dot.failed { background: #f87171; }
+    .sidebar-back { padding-top: 8px; flex-shrink: 0; }
+    .sidebar-back-btn { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 8px; color: rgba(255,255,255,0.3); text-decoration: none; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); transition: all 0.2s; }
+    .sidebar-back-btn:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); }
+    
+    .results-card { flex: 1; min-width: 0; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+    
+    .mobile-filter-wrapper { display: block; flex-shrink: 0; padding: 8px 12px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .mobile-filter-scroll { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .mobile-filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-chip { flex-shrink: 0; padding: 3px 10px; border-radius: 12px; font-size: 8px; font-weight: 500; color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); white-space: nowrap; cursor: pointer; transition: all 0.2s; }
+    .filter-chip.active { color: #5eead4; background: rgba(13,148,136,0.15); border-color: rgba(13,148,136,0.2); }
+    
+    .results-scroll { flex: 1; overflow-y: auto; padding: 8px 10px; -webkit-overflow-scrolling: touch; }
+    .results-scroll::-webkit-scrollbar { width: 2px; }
+    .results-scroll::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.2); border-radius: 10px; }
+    
+    .result-item-wrapper {
+        display: flex; align-items: center; gap: 6px; margin-bottom: 6px; position: relative; transition: all 0.3s ease;
+    }
+    .result-item-wrapper:hover .delete-btn { opacity: 1; transform: translateX(0); }
+    .result-item-wrapper.deleting { opacity: 0; transform: translateX(-20px); max-height: 0; margin: 0; padding: 0; overflow: hidden; transition: all 0.4s ease; }
+    
+    .result-item {
+        display: block; flex: 1; border-radius: 10px; padding: 10px 12px; text-decoration: none; border: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.02); transition: all 0.2s; cursor: pointer; min-width: 0;
+    }
+    .result-item:active { transform: scale(0.99); }
+    .result-item.passed { border-left: 3px solid #34d399; background: rgba(52,211,153,0.05); }
+    .result-item.average { border-left: 3px solid #fbbf24; background: rgba(251,191,36,0.05); }
+    .result-item.failed { border-left: 3px solid #f87171; background: rgba(248,113,113,0.05); }
+    .result-item-content { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .result-main { flex: 1; min-width: 0; }
+    .result-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+    .result-title h4 { color: white; font-size: 12px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .result-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+    .badge-subject { font-size: 6px; padding: 1px 6px; border-radius: 10px; background: rgba(13,148,136,0.15); color: #5eead4; border: 1px solid rgba(13,148,136,0.1); }
+    .badge-bece { font-size: 6px; padding: 1px 6px; border-radius: 10px; background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.1); }
+    .badge-level { font-size: 6px; padding: 1px 6px; border-radius: 10px; background: rgba(59,130,246,0.15); color: #93c5fd; border: 1px solid rgba(59,130,246,0.1); }
+    .badge-year { font-size: 6px; padding: 1px 6px; border-radius: 10px; background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.1); }
+    .badge-theory { font-size: 6px; padding: 1px 6px; border-radius: 10px; background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.1); }
+    .badge-objective { font-size: 6px; padding: 1px 6px; border-radius: 10px; background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.1); }
+    .result-meta { display: flex; gap: 10px; font-size: 7px; color: rgba(255,255,255,0.3); }
+    .result-meta i { margin-right: 2px; font-size: 6px; }
+    .result-score { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .score-number { font-size: 12px; font-weight: 700; color: white; white-space: nowrap; }
+    .score-bar { width: 60px; height: 4px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; }
+    .score-progress { height: 100%; border-radius: 10px; transition: width 0.8s ease; }
+    .score-progress.passed { background: #34d399; }
+    .score-progress.average { background: #fbbf24; }
+    .score-progress.failed { background: #f87171; }
+    .score-percentage { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.6); white-space: nowrap; min-width: 32px; text-align: right; }
+    .result-status { font-size: 7px; padding: 2px 8px; border-radius: 10px; font-weight: 500; white-space: nowrap; display: none; }
+    .result-status.passed { color: #34d399; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.1); }
+    .result-status.average { color: #fbbf24; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.1); }
+    .result-status.failed { color: #f87171; background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.1); }
+    .result-arrow { color: rgba(255,255,255,0.1); font-size: 10px; display: none; }
+    
+    .delete-btn {
+        flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.6); cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; opacity: 0.4; transform: translateX(4px);
+    }
+    .delete-btn:hover { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.4); color: #f87171; transform: scale(1.05); }
+    .delete-btn:active { transform: scale(0.92); }
+    .delete-btn i { font-size: 12px; }
+    
+    .delete-modal {
+        display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 10000; justify-content: center; align-items: center; padding: 20px; animation: modalFadeIn 0.25s ease;
+    }
+    .delete-modal.active { display: flex; }
+    @keyframes modalFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    
+    .delete-modal-content {
+        max-width: 440px; width: 100%; background: #1e293b; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 30px 60px rgba(0,0,0,0.5); overflow: hidden; animation: modalSlideUp 0.3s ease;
+    }
+    @keyframes modalSlideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .delete-modal-header { padding: 20px 24px 16px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .delete-modal-icon { width: 56px; height: 56px; border-radius: 50%; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+    .delete-modal-icon i { font-size: 28px; color: #f87171; }
+    .delete-modal-header h3 { color: #f1f5f9; font-size: 18px; font-weight: 700; margin: 0; }
+    .delete-modal-body { padding: 16px 24px 20px; text-align: center; }
+    .delete-modal-body p { color: #94a3b8; font-size: 13px; line-height: 1.6; margin: 0; }
+    .delete-exam-title { font-weight: 600; color: #f1f5f9 !important; font-size: 15px !important; padding: 8px 0 4px; word-break: break-word; }
+    .delete-warning { font-size: 12px !important; color: #f87171 !important; margin-top: 10px !important; background: rgba(239,68,68,0.08); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(239,68,68,0.1); }
+    .delete-modal-footer { display: flex; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid rgba(255,255,255,0.06); justify-content: flex-end; }
+    .delete-modal-footer button { padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+    .delete-modal-cancel { background: rgba(255,255,255,0.06); color: #94a3b8; border: 1px solid rgba(255,255,255,0.06); }
+    .delete-modal-cancel:hover { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+    .delete-modal-confirm { background: linear-gradient(145deg, #ef4444, #dc2626); color: white; box-shadow: 0 4px 16px rgba(239,68,68,0.25); }
+    .delete-modal-confirm:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(239,68,68,0.35); }
+    .delete-modal-confirm:active { transform: scale(0.95); }
+    
+    .mobile-back { display: block; flex-shrink: 0; padding: 8px 12px; border-top: 1px solid rgba(255,255,255,0.05); text-align: center; }
+    .mobile-back-btn { font-size: 8px; color: rgba(255,255,255,0.3); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); transition: all 0.2s; }
+    .mobile-back-btn:active { transform: scale(0.95); }
+    
+    .empty-state-full { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; text-align: center; }
+    .empty-state { text-align: center; padding: 30px 10px; }
+    .empty-icon { font-size: 40px; opacity: 0.3; margin-bottom: 8px; }
+    .empty-state p { color: rgba(255,255,255,0.5); font-size: 13px; font-weight: 500; margin: 0; }
+    .empty-sub { color: rgba(255,255,255,0.2) !important; font-size: 10px !important; font-weight: 400 !important; margin-top: 4px !important; }
+    .empty-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 16px; border-radius: 10px; background: rgba(13,148,136,0.15); border: 1px solid rgba(13,148,136,0.2); color: #5eead4; font-size: 10px; font-weight: 500; text-decoration: none; transition: all 0.2s; }
+    .empty-btn:active { transform: scale(0.95); }
+    
+    @media (min-width: 769px) {
+        .desktop-sidebar { display: flex !important; }
+        .mobile-filter-wrapper { display: none !important; }
+        .mobile-back { display: none !important; }
+        .result-status { display: inline-block !important; }
+        .result-arrow { display: inline-block !important; }
+        .result-item { padding: 12px 16px; }
+        .result-item:hover { transform: translateX(4px); }
+        .result-item.passed:hover { background: rgba(52,211,153,0.08); box-shadow: 0 4px 20px rgba(52,211,153,0.05); }
+        .result-item.average:hover { background: rgba(251,191,36,0.08); box-shadow: 0 4px 20px rgba(251,191,36,0.05); }
+        .result-item.failed:hover { background: rgba(248,113,113,0.08); box-shadow: 0 4px 20px rgba(248,113,113,0.05); }
+        .results-container { padding: 16px; gap: 10px; max-width: 1200px; margin: 0 auto; }
+        .results-header { padding: 14px 20px; }
+        .header-icon { width: 44px; height: 44px; }
+        .header-icon i { font-size: 20px; }
+        .header-info h2 { font-size: 16px; }
+        .header-info p { font-size: 11px; }
+        .count-number { font-size: 22px; }
+        .stats-grid { gap: 10px; }
+        .stat-card { padding: 10px 14px; }
+        .stat-icon { width: 34px; height: 34px; }
+        .stat-icon i { font-size: 14px; }
+        .stat-value { font-size: 16px; }
+        .stat-label { font-size: 8px; }
+        .score-bar { width: 80px; height: 5px; }
+        .score-number { font-size: 14px; }
+        .result-title h4 { font-size: 14px; }
+        .result-meta { font-size: 9px; }
+        .result-meta i { font-size: 8px; }
+        .badge-subject, .badge-bece, .badge-level, .badge-year, .badge-theory, .badge-objective { font-size: 7px; padding: 1px 8px; }
+        .results-scroll { padding: 12px 16px; }
+        .delete-btn { opacity: 0.3; }
+        .result-item-wrapper:hover .delete-btn { opacity: 1; }
+    }
+    
+    @media (min-width: 481px) and (max-width: 768px) {
+        .desktop-sidebar { display: none !important; }
+        .mobile-filter-wrapper { display: block !important; }
+        .mobile-back { display: block !important; }
+        .result-status { display: inline-block !important; }
+        .results-container { padding: 12px; gap: 8px; }
+        .results-header { padding: 12px 16px; }
+        .header-icon { width: 40px; height: 40px; }
+        .header-icon i { font-size: 18px; }
+        .header-info h2 { font-size: 15px; }
+        .header-info p { font-size: 10px; }
+        .count-number { font-size: 20px; }
+        .stats-grid { gap: 8px; }
+        .stat-card { padding: 8px 12px; }
+        .stat-icon { width: 30px; height: 30px; }
+        .stat-icon i { font-size: 13px; }
+        .stat-value { font-size: 15px; }
+        .score-bar { width: 50px; }
+        .delete-btn { opacity: 0.6; }
+    }
+    
+    @media (max-width: 480px) {
+        .desktop-sidebar { display: none !important; }
+        .mobile-filter-wrapper { display: block !important; }
+        .mobile-back { display: block !important; }
+        .result-status { display: none !important; }
+        .result-arrow { display: none !important; }
+        .results-container { padding: 6px; gap: 5px; }
+        .results-header { padding: 8px 10px; }
+        .header-icon { width: 32px; height: 32px; }
+        .header-icon i { font-size: 14px; }
+        .header-info h2 { font-size: 13px; }
+        .header-info p { font-size: 8px; }
+        .count-number { font-size: 16px; }
+        .count-label { font-size: 6px; }
+        .stats-grid { gap: 4px; }
+        .stat-card { padding: 6px 8px; gap: 6px; }
+        .stat-icon { width: 24px; height: 24px; }
+        .stat-icon i { font-size: 10px; }
+        .stat-value { font-size: 12px; }
+        .stat-label { font-size: 6px; }
+        .result-item { padding: 8px 10px; }
+        .result-item-content { flex-wrap: wrap; }
+        .result-main { width: 100%; }
+        .result-title h4 { font-size: 11px; }
+        .result-meta { font-size: 6px; gap: 6px; }
+        .result-meta i { font-size: 5px; }
+        .result-score { width: 100%; justify-content: space-between; }
+        .score-number { font-size: 11px; }
+        .score-bar { flex: 1; width: auto; }
+        .score-percentage { font-size: 9px; min-width: 28px; }
+        .badge-subject, .badge-bece, .badge-level, .badge-year, .badge-theory, .badge-objective { font-size: 5px; padding: 0 4px; }
+        .results-scroll { padding: 6px 8px; }
+        .mobile-filter-wrapper { padding: 6px 8px 2px; }
+        .filter-chip { font-size: 7px; padding: 2px 8px; }
+        .mobile-back { padding: 6px 8px; }
+        .mobile-back-btn { font-size: 7px; padding: 3px 10px; }
+        .delete-btn { width: 28px; height: 28px; opacity: 0.7; }
+        .delete-btn i { font-size: 10px; }
+        .delete-modal-content { margin: 16px; }
+        .delete-modal-header h3 { font-size: 16px; }
+        .delete-modal-body p { font-size: 12px; }
+        .delete-modal-footer { flex-direction: column; }
+        .delete-modal-footer button { justify-content: center; padding: 12px; font-size: 14px; }
+    }
+    
+    @media (max-width: 380px) {
+        .results-container { padding: 4px; gap: 4px; }
+        .results-header { padding: 6px 8px; }
+        .header-icon { width: 28px; height: 28px; }
+        .header-icon i { font-size: 12px; }
+        .header-info h2 { font-size: 11px; }
+        .header-info p { font-size: 7px; }
+        .count-number { font-size: 14px; }
+        .stat-card { padding: 4px 6px; }
+        .stat-icon { width: 20px; height: 20px; }
+        .stat-icon i { font-size: 8px; }
+        .stat-value { font-size: 11px; }
+        .result-item { padding: 6px 8px; }
+        .result-title h4 { font-size: 10px; }
+        .score-number { font-size: 10px; }
+        .score-percentage { font-size: 8px; min-width: 24px; }
+        .result-meta { font-size: 5px; }
+        .delete-btn { width: 24px; height: 24px; }
+        .delete-btn i { font-size: 8px; }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var progressBars = document.querySelectorAll('.score-progress');
+        progressBars.forEach(function(bar, index) {
+            var width = bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(function() {
+                bar.style.width = width;
+            }, 300 + (index * 100));
+        });
+
+        var resizeTimeout;
+        function adjustContainerHeight() {
+            var containers = document.querySelectorAll('.results-scroll');
+            containers.forEach(function(container) {
+                var viewportHeight = window.innerHeight;
+                var containerTop = container.getBoundingClientRect().top || 100;
+                var headerHeight = document.querySelector('.results-header') ? document.querySelector('.results-header').offsetHeight : 60;
+                var statsHeight = document.querySelector('.stats-grid') ? document.querySelector('.stats-grid').offsetHeight : 50;
+                var filterHeight = document.querySelector('.mobile-filter-wrapper') ? document.querySelector('.mobile-filter-wrapper').offsetHeight : 30;
+                var backHeight = document.querySelector('.mobile-back') ? document.querySelector('.mobile-back').offsetHeight : 30;
+                
+                var availableHeight;
+                if (window.innerWidth >= 769) {
+                    availableHeight = viewportHeight - containerTop - 20;
+                } else {
+                    availableHeight = viewportHeight - headerHeight - statsHeight - filterHeight - backHeight - 60;
+                }
+                
+                container.style.maxHeight = Math.max(availableHeight, 100) + 'px';
+            });
+        }
+
+        window.addEventListener('load', function() {
+            setTimeout(adjustContainerHeight, 200);
+        });
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(adjustContainerHeight, 250);
+        });
+        window.addEventListener('orientationchange', function() {
+            setTimeout(adjustContainerHeight, 300);
+        });
+
+        var totalExams = {{ attempts|length }};
+        console.log('%c📊 EMIFORPHS CBT - My Results', 'font-size: 16px; font-weight: bold; color: #0d9488;');
+        console.log('%c📚 Total Exams: ' + totalExams, 'font-size: 11px; color: #5eead4;');
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                var modal = document.getElementById('deleteModal');
+                if (modal.classList.contains('active')) {
+                    closeDeleteModal();
+                } else {
+                    window.location.href = "{% url 'dashboard' %}";
+                }
+                e.preventDefault();
+            }
+        });
+
+        console.log('%c⌨️ ESC = Go back to Dashboard (or close modal)', 'font-size: 9px; color: #94a3b8;');
+
+        var chips = document.querySelectorAll('.filter-chip');
+        chips.forEach(function(chip) {
+            chip.addEventListener('click', function() {
+                chips.forEach(function(c) { c.classList.remove('active'); });
+                this.classList.add('active');
+                
+                var filter = this.textContent.trim().toLowerCase();
+                var wrappers = document.querySelectorAll('.result-item-wrapper');
+                
+                wrappers.forEach(function(wrapper) {
+                    var item = wrapper.querySelector('.result-item');
+                    if (filter.includes('all')) {
+                        wrapper.style.display = 'flex';
+                    } else if (filter.includes('passed')) {
+                        wrapper.style.display = item.classList.contains('passed') ? 'flex' : 'none';
+                    } else if (filter.includes('failed')) {
+                        wrapper.style.display = item.classList.contains('failed') ? 'flex' : 'none';
+                    }
+                });
+            });
+        });
+
+        window.openDeleteModal = function(attemptId, examTitle) {
+            var modal = document.getElementById('deleteModal');
+            var titleElement = document.getElementById('deleteExamTitle');
+            var form = document.getElementById('deleteForm');
+            
+            titleElement.textContent = examTitle;
+            form.action = "{% url 'student_portal:delete_result' 0 %}".replace('0', attemptId);
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeDeleteModal = function() {
+            var modal = document.getElementById('deleteModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        };
+
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+
+        var scrollContainer = document.querySelector('.results-scroll');
+        var scrollTimeout;
+        
+        if (scrollContainer) {
+            scrollContainer.addEventListener('scroll', function() {
+                var deleteBtns = document.querySelectorAll('.delete-btn');
+                deleteBtns.forEach(function(btn) {
+                    btn.style.opacity = '0.3';
+                });
+                
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(function() {
+                    deleteBtns.forEach(function(btn) {
+                        btn.style.opacity = '';
+                    });
+                }, 1500);
+            });
+        }
+    });
+</script>
+{% endblock %}

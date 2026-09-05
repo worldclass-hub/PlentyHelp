@@ -1,0 +1,1689 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Taking BECE Exam - EMIFORPHS CBT{% endblock %}
+
+{% block content %}
+<div class="exam-container">
+    
+    <!-- ============================================================
+    TOP HEADER - Fixed
+    ============================================================ -->
+    <div class="exam-header">
+        <div class="header-top">
+            <div class="header-left">
+                <div class="subject-badge">{{ current_subject }}</div>
+                <span class="question-number">Q{{ current_position|add:1 }}/{{ total_questions }}</span>
+                {% if question.year %}
+                    <span class="year-badge">{{ question.year }}</span>
+                {% endif %}
+                <span class="type-badge {% if question.question_type == 'OBJECTIVE' %}objective{% else %}theory{% endif %}">
+                    {{ question.question_type }}
+                </span>
+            </div>
+            <div class="header-right">
+                <div class="timer-display">
+                    <div class="timer-label">Time</div>
+                    <div id="timer" class="timer-value">--:--</div>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" onclick="finishExam()" class="btn-finish">
+                        <i class="fas fa-check"></i>
+                    </button>
+                    <button onclick="quitExam()" class="btn-quit">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="header-bottom">
+            <div class="progress-stats">
+                <span><i class="fas fa-check-circle text-emerald-400"></i> <span id="answered-count-display">{{ answers_count }}</span></span>
+                <span><i class="fas fa-circle text-white/20"></i> <span id="unanswered-count-display">{{ total_questions|add:answers_count|add:"-" }}</span></span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-bar" style="width: {{ progress }}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    SUBJECT TABS
+    ============================================================ -->
+    <div class="subject-tabs-wrapper">
+        <div class="subject-tabs-scroll">
+            {% for subject in subject_tabs %}
+                <a href="?subject={{ subject.name }}&q=0" 
+                   class="subject-tab {% if subject.is_active %}active{% endif %}">
+                    {{ subject.name }}
+                    <span>({{ subject.answered }}/{{ subject.total }})</span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ============================================================
+    MAIN CONTENT: Sidebar + Question
+    ============================================================ -->
+    <div class="main-content-wrapper">
+        
+        <!-- ============================================================
+        LEFT SIDEBAR - Desktop only (hidden on mobile)
+        ============================================================ -->
+        <div class="desktop-sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">{{ current_subject }}</span>
+                <span class="sidebar-count">{{ total_questions }} questions</span>
+            </div>
+            <div class="sidebar-grid">
+                {% for q in question_data %}
+                    <a href="?subject={{ current_subject }}&q={{ q.position }}" 
+                       class="sidebar-btn {% if q.position == current_position %}active{% endif %} {% if q.answered %}answered{% endif %}"
+                       title="Question {{ q.number }} - {% if q.answered %}Answered{% else %}Unanswered{% endif %}">
+                        {{ q.number }}
+                    </a>
+                {% endfor %}
+            </div>
+            <div class="sidebar-legend">
+                <span><span class="legend-dot active"></span> Current</span>
+                <span><span class="legend-dot answered"></span> Answered</span>
+                <span><span class="legend-dot unanswered"></span> Unanswered</span>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        RIGHT SIDE - Question Content
+        ============================================================ -->
+        <div class="question-card">
+            
+            <!-- ============================================================
+            MOBILE QUESTION NAVIGATOR - Mobile only
+            ============================================================ -->
+            <div class="mobile-nav-wrapper">
+                <div class="mobile-nav-scroll" id="mobile-question-nav">
+                    {% for q in question_data %}
+                        <a href="?subject={{ current_subject }}&q={{ q.position }}" 
+                           class="m-nav-btn {% if q.position == current_position %}active{% endif %} {% if q.answered %}answered{% endif %}"
+                           title="Question {{ q.number }} - {% if q.answered %}Answered{% else %}Unanswered{% endif %}">
+                            {{ q.number }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <form id="question-form" method="post" action="{% url 'student_portal:submit_bece_answer' attempt.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="question_id" value="{{ question.id }}">
+                <input type="hidden" name="current_position" value="{{ current_position }}">
+                <input type="hidden" name="current_subject" value="{{ current_subject }}">
+                <input type="hidden" name="finish" id="finish-flag" value="false">
+                
+                <div class="question-scroll">
+                    <div class="question-body">
+                        <div class="question-number-badge">Q{{ current_position|add:1 }}</div>
+                        
+                        <div class="question-content">
+                            <!-- ============================================================
+                            QUESTION TEXT
+                            ============================================================ -->
+                            {% if question.question_type == 'THEORY' and question.image_svg %}
+                                <div class="question-text">
+                                    {{ question_text_before|safe|linebreaks }}
+                                </div>
+                                
+                                <!-- DIAGRAM -->
+                                {% if question.image_svg %}
+                                    <div class="diagram-wrapper">
+                                        <div class="diagram-container" onclick="openModal('{{ question.image_svg }}')">
+                                            {% if question.image_svg|slice:":4" == "http" or question.image_svg|slice:":1" == "/" %}
+                                                <img src="{{ question.image_svg }}" alt="Diagram" class="diagram-img" loading="lazy">
+                                            {% else %}
+                                                {{ question.image_svg|safe }}
+                                            {% endif %}
+                                            <div class="diagram-hint">🔍 Tap to enlarge</div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                
+                                {% if question_text_after %}
+                                    <div class="question-text">
+                                        {{ question_text_after|safe|linebreaks }}
+                                    </div>
+                                {% endif %}
+
+                            {% else %}
+                                <div class="question-text">
+                                    {{ question.text|safe|linebreaks }}
+                                </div>
+                                
+                                {% if question.image_svg %}
+                                    <div class="diagram-wrapper">
+                                        <div class="diagram-container" onclick="openModal('{{ question.image_svg }}')">
+                                            {% if question.image_svg|slice:":4" == "http" or question.image_svg|slice:":1" == "/" %}
+                                                <img src="{{ question.image_svg }}" alt="Diagram" class="diagram-img" loading="lazy">
+                                            {% else %}
+                                                {{ question.image_svg|safe }}
+                                            {% endif %}
+                                            <div class="diagram-hint">🔍 Tap to enlarge</div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                            
+                            <!-- ============================================================
+                            OPTIONS
+                            ============================================================ -->
+                            {% if question.question_type == 'OBJECTIVE' %}
+                                <div class="options-grid">
+                                    {% for option in options %}
+                                        <label class="option-label">
+                                            <input type="radio" name="answer" value="{{ option.label }}" 
+                                                   {% if selected_answer == option.label %}checked{% endif %}>
+                                            <span class="option-letter">{{ option.label }}</span>
+                                            <span class="option-text">{{ option.text }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            
+                            {% else %}
+                                <div class="theory-area">
+                                    <textarea name="theory_answer" rows="3" 
+                                              placeholder="Write your answer here...">{{ selected_answer|default:'' }}</textarea>
+                                    <div class="theory-info">
+                                        <span><i class="fas fa-star text-amber-400"></i> {{ question.marks }} marks</span>
+                                        <span><i class="fas fa-info-circle"></i> Type your answer</span>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                NAVIGATION BUTTONS
+                ============================================================ -->
+                <div class="nav-buttons">
+                    <div class="nav-left">
+                        <span class="nav-counter">Q{{ current_position|add:1 }}/{{ total_questions }}</span>
+                    </div>
+                    <div class="nav-right">
+                        {% if current_position > 0 %}
+                            <button type="button" id="prev-button" onclick="goToPrevious()" class="btn-prev">
+                                <i class="fas fa-chevron-left"></i> Prev
+                            </button>
+                        {% endif %}
+                        
+                        {% if not is_last %}
+                            <button type="button" onclick="submitAnswer()" class="btn-next">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        {% else %}
+                            <button type="button" onclick="finishExam()" class="btn-submit">
+                                <i class="fas fa-check"></i> Submit
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+IMAGE MODAL
+============================================================ -->
+<div id="imageModal" class="image-modal">
+    <div class="image-modal-content">
+        <button class="modal-close" onclick="closeModal()">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-body">
+            <img id="modalImage" src="" alt="Diagram" class="modal-img">
+        </div>
+        <div class="modal-footer">
+            <span><i class="fas fa-search-plus"></i> Pinch or wheel to zoom</span>
+            <span>Tap <i class="fas fa-times text-red-400"></i> to close</span>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form for quitting -->
+<form id="quit-form" method="post" action="{% url 'student_portal:quit_bece_exam' attempt.id %}" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+    // ============================================================
+    // SCROLL TO CURRENT QUESTION
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        const navContainer = document.getElementById('mobile-question-nav');
+        if (navContainer) {
+            const currentBtn = navContainer.querySelector('.m-nav-btn.active');
+            if (currentBtn) {
+                setTimeout(function() {
+                    currentBtn.scrollIntoView({
+                        behavior: 'smooth',
+                        inline: 'center',
+                        block: 'nearest'
+                    });
+                }, 300);
+            }
+        }
+    });
+
+    // ============================================================
+    // IMAGE MODAL
+    // ============================================================
+    function openModal(imageSrc) {
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        modal.classList.add('active');
+        modalImg.src = imageSrc;
+        modalImg.style.transform = 'scale(1)';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeModal() {
+        const modal = document.getElementById('imageModal');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+        document.getElementById('modalImage').style.transform = 'scale(1)';
+    }
+    
+    // Zoom
+    document.addEventListener('DOMContentLoaded', function() {
+        const modalImg = document.getElementById('modalImage');
+        let scale = 1;
+        const minScale = 0.5;
+        const maxScale = 5;
+        
+        modalImg.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.1 : 0.1;
+            scale = Math.min(Math.max(scale + delta, minScale), maxScale);
+            this.style.transform = `scale(${scale})`;
+        }, { passive: false });
+        
+        modalImg.addEventListener('dblclick', function() {
+            scale = 1;
+            this.style.transform = 'scale(1)';
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('imageModal');
+                if (modal.classList.contains('active')) closeModal();
+            }
+        });
+    });
+
+    // ============================================================
+    // TIMER - Dynamic based on number of subjects
+    // ============================================================
+    // ✅ Get duration from Django template
+    const durationMinutes = {{ duration_minutes }};
+    const totalTime = durationMinutes * 60;
+    
+    let timeLeft = parseInt(sessionStorage.getItem('bece_time_left'));
+    const storedTotal = parseInt(sessionStorage.getItem('bece_total_time'));
+    
+    // If no stored time or total time changed, reset
+    if (isNaN(timeLeft) || timeLeft <= 0 || storedTotal !== totalTime) {
+        timeLeft = totalTime;
+        sessionStorage.setItem('bece_time_left', timeLeft);
+        sessionStorage.setItem('bece_total_time', totalTime);
+    }
+    
+    let timerInterval = null;
+    
+    function startTimer() {
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerElement = document.getElementById('timer');
+            if (timerElement) {
+                timerElement.textContent = 
+                    String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+            }
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                sessionStorage.removeItem('bece_time_left');
+                sessionStorage.removeItem('bece_total_time');
+                alert('⏰ Time is up! Your exam will be submitted automatically.');
+                finishExam();
+                return;
+            }
+            timeLeft--;
+            sessionStorage.setItem('bece_time_left', timeLeft);
+        }
+        timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+    }
+    
+    function clearTimer() {
+        clearInterval(timerInterval);
+        sessionStorage.removeItem('bece_time_left');
+        sessionStorage.removeItem('bece_total_time');
+    }
+
+    // ============================================================
+    // PROGRESS
+    // ============================================================
+    function fetchAnsweredCount() {
+        fetch("{% url 'student_portal:get_bece_progress' attempt.id %}")
+            .then(response => response.json())
+            .then(data => {
+                const answered = data.answered || 0;
+                const total = data.total || {{ total_questions }};
+                updateUI(answered, total);
+            })
+            .catch(() => {
+                updateUI({{ answers_count }}, {{ total_questions }});
+            });
+    }
+    
+    function updateUI(answered, total) {
+        const unanswered = total - answered;
+        document.getElementById('answered-count-display').textContent = answered;
+        document.getElementById('unanswered-count-display').textContent = unanswered;
+        
+        const progressBar = document.getElementById('progress-bar');
+        const percentage = (answered / total) * 100;
+        progressBar.style.width = Math.min(percentage, 100) + '%';
+        progressBar.style.background = percentage >= 80 ? '#34d399' : percentage >= 40 ? '#fbbf24' : '#8b5cf6';
+    }
+
+    // ============================================================
+    // AUTO-SAVE
+    // ============================================================
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const questionId = {{ question.id }};
+            const answer = this.value;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            fetch("{% url 'student_portal:save_bece_answer' attempt.id %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: `question_id=${questionId}&answer=${answer}`
+            })
+            .then(response => response.json())
+            .then(() => fetchAnsweredCount())
+            .catch(error => console.error('Error saving answer:', error));
+        });
+    });
+
+    document.querySelectorAll('textarea[name="theory_answer"]').forEach(textarea => {
+        let saveTimeout;
+        textarea.addEventListener('input', function() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                const questionId = {{ question.id }};
+                const theoryAnswer = this.value;
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                
+                fetch("{% url 'student_portal:save_bece_answer' attempt.id %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: `question_id=${questionId}&theory_answer=${encodeURIComponent(theoryAnswer)}`
+                })
+                .then(response => response.json())
+                .then(() => fetchAnsweredCount())
+                .catch(error => console.error('Error saving answer:', error));
+            }, 500);
+        });
+    });
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    function submitAnswer() {
+        const questionType = "{{ question.question_type }}";
+        let hasAnswer = false;
+        
+        if (questionType === 'OBJECTIVE') {
+            const selected = document.querySelector('input[name="answer"]:checked');
+            if (selected) hasAnswer = true;
+        } else {
+            const textarea = document.querySelector('textarea[name="theory_answer"]');
+            if (textarea && textarea.value && textarea.value.trim().length > 0) {
+                hasAnswer = true;
+            }
+        }
+        
+        if (!hasAnswer) {
+            alert('Please provide an answer before proceeding.');
+            return;
+        }
+        
+        document.getElementById('finish-flag').value = 'false';
+        document.getElementById('question-form').submit();
+    }
+
+    function goToPrevious() {
+        const questionId = {{ question.id }};
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const currentSubject = "{{ current_subject }}";
+        const previousUrl = `?subject=${currentSubject}&q={{ current_position|add:-1 }}`;
+        const prevBtn = document.getElementById('prev-button');
+        
+        const questionType = "{{ question.question_type }}";
+        let answer = '';
+        let theoryAnswer = '';
+        
+        if (questionType === 'OBJECTIVE') {
+            const selected = document.querySelector('input[name="answer"]:checked');
+            if (selected) answer = selected.value;
+        } else {
+            const textarea = document.querySelector('textarea[name="theory_answer"]');
+            if (textarea) theoryAnswer = textarea.value;
+        }
+        
+        if (answer || (theoryAnswer && theoryAnswer.trim().length > 0)) {
+            if (prevBtn) {
+                prevBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                prevBtn.disabled = true;
+            }
+            
+            let body = `question_id=${questionId}&current_subject=${currentSubject}`;
+            if (answer) body += `&answer=${answer}`;
+            if (theoryAnswer) body += `&theory_answer=${encodeURIComponent(theoryAnswer)}`;
+            
+            fetch("{% url 'student_portal:save_bece_answer' attempt.id %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: body
+            })
+            .then(response => response.json())
+            .then(() => { window.location.href = previousUrl; })
+            .catch(() => { window.location.href = previousUrl; });
+        } else {
+            window.location.href = previousUrl;
+        }
+    }
+
+    function finishExam() {
+        const answered = {{ answers_count }};
+        const total = {{ total_questions }};
+        const unanswered = total - answered;
+        
+        if (unanswered > 0) {
+            if (!confirm(`⚠️ You have ${unanswered} unanswered question(s) out of ${total}.\n\n✅ Answered: ${answered}\n❌ Unanswered: ${unanswered}\n\nAre you sure you want to finish?`)) {
+                return;
+            }
+        } else {
+            if (!confirm(`✅ You have answered all ${total} questions!\n\nAre you ready to submit your exam?`)) {
+                return;
+            }
+        }
+        
+        clearTimer();
+        document.getElementById('finish-flag').value = 'true';
+        document.getElementById('question-form').submit();
+    }
+
+    function quitExam() {
+        const answered = {{ answers_count }};
+        const total = {{ total_questions }};
+        
+        if (confirm(`⚠️ Are you sure you want to quit?\n\n✅ Answered: ${answered}\n❌ Unanswered: ${total - answered}\n\nYour progress will be saved.`)) {
+            clearTimer();
+            document.getElementById('quit-form').submit();
+        }
+    }
+
+    // ============================================================
+    // START
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        startTimer();
+        setTimeout(fetchAnsweredCount, 200);
+    });
+</script>
+
+<!-- ============================================================
+STYLES - CLEAN & RESPONSIVE WITH DESKTOP SIDEBAR
+============================================================ -->
+<style>
+    /* ============================================================
+    RESET & BASE
+    ============================================================ */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+        background: #0f172a;
+        font-family: system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+    }
+    
+    /* ============================================================
+    EXAM CONTAINER
+    ============================================================ */
+    .exam-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100%;
+        padding: 8px;
+        gap: 6px;
+        background: #0f172a;
+        overflow: hidden;
+    }
+    
+    /* ============================================================
+    HEADER - Same as before
+    ============================================================ */
+    .exam-header {
+        background: rgba(255,255,255,0.05);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 10px 12px;
+        flex-shrink: 0;
+    }
+    
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+    
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+        min-width: 0;
+    }
+    
+    .subject-badge {
+        background: rgba(168,85,247,0.2);
+        color: #c084fc;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 12px;
+        border: 1px solid rgba(168,85,247,0.2);
+        white-space: nowrap;
+        max-width: 80px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .question-number {
+        color: rgba(255,255,255,0.6);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .year-badge {
+        background: rgba(251,191,36,0.15);
+        color: #fbbf24;
+        font-size: 8px;
+        padding: 1px 6px;
+        border-radius: 10px;
+        border: 1px solid rgba(251,191,36,0.15);
+        white-space: nowrap;
+    }
+    
+    .type-badge {
+        font-size: 8px;
+        padding: 1px 6px;
+        border-radius: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .type-badge.objective {
+        background: rgba(168,85,247,0.2);
+        color: #c084fc;
+        border: 1px solid rgba(168,85,247,0.2);
+    }
+    
+    .type-badge.theory {
+        background: rgba(251,191,36,0.15);
+        color: #fbbf24;
+        border: 1px solid rgba(251,191,36,0.15);
+    }
+    
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+    
+    .timer-display {
+        text-align: right;
+    }
+    
+    .timer-label {
+        font-size: 7px;
+        color: rgba(255,255,255,0.3);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .timer-value {
+        font-size: 16px;
+        font-weight: 700;
+        color: #5eead4;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 4px;
+    }
+    
+    .action-buttons button {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: none;
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .btn-finish {
+        background: rgba(52,211,153,0.25);
+        border: 1px solid rgba(52,211,153,0.2);
+    }
+    
+    .btn-finish:active { transform: scale(0.92); }
+    
+    .btn-quit {
+        background: rgba(239,68,68,0.2);
+        border: 1px solid rgba(239,68,68,0.15);
+    }
+    
+    .btn-quit:active { transform: scale(0.92); }
+    
+    .header-bottom {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 6px;
+    }
+    
+    .progress-stats {
+        display: flex;
+        gap: 12px;
+        font-size: 9px;
+        color: rgba(255,255,255,0.4);
+        flex-shrink: 0;
+    }
+    
+    .progress-stats i { font-size: 8px; }
+    
+    .progress-bar {
+        flex: 1;
+        height: 3px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .progress-bar div {
+        height: 100%;
+        border-radius: 10px;
+        transition: all 0.5s ease;
+    }
+    
+    /* ============================================================
+    SUBJECT TABS
+    ============================================================ */
+    .subject-tabs-wrapper {
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+    
+    .subject-tabs-scroll {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 2px 0 4px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .subject-tabs-scroll::-webkit-scrollbar { display: none; }
+    
+    .subject-tab {
+        flex-shrink: 0;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 500;
+        color: rgba(255,255,255,0.5);
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.06);
+        text-decoration: none;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    
+    .subject-tab span {
+        font-size: 8px;
+        opacity: 0.6;
+    }
+    
+    .subject-tab.active {
+        background: rgba(168,85,247,0.2);
+        color: #c084fc;
+        border-color: rgba(168,85,247,0.3);
+    }
+    
+    .subject-tab:active { transform: scale(0.95); }
+    
+    /* ============================================================
+    MAIN CONTENT WRAPPER - Flex with sidebar
+    ============================================================ */
+    .main-content-wrapper {
+        display: flex;
+        gap: 10px;
+        flex: 1;
+        min-height: 0;
+    }
+    
+    /* ============================================================
+    DESKTOP SIDEBAR - Hidden on mobile
+    ============================================================ */
+    .desktop-sidebar {
+        display: none;
+        width: 180px;
+        flex-shrink: 0;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 12px;
+        padding: 12px 10px;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    .sidebar-header {
+        text-align: center;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        flex-shrink: 0;
+    }
+    
+    .sidebar-title {
+        display: block;
+        font-size: 10px;
+        font-weight: 600;
+        color: rgba(255,255,255,0.6);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .sidebar-count {
+        display: block;
+        font-size: 8px;
+        color: rgba(255,255,255,0.3);
+        margin-top: 2px;
+    }
+    
+    .sidebar-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        padding: 8px 0;
+        flex: 1;
+        overflow-y: auto;
+        align-content: start;
+    }
+    
+    .sidebar-grid::-webkit-scrollbar {
+        width: 2px;
+    }
+    
+    .sidebar-grid::-webkit-scrollbar-thumb {
+        background: rgba(168,85,247,0.3);
+        border-radius: 10px;
+    }
+    
+    .sidebar-btn {
+        aspect-ratio: 1;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 600;
+        color: rgba(255,255,255,0.4);
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.06);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .sidebar-btn:hover {
+        background: rgba(255,255,255,0.08);
+        transform: scale(1.05);
+    }
+    
+    .sidebar-btn.answered {
+        background: rgba(52,211,153,0.12);
+        color: rgba(255,255,255,0.6);
+        border-color: rgba(52,211,153,0.12);
+    }
+    
+    .sidebar-btn.active {
+        background: #8b5cf6;
+        color: white;
+        border-color: #8b5cf6;
+        transform: scale(1.08);
+        box-shadow: 0 0 20px rgba(139,92,246,0.3);
+    }
+    
+    .sidebar-legend {
+        display: flex;
+        justify-content: space-around;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255,255,255,0.06);
+        font-size: 7px;
+        color: rgba(255,255,255,0.3);
+        flex-shrink: 0;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+    
+    .sidebar-legend span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    
+    .legend-dot.active {
+        background: #8b5cf6;
+    }
+    
+    .legend-dot.answered {
+        background: rgba(52,211,153,0.5);
+    }
+    
+    .legend-dot.unanswered {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    /* ============================================================
+    QUESTION CARD
+    ============================================================ */
+    .question-card {
+        flex: 1;
+        min-width: 0;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    .question-card form {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    
+    /* ============================================================
+    MOBILE QUESTION NAVIGATOR - Hidden on desktop
+    ============================================================ */
+    .mobile-nav-wrapper {
+        display: block;
+        flex-shrink: 0;
+        padding: 8px 12px 4px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .mobile-nav-scroll {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 2px 0 4px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(168,85,247,0.2) transparent;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .mobile-nav-scroll::-webkit-scrollbar {
+        height: 2px;
+    }
+    
+    .mobile-nav-scroll::-webkit-scrollbar-thumb {
+        background: rgba(168,85,247,0.3);
+        border-radius: 10px;
+    }
+    
+    .m-nav-btn {
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 600;
+        color: rgba(255,255,255,0.4);
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.06);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .m-nav-btn:active { transform: scale(0.9); }
+    
+    .m-nav-btn.answered {
+        background: rgba(52,211,153,0.12);
+        color: rgba(255,255,255,0.6);
+        border-color: rgba(52,211,153,0.12);
+    }
+    
+    .m-nav-btn.active {
+        background: #8b5cf6;
+        color: white;
+        border-color: #8b5cf6;
+        transform: scale(1.05);
+        box-shadow: 0 0 20px rgba(139,92,246,0.3);
+    }
+    
+    /* ============================================================
+    QUESTION SCROLL CONTENT
+    ============================================================ */
+    .question-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 14px;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .question-scroll::-webkit-scrollbar {
+        width: 2px;
+    }
+    
+    .question-scroll::-webkit-scrollbar-thumb {
+        background: rgba(168,85,247,0.3);
+        border-radius: 10px;
+    }
+    
+    .question-body {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .question-number-badge {
+        flex-shrink: 0;
+        font-size: 10px;
+        font-weight: 700;
+        color: #c084fc;
+        background: rgba(168,85,247,0.15);
+        padding: 2px 8px;
+        border-radius: 12px;
+        border: 1px solid rgba(168,85,247,0.15);
+        height: fit-content;
+    }
+    
+    .question-content {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .question-text {
+        color: #e2e8f0;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 10px;
+        word-wrap: break-word;
+    }
+    
+    .question-text u {
+        text-decoration: underline;
+        text-decoration-color: #f59e0b;
+        text-underline-offset: 2px;
+        text-decoration-thickness: 2px;
+        color: #ffffff;
+        font-weight: 600;
+    }
+    
+    /* ============================================================
+    DIAGRAM
+    ============================================================ */
+    .diagram-wrapper {
+        max-height: 200px;
+        overflow-y: auto;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.05);
+        margin-bottom: 10px;
+    }
+    
+    .diagram-wrapper::-webkit-scrollbar {
+        width: 2px;
+    }
+    
+    .diagram-wrapper::-webkit-scrollbar-thumb {
+        background: rgba(168,85,247,0.3);
+        border-radius: 10px;
+    }
+    
+    .diagram-container {
+        padding: 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .diagram-container:active { transform: scale(0.98); }
+    
+    .diagram-img {
+        max-width: 100%;
+        max-height: 180px;
+        width: auto;
+        height: auto;
+        border-radius: 4px;
+        display: block;
+        margin: 0 auto;
+        object-fit: contain;
+    }
+    
+    .diagram-container svg {
+        max-width: 100%;
+        max-height: 180px;
+        width: auto;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+    }
+    
+    .diagram-hint {
+        font-size: 8px;
+        color: rgba(255,255,255,0.25);
+        margin-top: 4px;
+    }
+    
+    /* ============================================================
+    OPTIONS
+    ============================================================ */
+    .options-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 4px;
+    }
+    
+    .option-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .option-label:active { transform: scale(0.98); }
+    
+    .option-label input[type="radio"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #8b5cf6;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+    
+    .option-label:has(input:checked) {
+        background: rgba(139,92,246,0.1);
+        border-color: rgba(139,92,246,0.3);
+    }
+    
+    .option-letter {
+        font-weight: 700;
+        color: #c084fc;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+    
+    .option-text {
+        color: #e2e8f0;
+        font-size: 13px;
+        word-wrap: break-word;
+    }
+    
+    /* ============================================================
+    THEORY
+    ============================================================ */
+    .theory-area {
+        margin-top: 4px;
+    }
+    
+    .theory-area textarea {
+        width: 100%;
+        min-height: 80px;
+        padding: 10px 12px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        color: #e2e8f0;
+        font-size: 13px;
+        font-family: inherit;
+        resize: vertical;
+        transition: all 0.2s;
+    }
+    
+    .theory-area textarea:focus {
+        outline: none;
+        border-color: rgba(139,92,246,0.4);
+        background: rgba(255,255,255,0.05);
+    }
+    
+    .theory-area textarea::placeholder {
+        color: rgba(255,255,255,0.2);
+    }
+    
+    .theory-info {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 6px;
+        font-size: 9px;
+        color: rgba(255,255,255,0.25);
+    }
+    
+    .theory-info i { margin-right: 3px; }
+    
+    /* ============================================================
+    NAV BUTTONS
+    ============================================================ */
+    .nav-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        border-top: 1px solid rgba(255,255,255,0.06);
+        flex-shrink: 0;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .nav-counter {
+        font-size: 10px;
+        color: rgba(255,255,255,0.3);
+    }
+    
+    .nav-right {
+        display: flex;
+        gap: 6px;
+    }
+    
+    .nav-buttons button {
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: none;
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .nav-buttons button:active { transform: scale(0.95); }
+    
+    .btn-prev {
+        background: rgba(255,255,255,0.06);
+        color: rgba(255,255,255,0.6);
+        border: 1px solid rgba(255,255,255,0.06);
+    }
+    
+    .btn-next {
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+        color: white;
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #059669, #047857);
+        color: white;
+    }
+    
+    /* ============================================================
+    IMAGE MODAL
+    ============================================================ */
+    .image-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.92);
+        backdrop-filter: blur(20px);
+        z-index: 10000;
+        padding: 16px;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .image-modal.active { display: flex; }
+    
+    .image-modal-content {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        background: rgba(255,255,255,0.02);
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.06);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    .modal-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid rgba(239,68,68,0.3);
+        background: rgba(239,68,68,0.15);
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+    
+    .modal-close:active { transform: scale(0.9); }
+    
+    .modal-body {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow: hidden;
+    }
+    
+    .modal-img {
+        max-width: 100%;
+        max-height: 80vh;
+        width: auto;
+        height: auto;
+        border-radius: 8px;
+        object-fit: contain;
+        transition: transform 0.1s;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    
+    .modal-footer {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 16px;
+        border-top: 1px solid rgba(255,255,255,0.05);
+        font-size: 10px;
+        color: rgba(255,255,255,0.3);
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    
+    /* ============================================================
+    RESPONSIVE - ALL SCREENS
+    ============================================================ */
+    
+    /* DESKTOP - Show sidebar, hide mobile nav */
+    @media (min-width: 769px) {
+        .desktop-sidebar {
+            display: flex !important;
+        }
+        
+        .mobile-nav-wrapper {
+            display: none !important;
+        }
+        
+        .exam-container {
+            padding: 16px;
+            gap: 10px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .exam-header {
+            padding: 14px 20px;
+        }
+        
+        .subject-badge {
+            font-size: 12px;
+            max-width: 150px;
+        }
+        
+        .timer-value {
+            font-size: 20px;
+        }
+        
+        .question-text {
+            font-size: 16px;
+        }
+        
+        .option-text {
+            font-size: 15px;
+        }
+        
+        .diagram-img {
+            max-height: 280px;
+        }
+        
+        .diagram-wrapper {
+            max-height: 300px;
+        }
+        
+        .question-scroll {
+            padding: 20px 24px;
+        }
+        
+        .nav-buttons button {
+            font-size: 13px;
+            padding: 8px 20px;
+        }
+        
+        .option-label {
+            padding: 12px 16px;
+        }
+        
+        .sidebar-btn {
+            font-size: 11px;
+        }
+    }
+    
+    /* TABLETS - Keep mobile nav, smaller sidebar */
+    @media (min-width: 481px) and (max-width: 768px) {
+        .desktop-sidebar {
+            display: none !important;
+        }
+        
+        .mobile-nav-wrapper {
+            display: block !important;
+        }
+        
+        .exam-container {
+            padding: 12px;
+            gap: 8px;
+        }
+        
+        .exam-header {
+            padding: 12px 16px;
+        }
+        
+        .subject-badge {
+            font-size: 11px;
+            max-width: 120px;
+        }
+        
+        .timer-value {
+            font-size: 18px;
+        }
+        
+        .question-text {
+            font-size: 15px;
+        }
+        
+        .option-text {
+            font-size: 14px;
+        }
+        
+        .diagram-img {
+            max-height: 220px;
+        }
+        
+        .diagram-wrapper {
+            max-height: 240px;
+        }
+        
+        .question-scroll {
+            padding: 16px 20px;
+        }
+        
+        .nav-buttons button {
+            font-size: 12px;
+            padding: 8px 16px;
+        }
+    }
+    
+    /* MOBILE */
+    @media (max-width: 480px) {
+        .desktop-sidebar {
+            display: none !important;
+        }
+        
+        .mobile-nav-wrapper {
+            display: block !important;
+        }
+        
+        .exam-container {
+            padding: 6px;
+            gap: 5px;
+        }
+        
+        .exam-header {
+            padding: 8px 10px;
+        }
+        
+        .subject-badge {
+            font-size: 9px;
+            max-width: 70px;
+        }
+        
+        .question-number {
+            font-size: 10px;
+        }
+        
+        .timer-value {
+            font-size: 15px;
+        }
+        
+        .action-buttons button {
+            width: 24px;
+            height: 24px;
+            font-size: 9px;
+        }
+        
+        .m-nav-btn {
+            width: 26px;
+            height: 26px;
+            font-size: 9px;
+        }
+        
+        .question-scroll {
+            padding: 10px 12px;
+        }
+        
+        .question-text {
+            font-size: 13px;
+        }
+        
+        .option-label {
+            padding: 8px 10px;
+        }
+        
+        .option-text {
+            font-size: 12px;
+        }
+        
+        .diagram-img {
+            max-height: 150px;
+        }
+        
+        .diagram-wrapper {
+            max-height: 170px;
+        }
+        
+        .nav-buttons {
+            padding: 6px 10px;
+        }
+        
+        .nav-buttons button {
+            font-size: 10px;
+            padding: 4px 10px;
+        }
+        
+        .subject-tab {
+            font-size: 8px;
+            padding: 3px 8px;
+        }
+        
+        .question-number-badge {
+            font-size: 8px;
+            padding: 1px 6px;
+        }
+        
+        .mobile-nav-wrapper {
+            padding: 6px 10px 2px;
+        }
+    }
+    
+    /* SMALL PHONES */
+    @media (max-width: 380px) {
+        .exam-container {
+            padding: 4px;
+            gap: 4px;
+        }
+        
+        .exam-header {
+            padding: 6px 8px;
+        }
+        
+        .subject-badge {
+            font-size: 8px;
+            max-width: 60px;
+            padding: 1px 6px;
+        }
+        
+        .question-number {
+            font-size: 9px;
+        }
+        
+        .timer-value {
+            font-size: 13px;
+        }
+        
+        .action-buttons button {
+            width: 22px;
+            height: 22px;
+            font-size: 8px;
+        }
+        
+        .m-nav-btn {
+            width: 22px;
+            height: 22px;
+            font-size: 8px;
+        }
+        
+        .question-scroll {
+            padding: 8px 10px;
+        }
+        
+        .question-text {
+            font-size: 12px;
+        }
+        
+        .option-label {
+            padding: 6px 8px;
+            gap: 6px;
+        }
+        
+        .option-text {
+            font-size: 11px;
+        }
+        
+        .option-letter {
+            font-size: 11px;
+        }
+        
+        .diagram-img {
+            max-height: 120px;
+        }
+        
+        .diagram-wrapper {
+            max-height: 140px;
+        }
+        
+        .nav-buttons {
+            padding: 4px 8px;
+        }
+        
+        .nav-buttons button {
+            font-size: 9px;
+            padding: 3px 8px;
+        }
+        
+        .nav-counter {
+            font-size: 8px;
+        }
+        
+        .subject-tab {
+            font-size: 7px;
+            padding: 2px 6px;
+        }
+        
+        .subject-tab span {
+            font-size: 6px;
+        }
+        
+        .question-number-badge {
+            font-size: 7px;
+            padding: 1px 4px;
+        }
+        
+        .mobile-nav-wrapper {
+            padding: 4px 8px 2px;
+        }
+    }
+</style>
+
+<div style="display: none;">
+    <span id="exam-answered-count">{{ answers_count }}</span>
+    <span id="exam-total-questions">{{ total_questions }}</span>
+    <span id="exam-unanswered-count">{{ total_questions|add:answers_count|add:"-" }}</span>
+</div>
+
+{% endblock %}

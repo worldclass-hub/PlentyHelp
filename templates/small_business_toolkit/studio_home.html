@@ -1,0 +1,201 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Document Studio · PlentyHelp</title>
+  <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; min-height: 100vh;
+      background: #f0f4f8;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0f172a; -webkit-font-smoothing: antialiased;
+    }
+    .brand-text { font-weight: 800; letter-spacing: -0.5px; line-height: 1; font-size: 22px; }
+    .brand-black { color: #1e1b4b; } .brand-blue { color: #0083B0; }
+    .footer-brand-blue { color: #0083B0; }
+    .tagline { font-size: 9px; font-weight: 600; color: #64748b; margin-top: 3px; margin-left: 3px; }
+    .dot-blue { color: #0083B0; } .dot-green { color: #00A859; } .dot-purple { color: #8B5CF6; }
+    .header-logo { height: 40px; width: auto; }
+    .gradient-indigo { background: linear-gradient(135deg, #4F46E5, #4338CA); }
+    .gradient-blue { background: linear-gradient(135deg, #0083B0, #00B4DB); }
+    .gradient-green { background: linear-gradient(135deg, #00A859, #00C853); }
+    .gradient-purple { background: linear-gradient(135deg, #8B5CF6, #6D28D9); }
+    .gradient-pink { background: linear-gradient(135deg, #EC4899, #BE185D); }
+    .gradient-teal { background: linear-gradient(135deg, #0D9488, #0F766E); }
+
+    .hero-section {
+      background: linear-gradient(145deg, #ffffff, #f8fafc);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 40px 20px 30px; text-align: center; position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; top: -50%; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(79,70,229,0.08) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 16px; border-radius: 30px;
+      background: #eef2ff; border: 1px solid #c7d2fe;
+      font-size: 11px; font-weight: 600; color: #4f46e5;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;
+    }
+    .hero-title { font-size: 36px; font-weight: 800; color: #0f172a; margin: 0 0 8px; line-height: 1.15; letter-spacing: -0.8px; }
+    .hero-highlight { background: linear-gradient(135deg, #4F46E5, #4338CA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-subtitle { font-size: 15px; color: #475569; max-width: 600px; margin: 0 auto; line-height: 1.6; }
+
+    .main-wrapper { max-width: 1000px; margin: 0 auto; padding: 30px 20px 60px; }
+
+    .action-card {
+      background: #ffffff; border-radius: 24px; padding: 32px;
+      border: 1px solid #e2e8f0; box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+      text-align: center; transition: all 0.3s; text-decoration: none; color: inherit;
+      display: block;
+    }
+    .action-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(79,70,229,0.15);
+      border-color: #c7d2fe;
+    }
+    .action-icon {
+      width: 72px; height: 72px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; color: white; margin: 0 auto 18px;
+    }
+    .action-title { font-size: 18px; font-weight: 800; color: #1e1b4b; margin-bottom: 6px; }
+    .action-desc { font-size: 13px; color: #64748b; line-height: 1.6; }
+
+    .doc-row {
+      background: #ffffff; border-radius: 16px; padding: 16px 20px;
+      border: 1px solid #e2e8f0; display: flex; justify-content: space-between;
+      align-items: center; gap: 14px; margin-bottom: 10px;
+      text-decoration: none; color: inherit; transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .doc-row:hover {
+      border-color: #c7d2fe; background: #fafbff;
+      transform: translateY(-2px); box-shadow: 0 6px 16px rgba(79,70,229,0.1);
+    }
+    .doc-thumb {
+      width: 48px; height: 60px; border-radius: 8px;
+      background: #f1f5f9; border: 1px solid #e2e8f0;
+      overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .doc-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .doc-type-badge {
+      font-size: 10px; padding: 3px 10px; border-radius: 20px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      background: #eef2ff; color: #4f46e5; flex-shrink: 0;
+    }
+    .empty-state {
+      background: #ffffff; border-radius: 20px; padding: 50px 30px;
+      border: 2px dashed #e2e8f0; text-align: center;
+    }
+    .empty-state i { font-size: 48px; color: #c7d2fe; margin-bottom: 14px; }
+    .empty-state h3 { font-size: 18px; font-weight: 700; color: #1e1b4b; margin-bottom: 6px; }
+    .empty-state p { color: #64748b; font-size: 13px; }
+
+    .section-heading {
+      font-size: 18px; font-weight: 800; color: #1e1b4b;
+      margin: 30px 0 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .section-heading a {
+      font-size: 12px; font-weight: 600; color: #4f46e5;
+      text-decoration: none;
+    }
+    .section-heading a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:10px 20px; position:sticky; top:0; z-index:50; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+    <div style="max-width:1000px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;">
+      <a href="{% url 'small_business_toolkit:home' %}" style="display:flex; align-items:center; gap:8px; text-decoration:none;">
+        <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp" class="header-logo">
+        <div>
+          <span class="brand-text"><span class="brand-black">Plenty</span><span class="brand-blue">Help</span></span>
+          <div class="tagline">Find<span class="dot-blue">.</span> Learn<span class="dot-green">.</span> Grow<span class="dot-purple">.</span></div>
+        </div>
+      </a>
+      <a href="{% url 'small_business_toolkit:home' %}" style="color:#475569; font-size:12px; font-weight:500; border:1px solid #e2e8f0; padding:6px 16px; border-radius:30px; text-decoration:none; background:#f8fafc;">
+        <i class="fas fa-arrow-left" style="margin-right:6px;"></i> Toolkit
+      </a>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero-section">
+    <div class="hero-glow"></div>
+    <div class="hero-badge"><i class="fas fa-file-alt"></i> Document Studio</div>
+    <h1 class="hero-title">
+      Scan, sign, and <span class="hero-highlight">share documents</span>
+    </h1>
+    <p class="hero-subtitle">
+      Scan with your camera or upload any document, then edit, sign, watermark, and export it — all free, all in your browser.
+    </p>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-wrapper">
+
+    <!-- QUICK ACTIONS -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
+      <a href="{% url 'small_business_toolkit:studio_capture' %}" class="action-card">
+        <div class="action-icon gradient-indigo"><i class="fas fa-camera"></i></div>
+        <div class="action-title">Scan or Upload</div>
+        <div class="action-desc">Take a photo with your camera or pick a document from your device</div>
+      </a>
+
+      <a href="{% url 'small_business_toolkit:studio_list' %}" class="action-card">
+        <div class="action-icon gradient-blue"><i class="fas fa-folder-open"></i></div>
+        <div class="action-title">My Documents</div>
+        <div class="action-desc">{{ total_documents }} document{{ total_documents|pluralize }} saved · View, edit, or delete</div>
+      </a>
+    </div>
+
+    <!-- RECENT -->
+    {% if recent_documents %}
+      <div class="section-heading">
+        <span>📄 Recent Documents</span>
+        <a href="{% url 'small_business_toolkit:studio_list' %}">View all →</a>
+      </div>
+
+      {% for doc in recent_documents %}
+        <a href="{% url 'small_business_toolkit:studio_editor' doc.id %}" class="doc-row">
+          <div class="doc-thumb">
+            <img src="{{ doc.base_image }}" alt="{{ doc.title }}" onerror="this.style.display='none'">
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:14px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ doc.title }}</div>
+            <div style="font-size:11px; color:#94a3b8; margin-top:3px;">
+              <i class="fas fa-clock"></i> {{ doc.updated_at|date:"d M Y, H:i" }}
+              {% if doc.overlay_count %} · {{ doc.overlay_count }} overlay{{ doc.overlay_count|pluralize }}{% endif %}
+            </div>
+          </div>
+          <span class="doc-type-badge">{{ doc.get_doc_type_display }}</span>
+          <i class="fas fa-chevron-right" style="color:#cbd5e1; font-size:12px;"></i>
+        </a>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state" style="margin-top:30px;">
+        <i class="fas fa-file-invoice"></i>
+        <h3>No documents yet</h3>
+        <p>Scan or upload your first document to get started.</p>
+      </div>
+    {% endif %}
+
+  </div>
+
+</body>
+</html>

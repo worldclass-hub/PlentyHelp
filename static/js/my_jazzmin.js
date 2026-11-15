@@ -149,5 +149,95 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 
 // ============================================================
+// 8. 🔥 PASSWORD EYE TOGGLE (Login Page Only)
+// ============================================================
+(function () {
+    'use strict';
+
+    function addPasswordToggle() {
+        // Only run on the login page
+        const loginBox = document.querySelector('.login-box');
+        if (!loginBox) return;
+
+        // Find the password input inside the login box
+        let passwordInput = loginBox.querySelector(
+            'input[type="password"][name="password"], input#id_password, input[name="password"]'
+        );
+
+        // If not found as "password" type, try by name/id regardless of type
+        if (!passwordInput) {
+            passwordInput = loginBox.querySelector('input[name="password"], input#id_password');
+        }
+
+        if (!passwordInput) return;
+
+        // Prevent double-adding
+        if (passwordInput.dataset.eyeToggleAdded === '1') return;
+        passwordInput.dataset.eyeToggleAdded = '1';
+
+        // Get the input group wrapper
+        let inputGroup = passwordInput.closest('.input-group');
+        if (!inputGroup) {
+            inputGroup = passwordInput.parentElement;
+        }
+
+        // Mark it so our CSS knows to add right padding
+        if (inputGroup) {
+            inputGroup.classList.add('password-group');
+        }
+
+        // Create the eye button
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'password-toggle-btn';
+        toggleBtn.setAttribute('aria-label', 'Show password');
+        toggleBtn.setAttribute('title', 'Show password');
+        toggleBtn.innerHTML = '<i class="fas fa-eye"></i>';
+
+        // Insert inside the input group (after the input)
+        if (inputGroup) {
+            inputGroup.appendChild(toggleBtn);
+        } else {
+            passwordInput.parentNode.insertBefore(toggleBtn, passwordInput.nextSibling);
+        }
+
+        // Toggle logic
+        toggleBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const isPassword = passwordInput.getAttribute('type') === 'password';
+
+            if (isPassword) {
+                passwordInput.setAttribute('type', 'text');
+                toggleBtn.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                toggleBtn.setAttribute('aria-label', 'Hide password');
+                toggleBtn.setAttribute('title', 'Hide password');
+            } else {
+                passwordInput.setAttribute('type', 'password');
+                toggleBtn.innerHTML = '<i class="fas fa-eye"></i>';
+                toggleBtn.setAttribute('aria-label', 'Show password');
+                toggleBtn.setAttribute('title', 'Show password');
+            }
+
+            // Keep focus on the input for smooth UX
+            passwordInput.focus();
+        });
+    }
+
+    // Run when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', addPasswordToggle);
+    } else {
+        addPasswordToggle();
+    }
+
+    // Retry in case Jazzmin loads the form asynchronously
+    setTimeout(addPasswordToggle, 300);
+    setTimeout(addPasswordToggle, 1000);
+    setTimeout(addPasswordToggle, 2000);
+})();
+
+// ============================================================
 // END OF JAVASCRIPT FILE
 // ============================================================

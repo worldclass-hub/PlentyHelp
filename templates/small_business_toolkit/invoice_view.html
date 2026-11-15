@@ -1,0 +1,340 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Invoice {{ invoice.invoice_number }} · PlentyHelp</title>
+  <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; min-height: 100vh;
+      background: #f0f4f8;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .brand-text { font-weight: 800; letter-spacing: -0.5px; line-height: 1; font-size: 22px; }
+    .brand-black { color: #1e1b4b; } .brand-blue { color: #0083B0; }
+    .footer-brand-blue { color: #0083B0; }
+    .tagline { font-size: 9px; font-weight: 600; color: #64748b; margin-top: 3px; margin-left: 3px; }
+    .dot-blue { color: #0083B0; } .dot-green { color: #00A859; } .dot-purple { color: #8B5CF6; }
+    .header-logo { height: 40px; width: auto; }
+    .main-wrapper { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+
+    /* Invoice paper */
+    .invoice-paper {
+      background: #ffffff; border-radius: 20px; padding: 48px 40px;
+      border: 1px solid #e2e8f0; box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    }
+    @media (max-width: 640px) { .invoice-paper { padding: 28px 20px; border-radius: 16px; } }
+
+    .invoice-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 32px; padding-bottom: 24px;
+      border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; gap: 16px;
+    }
+    .invoice-brand { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+    .invoice-title { font-size: 32px; font-weight: 800; color: #4f46e5; letter-spacing: -1px; }
+    .invoice-num {
+      font-size: 13px; color: #64748b; margin-top: 4px;
+    }
+    .invoice-num strong { color: #0f172a; font-weight: 700; }
+
+    .parties {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 640px) { .parties { grid-template-columns: 1fr; } }
+    .party-label {
+      font-size: 10px; font-weight: 700; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+    }
+    .party-name { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    .party-line { font-size: 13px; color: #64748b; line-height: 1.6; }
+
+    /* Items table */
+    .items-table {
+      width: 100%; border-collapse: collapse; margin-bottom: 24px;
+    }
+    .items-table thead {
+      background: #f8fafc; border-radius: 12px;
+    }
+    .items-table th {
+      font-size: 11px; font-weight: 700; color: #64748b;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      padding: 12px 12px; text-align: left; border-bottom: 2px solid #e2e8f0;
+    }
+    .items-table th:last-child, .items-table td:last-child { text-align: right; }
+    .items-table td {
+      padding: 14px 12px; font-size: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .items-table tbody tr:last-child td { border-bottom: none; }
+    .item-desc { font-weight: 500; color: #0f172a; }
+    .item-amt { font-weight: 600; color: #0f172a; }
+
+    /* Summary */
+    .summary-wrap {
+      display: flex; justify-content: flex-end; margin-top: 12px;
+    }
+    .summary-table {
+      min-width: 280px;
+    }
+    .summary-table tr td {
+      padding: 8px 0; font-size: 14px;
+    }
+    .summary-table tr td:first-child { color: #64748b; padding-right: 20px; }
+    .summary-table tr td:last-child { text-align: right; font-weight: 600; color: #0f172a; }
+    .summary-table tr.total-row td {
+      padding-top: 16px; font-size: 22px; font-weight: 800; color: #4f46e5;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    /* Notes */
+    .notes-box {
+      margin-top: 32px; padding: 18px; background: #f8fafc;
+      border-radius: 12px; border-left: 4px solid #4f46e5;
+    }
+    .notes-label {
+      font-size: 10px; font-weight: 700; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+    }
+    .notes-text { font-size: 13px; color: #475569; line-height: 1.6; }
+
+    /* Footer */
+    .invoice-footer {
+      margin-top: 40px; padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center; font-size: 11px; color: #94a3b8;
+    }
+
+    /* Actions bar */
+    .actions-bar {
+      display: flex; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 12px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: all 0.2s;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(145deg, #4F46E5, #4338CA);
+      color: white; box-shadow: 0 4px 12px rgba(79,70,229,0.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79,70,229,0.35); }
+    .btn-secondary {
+      background: #ffffff; color: #475569; border: 1px solid #e2e8f0;
+    }
+    .btn-secondary:hover { background: #f8fafc; }
+    .btn-success {
+      background: #059669; color: white;
+    }
+    .btn-success:hover { background: #047857; }
+    .btn-danger {
+      background: #fee2e2; color: #dc2626;
+    }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-group-right { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .status-pill {
+      font-size: 11px; padding: 4px 14px; border-radius: 20px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .status-DRAFT { background: #f1f5f9; color: #64748b; }
+    .status-SENT { background: #dbeafe; color: #1e40af; }
+    .status-PAID { background: #d1fae5; color: #059669; }
+    .status-CANCELLED { background: #fee2e2; color: #dc2626; }
+
+    /* Print styles */
+    @media print {
+      body { background: #ffffff; }
+      .no-print { display: none !important; }
+      .invoice-paper { box-shadow: none; border: none; padding: 0; border-radius: 0; }
+      .main-wrapper { padding: 0; max-width: 100%; }
+      .header-bar, .ph-footer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER (hidden on print) -->
+  <div class="no-print" style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:10px 20px; position:sticky; top:0; z-index:50; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+    <div style="max-width:900px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;">
+      <a href="{% url 'small_business_toolkit:home' %}" style="display:flex; align-items:center; gap:8px; text-decoration:none;">
+        <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp" class="header-logo">
+        <div>
+          <span class="brand-text"><span class="brand-black">Plenty</span><span class="brand-blue">Help</span></span>
+          <div class="tagline">Find<span class="dot-blue">.</span> Learn<span class="dot-green">.</span> Grow<span class="dot-purple">.</span></div>
+        </div>
+      </a>
+      <a href="{% url 'small_business_toolkit:home' %}" style="color:#475569; font-size:12px; font-weight:500; border:1px solid #e2e8f0; padding:6px 16px; border-radius:30px; text-decoration:none; background:#f8fafc;">
+        <i class="fas fa-arrow-left" style="margin-right:6px;"></i> Back
+      </a>
+    </div>
+  </div>
+
+  <div class="main-wrapper">
+
+    <!-- FLASH MESSAGES -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="no-print" style="background:#d1fae5; border:1px solid #6ee7b7; border-left:5px solid #059669; border-radius:12px; padding:14px 18px; margin-bottom:20px; color:#065f46; font-size:13px;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- ACTIONS (hidden on print) -->
+    <div class="actions-bar no-print">
+      <div class="btn-group-right">
+        <a href="{% url 'small_business_toolkit:invoice_list' %}" class="btn btn-secondary">
+          <i class="fas fa-list"></i> All Invoices
+        </a>
+        <a href="{% url 'small_business_toolkit:invoice_create' %}" class="btn btn-primary">
+          <i class="fas fa-plus"></i> New Invoice
+        </a>
+      </div>
+      <div class="btn-group-right">
+        <button onclick="window.print()" class="btn btn-secondary">
+          <i class="fas fa-print"></i> Print / PDF
+        </button>
+        <form method="POST" action="{% url 'small_business_toolkit:invoice_update_status' invoice.id %}" style="display:inline;">
+          {% csrf_token %}
+          {% if invoice.status != 'PAID' %}
+            <input type="hidden" name="status" value="PAID">
+            <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Mark Paid</button>
+          {% else %}
+            <input type="hidden" name="status" value="DRAFT">
+            <button type="submit" class="btn btn-secondary"><i class="fas fa-undo"></i> Mark Unpaid</button>
+          {% endif %}
+        </form>
+        <form method="POST" action="{% url 'small_business_toolkit:invoice_delete' invoice.id %}" style="display:inline;" onsubmit="return confirm('Delete this invoice? This cannot be undone.');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- INVOICE PAPER -->
+    <div class="invoice-paper">
+
+      <!-- HEADER -->
+      <div class="invoice-header">
+        <div>
+          <div class="invoice-brand" style="color:#1e1b4b;">
+            {{ invoice.business_name|default:"Your Business" }}
+          </div>
+          <div style="font-size:12px; color:#64748b; margin-top:6px; line-height:1.7;">
+            {% if invoice.business_address %}{{ invoice.business_address }}<br>{% endif %}
+            {% if invoice.business_phone %}{{ invoice.business_phone }}<br>{% endif %}
+            {% if invoice.business_email %}{{ invoice.business_email }}{% endif %}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="invoice-title">INVOICE</div>
+          <div class="invoice-num"><strong>{{ invoice.invoice_number }}</strong></div>
+          <div style="margin-top:10px;">
+            <span class="status-pill status-{{ invoice.status }}">{{ invoice.status }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PARTIES -->
+      <div class="parties">
+        <div>
+          <div class="party-label">Billed To</div>
+          <div class="party-name">{{ invoice.customer_name }}</div>
+          <div class="party-line">
+            {% if invoice.customer_address %}{{ invoice.customer_address }}<br>{% endif %}
+            {% if invoice.customer_phone %}{{ invoice.customer_phone }}<br>{% endif %}
+            {% if invoice.customer_email %}{{ invoice.customer_email }}{% endif %}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="party-label">Invoice Details</div>
+          <div class="party-line">
+            <strong style="color:#0f172a;">Date:</strong> {{ invoice.issue_date|date:"d M Y" }}<br>
+            {% if invoice.due_date %}
+            <strong style="color:#0f172a;">Due:</strong> {{ invoice.due_date|date:"d M Y" }}<br>
+            {% endif %}
+            <strong style="color:#0f172a;">Currency:</strong> {{ invoice.currency }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ITEMS -->
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th style="text-align:center;">Qty</th>
+            <th style="text-align:right;">Unit Price</th>
+            <th style="text-align:right;">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="item-desc">{{ item.description }}</td>
+            <td style="text-align:center;">{{ item.quantity|floatformat:"-2" }}</td>
+            <td style="text-align:right;">{{ invoice.currency }}{{ item.unit_price|floatformat:2 }}</td>
+            <td class="item-amt">{{ invoice.currency }}{{ item.line_total|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:24px;">No items</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- SUMMARY -->
+      <div class="summary-wrap">
+        <table class="summary-table">
+          <tr>
+            <td>Subtotal</td>
+            <td>{{ invoice.currency }}{{ invoice.subtotal|floatformat:2 }}</td>
+          </tr>
+          {% if invoice.tax_rate > 0 %}
+          <tr>
+            <td>Tax ({{ invoice.tax_rate }}%)</td>
+            <td>{{ invoice.currency }}{{ invoice.tax_amount|floatformat:2 }}</td>
+          </tr>
+          {% endif %}
+          {% if invoice.discount_amount > 0 %}
+          <tr>
+            <td>Discount</td>
+            <td>-{{ invoice.currency }}{{ invoice.discount_amount|floatformat:2 }}</td>
+          </tr>
+          {% endif %}
+          <tr class="total-row">
+            <td>Total</td>
+            <td>{{ invoice.currency }}{{ invoice.total|floatformat:2 }}</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- NOTES -->
+      {% if invoice.notes %}
+      <div class="notes-box">
+        <div class="notes-label">Notes</div>
+        <div class="notes-text">{{ invoice.notes|linebreaksbr }}</div>
+      </div>
+      {% endif %}
+
+      <!-- FOOTER -->
+      <div class="invoice-footer">
+        Generated with PlentyHelp Business Toolkit · Thank you for your business!
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,345 +1,242 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PlentyHelp · Coming Soon</title>
-  <!-- Tailwind + Inter -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
-  <style>
-    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    body {
-      background: linear-gradient(145deg, #f9f7fe 0%, #eef2ff 100%);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0;
-      padding: 1.5rem;
-    }
-    .soft-card {
-      background: rgba(255, 255, 255, 0.70);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 0 30px 60px -25px rgba(79, 70, 229, 0.15), 0 10px 30px -10px rgba(0, 0, 0, 0.05);
-    }
-    .countdown-box {
-      background: rgba(255, 255, 255, 0.5);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 8px 24px -8px rgba(79, 70, 229, 0.08);
-      transition: all 0.2s ease;
-      min-width: 80px;
-    }
-    .countdown-box:hover {
-      border-color: #a5b4fc;
-      background: rgba(255, 255, 255, 0.7);
-      box-shadow: 0 8px 30px -10px rgba(99, 102, 241, 0.2);
-    }
-    .badge-soft {
-      background: rgba(255, 255, 255, 0.6);
-      backdrop-filter: blur(4px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.04);
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      box-shadow: 0 8px 20px -8px rgba(79, 70, 229, 0.25);
-      transition: all 0.25s ease;
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 30px -10px rgba(79, 70, 229, 0.35);
-      background: linear-gradient(135deg, #4338ca, #4f46e5);
-    }
-    .gradient-text {
-      background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 50%, #7c3aed 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .pulse-dot {
-      animation: pulse-dot 2.2s infinite;
-    }
-    @keyframes pulse-dot {
-      0% { opacity: 0.5; transform: scale(0.9); }
-      50% { opacity: 1; transform: scale(1.2); }
-      100% { opacity: 0.5; transform: scale(0.9); }
-    }
-    /* modal overlay */
-    .modal-overlay {
-      background: rgba(15, 23, 42, 0.5);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: opacity 0.3s ease;
-    }
-    .modal-card {
-      background: white;
-      box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      max-width: 440px;
-      width: 90%;
-    }
-    .input-focus:focus {
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
-      border-color: #6366f1;
-    }
-    .success-message {
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      color: #065f46;
-    }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlentyHelp · Launch Countdown</title>
+    <!-- Tailwind CSS (v3 via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Google Font (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* subtle glow animation for the launch date */
+        @keyframes softPulse {
+            0%, 100% { opacity: 1; text-shadow: 0 0 20px rgba(168, 85, 247, 0.4); }
+            50% { opacity: 0.9; text-shadow: 0 0 30px rgba(168, 85, 247, 0.7); }
+        }
+        .glow-date {
+            animation: softPulse 3s infinite ease-in-out;
+        }
+        /* gradient text for extra power */
+        .gradient-text {
+            background: linear-gradient(135deg, #a855f7 0%, #7e22ce 50%, #6b21a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        /* light glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        /* soft shadow for cards */
+        .card-shadow {
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        /* decorative blurred circles */
+        .blob {
+            filter: blur(80px);
+            opacity: 0.35;
+        }
+    </style>
 </head>
-<body>
-  <div class="w-full max-w-4xl mx-auto px-4">
-    <!-- main card -->
-    <div class="soft-card rounded-3xl p-8 md:p-12 lg:p-16 text-center relative overflow-hidden">
-      <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-indigo-300/30 to-transparent"></div>
-      <div class="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-indigo-300/30 to-transparent"></div>
-      
-      <!-- badge -->
-      <div class="inline-flex items-center gap-2 badge-soft rounded-full px-5 py-1.5 text-xs font-semibold tracking-wider uppercase text-indigo-700 mb-6">
-        <span class="relative flex h-2.5 w-2.5">
-          <span class="pulse-dot absolute inline-flex h-full w-full rounded-full bg-indigo-500 opacity-60"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-600"></span>
-        </span>
-        <span>launching soon</span>
-      </div>
+<body class="bg-gradient-to-br from-purple-50 via-indigo-50 to-pink-50 min-h-screen flex items-center justify-center p-4 antialiased relative overflow-x-hidden">
 
-      <!-- headline -->
-      <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1]">
-        <span class="gradient-text">PlentyHelp</span>
-      </h1>
-      <p class="text-xl md:text-2xl font-light text-indigo-800/70 mt-3 max-w-2xl mx-auto">
-        Your trusted partner for seamless support — worldwide.
-      </p>
-      <div class="mt-2 text-sm font-medium text-indigo-500/60 tracking-wide italic">
-        “built with care, crafted for you”
-      </div>
+    <!-- decorative light blobs -->
+    <div class="blob absolute top-0 left-0 w-80 h-80 bg-purple-300 rounded-full"></div>
+    <div class="blob absolute bottom-0 right-0 w-96 h-96 bg-indigo-300 rounded-full"></div>
+    <div class="blob absolute top-1/2 left-1/3 w-72 h-72 bg-pink-200 rounded-full"></div>
 
-      <!-- countdown -->
-      <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-5 max-w-2xl mx-auto">
-        <div class="countdown-box rounded-2xl py-5 px-2">
-          <div class="text-4xl md:text-5xl font-bold text-indigo-900 tracking-wider" id="days">00</div>
-          <div class="text-xs uppercase tracking-[0.2em] text-indigo-400/70 font-semibold mt-1">Days</div>
-        </div>
-        <div class="countdown-box rounded-2xl py-5 px-2">
-          <div class="text-4xl md:text-5xl font-bold text-indigo-900 tracking-wider" id="hours">00</div>
-          <div class="text-xs uppercase tracking-[0.2em] text-indigo-400/70 font-semibold mt-1">Hours</div>
-        </div>
-        <div class="countdown-box rounded-2xl py-5 px-2">
-          <div class="text-4xl md:text-5xl font-bold text-indigo-900 tracking-wider" id="minutes">00</div>
-          <div class="text-xs uppercase tracking-[0.2em] text-indigo-400/70 font-semibold mt-1">Minutes</div>
-        </div>
-        <div class="countdown-box rounded-2xl py-5 px-2">
-          <div class="text-4xl md:text-5xl font-bold text-indigo-900 tracking-wider" id="seconds">00</div>
-          <div class="text-xs uppercase tracking-[0.2em] text-indigo-400/70 font-semibold mt-1">Seconds</div>
-        </div>
-      </div>
+    <!-- main container -->
+    <main class="w-full max-w-4xl mx-auto relative z-10">
 
-      <!-- CTA area -->
-      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
-        <div class="flex items-center gap-3 bg-white/50 backdrop-blur-sm px-5 py-2.5 rounded-full border border-white/80 shadow-sm">
-          <span class="relative flex h-3 w-3">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-          </span>
-          <span class="text-sm font-medium text-indigo-800/80">Goes live <span class="font-bold text-indigo-900">Nov 15</span></span>
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="text-indigo-300/50 hidden sm:inline text-lg font-light">·</span>
-          <!-- NOTIFY ME button triggers modal -->
-          <button id="openModalBtn" class="btn-primary relative inline-flex items-center gap-2 text-white font-semibold px-7 py-3 rounded-full transition-all duration-300">
-            <span>Notify me</span>
-            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </button>
-        </div>
-      </div>
+        <!-- MAIN CARD – light glass effect -->
+        <div class="glass-card rounded-3xl p-8 md:p-12 card-shadow border border-white/80 relative">
 
-      <!-- footer note -->
-      <div class="mt-8 flex items-center justify-center gap-2 text-xs font-medium text-indigo-400/60 uppercase tracking-widest border-t border-indigo-200/30 pt-6 max-w-xs mx-auto">
-        <span class="inline-block w-1.5 h-1.5 rounded-full bg-indigo-300/40"></span>
-        countdown freezes on november 15
-        <span class="inline-block w-1.5 h-1.5 rounded-full bg-indigo-300/40"></span>
-      </div>
-    </div>
-  </div>
+            <!-- badge / announcement -->
+            <div class="flex justify-center mb-6">
+                <span class="inline-flex items-center gap-2 bg-purple-100 text-purple-700 text-sm font-semibold px-4 py-1.5 rounded-full border border-purple-200 shadow-sm">
+                    <i class="fas fa-bullhorn text-purple-500"></i>
+                    New Launch Date Announced
+                </span>
+            </div>
 
-  <!-- ========== MODAL ========== -->
-  <div id="modalOverlay" class="modal-overlay fixed inset-0 flex items-center justify-center z-50 opacity-0 pointer-events-none transition-opacity duration-300 px-4">
-    <div class="modal-card rounded-2xl p-8 md:p-10 relative transform scale-95 transition-transform duration-300">
-      <!-- close button -->
-      <button id="closeModalBtn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
+            <!-- LOGO / brand -->
+            <div class="text-center">
+                <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight text-gray-800">
+                    Plenty<span class="gradient-text">Help</span>
+                </h1>
+                <p class="text-gray-500 text-lg mt-3 font-medium flex items-center justify-center gap-2">
+                    <i class="fas fa-rocket text-purple-500"></i>
+                    Something powerful is coming
+                    <i class="fas fa-rocket text-purple-500"></i>
+                </p>
+            </div>
 
-      <!-- modal content -->
-      <div id="modalContent" class="text-center">
-        <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-          </svg>
-        </div>
-        <h3 class="text-2xl font-bold text-gray-800">Get notified</h3>
-        <p class="text-gray-500 text-sm mt-1 mb-6">We'll ping you the moment PlentyHelp goes live.</p>
+            <!-- COUNTDOWN -->
+            <div class="mt-10">
+                <p class="text-center text-sm uppercase tracking-[0.3em] text-purple-600 font-semibold mb-4">
+                    Countdown to launch
+                </p>
 
-        <!-- email form -->
-        <form id="notifyForm" class="space-y-4">
-          <div>
-            <input type="email" id="emailInput" placeholder="Enter your email" required
-                   class="w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-700 placeholder-gray-400 input-focus outline-none transition bg-gray-50/50" />
-          </div>
-          <button type="submit" id="submitBtn" 
-                  class="w-full btn-primary text-white font-semibold py-3 rounded-xl transition-all duration-300">
-            <span id="submitBtnText">Submit</span>
-          </button>
-        </form>
+                <!-- timer grid -->
+                <div id="countdown" class="grid grid-cols-4 gap-3 md:gap-6 text-center">
+                    <!-- days -->
+                    <div class="bg-white/80 rounded-2xl p-3 md:p-5 border border-purple-100 card-shadow">
+                        <span id="days" class="block text-4xl md:text-6xl font-black text-gray-800">00</span>
+                        <span class="text-xs md:text-sm uppercase tracking-wider text-purple-500 font-medium">Days</span>
+                    </div>
+                    <!-- hours -->
+                    <div class="bg-white/80 rounded-2xl p-3 md:p-5 border border-purple-100 card-shadow">
+                        <span id="hours" class="block text-4xl md:text-6xl font-black text-gray-800">00</span>
+                        <span class="text-xs md:text-sm uppercase tracking-wider text-purple-500 font-medium">Hours</span>
+                    </div>
+                    <!-- minutes -->
+                    <div class="bg-white/80 rounded-2xl p-3 md:p-5 border border-purple-100 card-shadow">
+                        <span id="minutes" class="block text-4xl md:text-6xl font-black text-gray-800">00</span>
+                        <span class="text-xs md:text-sm uppercase tracking-wider text-purple-500 font-medium">Minutes</span>
+                    </div>
+                    <!-- seconds -->
+                    <div class="bg-white/80 rounded-2xl p-3 md:p-5 border border-purple-100 card-shadow">
+                        <span id="seconds" class="block text-4xl md:text-6xl font-black text-gray-800">00</span>
+                        <span class="text-xs md:text-sm uppercase tracking-wider text-purple-500 font-medium">Seconds</span>
+                    </div>
+                </div>
+            </div>
 
-        <!-- success message (hidden by default) -->
-        <div id="successMessage" class="success-message rounded-xl px-4 py-3 text-sm font-medium hidden mt-4 flex items-center gap-2 justify-center">
-          <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>You'll be notified when we're live!</span>
-        </div>
-      </div>
-    </div>
-  </div>
+            <!-- LAUNCH DATE BANNER (extended to Nov 30) -->
+            <div class="mt-10 text-center">
+                <div class="inline-block bg-gradient-to-r from-purple-100 via-indigo-100 to-purple-100 rounded-full px-8 py-4 border border-purple-200 shadow-md">
+                    <p class="text-sm uppercase tracking-widest text-purple-600 font-semibold">Extended Launch Date</p>
+                    <p class="text-3xl md:text-4xl font-extrabold glow-date text-gray-800 mt-1">
+                        <i class="fas fa-calendar-check text-purple-500 mr-2"></i>
+                        November 30, 2026
+                    </p>
+                </div>
+                <p class="text-gray-400 text-sm mt-3 italic">
+                    <i class="fas fa-hourglass-half mr-1 text-purple-400"></i> More time to make it extraordinary.
+                </p>
+            </div>
 
-  <script>
-    (function() {
-      // ---- COUNTDOWN ----
-      const targetDate = new Date('November 15, 2026 00:00:00').getTime();
-      const daysEl = document.getElementById('days');
-      const hoursEl = document.getElementById('hours');
-      const minutesEl = document.getElementById('minutes');
-      const secondsEl = document.getElementById('seconds');
+            <!-- CTA / NOTIFY ME -->
+            <div class="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <div class="relative w-full sm:w-80">
+                    <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-purple-400"></i>
+                    <input type="email" placeholder="Your email address" 
+                           class="w-full bg-white/90 border border-purple-200 rounded-full py-3 pl-11 pr-4 text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition shadow-sm" />
+                </div>
+                <button id="notifyBtn" class="w-full sm:w-auto bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-purple-200 transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+                    <i class="fas fa-bell"></i> Notify Me
+                </button>
+            </div>
 
-      function pad(num) { return String(num).padStart(2, '0'); }
+            <!-- small toast message (hidden initially) -->
+            <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-white text-gray-800 px-6 py-3 rounded-full border border-purple-200 shadow-2xl transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2">
+                <i class="fas fa-check-circle text-green-500"></i>
+                <span id="toastMessage">You'll be notified!</span>
+            </div>
 
-      function updateCountdown() {
-        const now = Date.now();
-        let diff = targetDate - now;
-        if (diff <= 0) {
-          daysEl.textContent = '00';
-          hoursEl.textContent = '00';
-          minutesEl.textContent = '00';
-          secondsEl.textContent = '00';
-          return;
-        }
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        diff -= days * (1000 * 60 * 60 * 24);
-        const hours = Math.floor(diff / (1000 * 60 * 60));
-        diff -= hours * (1000 * 60 * 60);
-        const minutes = Math.floor(diff / (1000 * 60));
-        diff -= minutes * (1000 * 60);
-        const seconds = Math.floor(diff / 1000);
-        daysEl.textContent = pad(days);
-        hoursEl.textContent = pad(hours);
-        minutesEl.textContent = pad(minutes);
-        secondsEl.textContent = pad(seconds);
-      }
-      updateCountdown();
-      const interval = setInterval(updateCountdown, 1000);
-      window.addEventListener('beforeunload', () => clearInterval(interval));
+            <!-- footer note -->
+            <div class="mt-12 text-center text-gray-400 text-xs">
+                <p>PlentyHelp — we're making help plentiful. Launching 11.30.2026</p>
+            </div>
 
-      // ---- MODAL LOGIC ----
-      const modalOverlay = document.getElementById('modalOverlay');
-      const openModalBtn = document.getElementById('openModalBtn');
-      const closeModalBtn = document.getElementById('closeModalBtn');
-      const notifyForm = document.getElementById('notifyForm');
-      const emailInput = document.getElementById('emailInput');
-      const successMessage = document.getElementById('successMessage');
-      const submitBtn = document.getElementById('submitBtn');
-      const submitBtnText = document.getElementById('submitBtnText');
+        </div> <!-- end card -->
+    </main>
 
-      // open modal
-      function openModal() {
-        modalOverlay.classList.remove('opacity-0', 'pointer-events-none');
-        modalOverlay.querySelector('.modal-card').classList.remove('scale-95');
-        modalOverlay.querySelector('.modal-card').classList.add('scale-100');
-        // reset form state (hide success, show form)
-        successMessage.classList.add('hidden');
-        notifyForm.classList.remove('hidden');
-        emailInput.value = '';
-        submitBtnText.textContent = 'Submit';
-        submitBtn.disabled = false;
-        emailInput.focus();
-      }
+    <!-- JavaScript countdown + toast logic -->
+    <script>
+        (function() {
+            // ---- SET TARGET DATE: November 30, 2026 ----
+            const targetDate = new Date('2026-11-30T00:00:00').getTime();
 
-      // close modal
-      function closeModal() {
-        modalOverlay.classList.add('opacity-0', 'pointer-events-none');
-        modalOverlay.querySelector('.modal-card').classList.remove('scale-100');
-        modalOverlay.querySelector('.modal-card').classList.add('scale-95');
-        // reset any error states
-        emailInput.classList.remove('border-red-400');
-      }
+            // DOM elements
+            const daysEl = document.getElementById('days');
+            const hoursEl = document.getElementById('hours');
+            const minutesEl = document.getElementById('minutes');
+            const secondsEl = document.getElementById('seconds');
 
-      // event listeners
-      openModalBtn.addEventListener('click', openModal);
-      closeModalBtn.addEventListener('click', closeModal);
-      modalOverlay.addEventListener('click', (e) => {
-        if (e.target === modalOverlay) closeModal();
-      });
-      // close on Escape key
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modalOverlay.classList.contains('pointer-events-none')) {
-          closeModal();
-        }
-      });
+            // Format numbers to always have two digits
+            const pad = (num) => String(num).padStart(2, '0');
 
-      // ---- FORM SUBMIT ----
-      notifyForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = emailInput.value.trim();
-        // simple email validation
-        if (!email || !email.includes('@') || !email.includes('.')) {
-          emailInput.classList.add('border-red-400', 'ring-1', 'ring-red-200');
-          emailInput.focus();
-          return;
-        }
-        emailInput.classList.remove('border-red-400', 'ring-1', 'ring-red-200');
+            // Update countdown every second
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
 
-        // simulate submission
-        submitBtnText.textContent = 'Sending...';
-        submitBtn.disabled = true;
+                if (distance < 0) {
+                    daysEl.textContent = '00';
+                    hoursEl.textContent = '00';
+                    minutesEl.textContent = '00';
+                    secondsEl.textContent = '00';
+                    return;
+                }
 
-        setTimeout(() => {
-          // hide form, show success
-          notifyForm.classList.add('hidden');
-          successMessage.classList.remove('hidden');
-          submitBtnText.textContent = 'Submitted';
-          submitBtn.disabled = false;
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-          // after 3.5s auto-close modal (optional, but nice)
-          setTimeout(() => {
-            closeModal();
-            // reset for next open
-            setTimeout(() => {
-              notifyForm.classList.remove('hidden');
-              successMessage.classList.add('hidden');
-              emailInput.value = '';
-              submitBtnText.textContent = 'Submit';
-            }, 300);
-          }, 2800);
-        }, 1200);
-      });
+                daysEl.textContent = pad(days);
+                hoursEl.textContent = pad(hours);
+                minutesEl.textContent = pad(minutes);
+                secondsEl.textContent = pad(seconds);
+            }
 
-      // clear error styling on input
-      emailInput.addEventListener('input', () => {
-        emailInput.classList.remove('border-red-400', 'ring-1', 'ring-red-200');
-      });
-    })();
-  </script>
+            updateCountdown();
+            const intervalId = setInterval(updateCountdown, 1000);
+
+            // ---- Notify button + toast ----
+            const notifyBtn = document.getElementById('notifyBtn');
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const emailInput = document.querySelector('input[type="email"]');
+
+            function showToast(message, isSuccess = true) {
+                toastMessage.textContent = message;
+                const icon = toast.querySelector('i');
+                if (isSuccess) {
+                    icon.className = 'fas fa-check-circle text-green-500';
+                } else {
+                    icon.className = 'fas fa-exclamation-circle text-yellow-500';
+                }
+                toast.classList.remove('opacity-0', 'pointer-events-none');
+                toast.classList.add('opacity-100');
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'pointer-events-none');
+                    toast.classList.remove('opacity-100');
+                }, 3000);
+            }
+
+            notifyBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const email = emailInput.value.trim();
+                if (!email) {
+                    showToast('Please enter your email address.', false);
+                    return;
+                }
+                if (!email.includes('@') || !email.includes('.')) {
+                    showToast('Please enter a valid email address.', false);
+                    return;
+                }
+                showToast(`Thanks! We'll notify ${email} when PlentyHelp launches.`);
+                emailInput.value = '';
+            });
+
+            emailInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    notifyBtn.click();
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

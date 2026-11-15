@@ -1,0 +1,283 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>My Documents · PlentyHelp</title>
+  <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; min-height: 100vh;
+      background: #f0f4f8;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .brand-text { font-weight: 800; letter-spacing: -0.5px; line-height: 1; font-size: 22px; }
+    .brand-black { color: #1e1b4b; }
+    .brand-blue { color: #0083B0; }
+    .tagline { font-size: 9px; font-weight: 600; color: #64748b; margin-top: 3px; margin-left: 3px; }
+    .dot-blue { color: #0083B0; } .dot-green { color: #00A859; } .dot-purple { color: #8B5CF6; }
+    .header-logo { height: 40px; width: auto; }
+    .main-wrapper { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+
+    .doc-card {
+      background: #ffffff; border-radius: 16px; overflow: hidden;
+      border: 1px solid #e2e8f0; box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      transition: all 0.2s; text-decoration: none; color: inherit;
+      display: flex; flex-direction: column;
+    }
+    .doc-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(79,70,229,0.15);
+      border-color: #c7d2fe;
+    }
+    .doc-thumb {
+      aspect-ratio: 4/3;
+      background: #f1f5f9;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      position: relative;
+      text-decoration: none;
+    }
+    .doc-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .doc-thumb-placeholder { color: #c7d2fe; font-size: 42px; }
+    .doc-info { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; }
+    .doc-title {
+      font-size: 14px; font-weight: 700; color: #0f172a;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .doc-meta {
+      font-size: 11px; color: #94a3b8;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-top: auto; padding-top: 8px;
+    }
+    .doc-badge {
+      font-size: 9px; padding: 2px 8px; border-radius: 10px;
+      font-weight: 700; text-transform: uppercase;
+      background: #eef2ff; color: #4f46e5;
+      position: absolute; top: 8px; right: 8px;
+    }
+    .doc-actions {
+      display: flex; gap: 6px;
+      padding: 0 16px 14px;
+    }
+    .doc-action-btn {
+      flex: 1; padding: 6px; border-radius: 8px;
+      font-size: 11px; font-weight: 600;
+      text-align: center; text-decoration: none;
+      border: 1px solid #e2e8f0; background: #f8fafc; color: #475569;
+      transition: all 0.2s; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      font-family: inherit;
+    }
+    .doc-action-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .doc-action-btn.danger { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+    .doc-action-btn.danger:hover { background: #fee2e2; }
+
+    .empty-state {
+      background: #ffffff; border-radius: 20px; padding: 60px 30px;
+      border: 2px dashed #e2e8f0; text-align: center;
+    }
+    .empty-state i { font-size: 56px; color: #c7d2fe; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 20px; font-weight: 700; color: #1e1b4b; margin-bottom: 8px; }
+    .empty-state p { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px; border-radius: 12px;
+      background: linear-gradient(145deg, #4F46E5, #4338CA);
+      color: white; text-decoration: none; font-size: 14px; font-weight: 600;
+      box-shadow: 0 4px 16px rgba(79,70,229,0.25);
+      transition: all 0.2s;
+      font-family: inherit;
+      border: none; cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,0.35); }
+
+    /* Storage card */
+    .storage-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 22px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      margin-bottom: 24px;
+    }
+    .storage-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; gap: 12px; flex-wrap: wrap;
+    }
+    .storage-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; color: #1e1b4b;
+    }
+    .storage-numbers { font-size: 12px; color: #64748b; }
+    .storage-numbers strong { font-weight: 700; }
+    .storage-bar-track {
+      width: 100%; height: 10px; background: #f1f5f9;
+      border-radius: 20px; overflow: hidden;
+    }
+    .storage-bar-fill {
+      height: 100%;
+      border-radius: 20px;
+      transition: all 0.5s ease;
+    }
+    .storage-footer {
+      display: flex; justify-content: space-between;
+      margin-top: 8px; gap: 12px; flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .storage-hint {
+      display: flex; align-items: center; gap: 6px;
+      font-weight: 600;
+    }
+    .storage-warning {
+      margin-top: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #ef4444;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:10px 20px; position:sticky; top:0; z-index:50; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+    <div style="max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;">
+      <a href="{% url 'small_business_toolkit:studio_home' %}" style="display:flex; align-items:center; gap:8px; text-decoration:none;">
+        <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp" class="header-logo">
+        <div>
+          <span class="brand-text"><span class="brand-black">Plenty</span><span class="brand-blue">Help</span></span>
+          <div class="tagline">Find<span class="dot-blue">.</span> Learn<span class="dot-green">.</span> Grow<span class="dot-purple">.</span></div>
+        </div>
+      </a>
+      <a href="{% url 'small_business_toolkit:studio_home' %}" style="color:#475569; font-size:12px; font-weight:500; border:1px solid #e2e8f0; padding:6px 16px; border-radius:30px; text-decoration:none; background:#f8fafc;">
+        <i class="fas fa-arrow-left" style="margin-right:6px;"></i> Studio
+      </a>
+    </div>
+  </div>
+
+  <div class="main-wrapper">
+
+    <!-- TITLE ROW -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+      <div>
+        <h1 style="font-size:28px; font-weight:800; color:#1e1b4b; margin-bottom:4px;">
+          <i class="fas fa-folder-open" style="color:#4f46e5; margin-right:8px;"></i> My Documents
+        </h1>
+        <p style="font-size:13px; color:#64748b;">{{ total }} document{{ total|pluralize }} saved</p>
+      </div>
+      <a href="{% url 'small_business_toolkit:studio_capture' %}" class="btn-primary">
+        <i class="fas fa-camera"></i> New Scan
+      </a>
+    </div>
+
+    <!-- ✅ STORAGE BAR -->
+    <div class="storage-card">
+      <div class="storage-header">
+        <div class="storage-title">
+          <i class="fas fa-database" style="color:{{ storage_color }}; font-size:16px;"></i>
+          <span>Storage</span>
+        </div>
+        <div class="storage-numbers">
+          <strong style="color:{{ storage_color }};">{{ storage_used_display }}</strong> / {{ storage_limit_display }} used
+        </div>
+      </div>
+
+      <div class="storage-bar-track">
+        <div class="storage-bar-fill" style="width:{{ storage_percent }}%; background:{{ storage_color }};"></div>
+      </div>
+
+      <div class="storage-footer">
+        <span style="color:#94a3b8;">{{ storage_percent }}% used</span>
+        <span class="storage-hint" style="color:{{ storage_color }};">
+          {% if storage_level == 'danger' %}
+            <i class="fas fa-exclamation-triangle"></i> Low storage — delete some documents
+          {% elif storage_level == 'warning' %}
+            <i class="fas fa-info-circle"></i> {{ storage_remaining_display }} remaining
+          {% else %}
+            <i class="fas fa-check-circle"></i> {{ storage_remaining_display }} remaining
+          {% endif %}
+        </span>
+      </div>
+
+      {% if storage_full %}
+        <div class="storage-warning">
+          <i class="fas fa-ban"></i> <strong>Storage full!</strong> You can't upload new documents until you delete some.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% if messages %}
+      {% for message in messages %}
+        <div style="background:#d1fae5; border:1px solid #6ee7b7; border-left:5px solid #059669; border-radius:12px; padding:14px 18px; margin-bottom:20px; color:#065f46; font-size:13px;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- DOCUMENTS GRID -->
+    {% if documents %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        {% for doc in documents %}
+          <div class="doc-card">
+            <a href="{% url 'small_business_toolkit:studio_editor' doc.id %}" class="doc-thumb">
+              <span class="doc-badge">{{ doc.get_doc_type_display }}</span>
+              {% if doc.base_image %}
+                <img src="{{ doc.base_image }}" alt="{{ doc.title }}">
+              {% else %}
+                <div class="doc-thumb-placeholder"><i class="fas fa-file-alt"></i></div>
+              {% endif %}
+            </a>
+
+            <div class="doc-info">
+              <div class="doc-title" title="{{ doc.title }}">{{ doc.title }}</div>
+              <div class="doc-meta">
+                <span><i class="fas fa-clock"></i> {{ doc.updated_at|date:"d M, H:i" }}</span>
+                {% if doc.size_bytes %}
+                  <span>· {{ doc.size_bytes|filesizeformat }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="doc-actions">
+              <a href="{% url 'small_business_toolkit:studio_editor' doc.id %}" class="doc-action-btn">
+                <i class="fas fa-pen"></i> Edit
+              </a>
+              <form method="POST" action="{% url 'small_business_toolkit:studio_delete' doc.id %}" style="flex:1;" onsubmit="return confirm('Delete this document? This cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="doc-action-btn danger" style="width:100%;">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fas fa-folder-open"></i>
+        <h3>No documents yet</h3>
+        <p>Scan or upload your first document to get started.</p>
+        <a href="{% url 'small_business_toolkit:studio_capture' %}" class="btn-primary">
+          <i class="fas fa-camera"></i> Scan First Document
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+
+</body>
+</html>

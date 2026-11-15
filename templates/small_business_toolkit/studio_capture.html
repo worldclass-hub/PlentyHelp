@@ -1,0 +1,999 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Scan Document · PlentyHelp</title>
+  <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; min-height: 100vh;
+      background: #f0f4f8;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .brand-text { font-weight: 800; letter-spacing: -0.5px; line-height: 1; font-size: 22px; }
+    .brand-black { color: #1e1b4b; } .brand-blue { color: #0083B0; }
+    .tagline { font-size: 9px; font-weight: 600; color: #64748b; margin-top: 3px; margin-left: 3px; }
+    .dot-blue { color: #0083B0; } .dot-green { color: #00A859; } .dot-purple { color: #8B5CF6; }
+    .header-logo { height: 40px; width: auto; }
+
+    .main-wrapper { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+
+    .capture-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+    }
+
+    .tabs {
+      display: flex; gap: 6px; margin-bottom: 20px;
+      background: #f1f5f9;
+      padding: 6px; border-radius: 14px;
+    }
+    .tab {
+      flex: 1; padding: 12px 16px; border-radius: 10px;
+      background: transparent; border: none;
+      color: #64748b; font-weight: 600; font-size: 13px;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: inherit;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #4F46E5, #4338CA);
+      color: white;
+      box-shadow: 0 4px 16px rgba(79,70,229,0.3);
+    }
+    .tab:hover:not(.active) { color: #0f172a; background: #e2e8f0; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Camera */
+    .camera-wrap {
+      position: relative; border-radius: 16px; overflow: hidden;
+      background: #0f172a; aspect-ratio: 4/3;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid #e2e8f0;
+    }
+    #video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .camera-placeholder {
+      text-align: center; color: #94a3b8;
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px;
+    }
+    .camera-placeholder i { font-size: 48px; }
+
+    .camera-controls { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
+    .btn-capture {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: white; border: 6px solid #c7d2fe;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+      color: #4F46E5; font-size: 24px;
+      box-shadow: 0 4px 16px rgba(79,70,229,0.2);
+    }
+    .btn-capture:hover { transform: scale(1.08); border-color: #4F46E5; }
+
+    .btn-secondary {
+      padding: 12px 20px; border-radius: 12px;
+      background: #f8fafc; color: #475569;
+      border: 1px solid #e2e8f0;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .btn-secondary:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px; padding: 60px 30px;
+      text-align: center; cursor: pointer;
+      transition: all 0.3s;
+      background: #f8fafc;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: #4F46E5;
+      background: #eef2ff;
+    }
+    .dropzone i { font-size: 56px; color: #4F46E5; margin-bottom: 18px; }
+    .dropzone h3 { font-size: 18px; font-weight: 700; color: #1e1b4b; margin-bottom: 8px; }
+    .dropzone p { font-size: 13px; color: #64748b; }
+
+    .format-badges {
+      display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+      margin-top: 16px;
+    }
+    .format-badge {
+      font-size: 10px; padding: 4px 10px; border-radius: 20px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      background: #eef2ff; color: #4F46E5;
+      border: 1px solid #c7d2fe;
+    }
+    .format-badge.active {
+      background: #d1fae5; color: #065f46; border-color: #6ee7b7;
+    }
+
+    /* File list (multi upload) */
+    .file-list {
+      margin-top: 20px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .file-list-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 700; color: #1e1b4b;
+      padding: 0 4px;
+      margin-bottom: 4px;
+    }
+    .file-list-header span { color: #4F46E5; font-weight: 600; font-size: 12px; }
+
+    .file-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex; align-items: center; gap: 14px;
+      transition: all 0.2s;
+    }
+    .file-item:hover { border-color: #c7d2fe; background: #fafbff; }
+    .file-item-thumb {
+      width: 56px; height: 56px;
+      border-radius: 10px; overflow: hidden;
+      background: #e2e8f0; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .file-item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .file-item-thumb i { font-size: 22px; color: #94a3b8; }
+    .file-item-info { flex: 1; min-width: 0; }
+    .file-item-title { font-size: 13px; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-item-meta { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .file-item-status {
+      font-size: 10px; padding: 3px 10px; border-radius: 20px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .file-item-status.ready { background: #d1fae5; color: #059669; }
+    .file-item-status.loading { background: #fef3c7; color: #d97706; }
+    .file-item-status.error { background: #fee2e2; color: #dc2626; }
+    .file-item-status.pending { background: #e0e7ff; color: #4f46e5; }
+
+    .file-item-remove {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: #fef2f2; color: #dc2626;
+      border: 1px solid #fecaca; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all 0.2s;
+      font-size: 12px;
+    }
+    .file-item-remove:hover { background: #fee2e2; }
+
+    /* Bulk actions */
+    .bulk-actions {
+      margin-top: 20px;
+      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    }
+    .btn-primary {
+      padding: 12px 26px; border-radius: 12px;
+      background: linear-gradient(135deg, #4F46E5, #4338CA);
+      color: white; border: none;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(79,70,229,0.3);
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,0.4); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* PDF page picker */
+    .pdf-picker {
+      display: none;
+      text-align: center;
+      padding: 24px 20px;
+      background: #f8fafc;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      margin-top: 20px;
+    }
+    .pdf-picker.active { display: block; }
+    .pdf-picker h3 { font-size: 16px; font-weight: 700; color: #1e1b4b; margin-bottom: 6px; }
+    .pdf-picker p { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+    .pdf-page-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .pdf-page-thumb {
+      aspect-ratio: 3/4;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      background: white;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .pdf-page-thumb:hover {
+      border-color: #4F46E5;
+      transform: scale(1.03);
+      box-shadow: 0 4px 16px rgba(79,70,229,0.2);
+    }
+    .pdf-page-thumb.selected {
+      border-color: #4F46E5;
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.2);
+    }
+    .pdf-page-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .pdf-page-num {
+      position: absolute; bottom: 4px; right: 4px;
+      background: rgba(79,70,229,0.9); color: white;
+      font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 20px;
+    }
+    .pdf-page-thumb.selected::after {
+      content: '✓';
+      position: absolute; top: 4px; right: 4px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #10b981; color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+
+    /* Info box */
+    .info-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #92400e;
+      line-height: 1.6;
+    }
+    .info-box strong { display: block; margin-bottom: 6px; color: #78350f; }
+    .info-box code {
+      background: rgba(0,0,0,0.06);
+      padding: 1px 6px; border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .flash {
+      padding: 12px 16px; border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 5px solid #ef4444;
+      color: #991b1b; font-size: 13px;
+      margin-bottom: 16px; display: none;
+    }
+    .flash.visible { display: block; }
+    .flash.success { background: #f0fdf4; border-color: #86efac; border-left-color: #22c55e; color: #166534; }
+    .flash.info { background: #eff6ff; border-color: #bfdbfe; border-left-color: #3b82f6; color: #1e40af; }
+
+    .loader {
+      display: none; text-align: center; padding: 40px;
+    }
+    .loader.active { display: block; }
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #4F46E5;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress-text {
+      font-size: 13px; color: #64748b; margin-top: 8px;
+    }
+    .progress-bar-outer {
+      width: 100%; max-width: 300px; height: 6px;
+      background: #e2e8f0; border-radius: 10px; overflow: hidden;
+      margin: 12px auto 0;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #4F46E5, #4338CA);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:10px 20px; position:sticky; top:0; z-index:50; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+    <div style="max-width:900px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;">
+      <a href="{% url 'small_business_toolkit:studio_home' %}" style="display:flex; align-items:center; gap:8px; text-decoration:none;">
+        <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp" class="header-logo">
+        <div>
+          <span class="brand-text"><span class="brand-black">Plenty</span><span class="brand-blue">Help</span></span>
+          <div class="tagline">Find<span class="dot-blue">.</span> Learn<span class="dot-green">.</span> Grow<span class="dot-purple">.</span></div>
+        </div>
+      </a>
+      <a href="{% url 'small_business_toolkit:studio_home' %}" style="color:#475569; font-size:12px; font-weight:500; border:1px solid #e2e8f0; padding:6px 16px; border-radius:30px; text-decoration:none; background:#f8fafc;">
+        <i class="fas fa-arrow-left" style="margin-right:6px;"></i> Back
+      </a>
+    </div>
+  </div>
+
+  <div class="main-wrapper">
+
+    <div style="text-align:center; margin-bottom:24px;">
+      <h1 style="font-size:28px; font-weight:800; color:#1e1b4b; margin-bottom:6px;">
+        <i class="fas fa-camera" style="color:#4F46E5; margin-right:8px;"></i> Scan Documents
+      </h1>
+      <p style="font-size:13px; color:#64748b;">Take photos, upload images, or upload PDFs — <strong>multiple at once</strong></p>
+    </div>
+
+    <div id="flashMessage" class="flash"></div>
+
+    <div class="capture-card">
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('camera')">
+          <i class="fas fa-camera"></i> Camera
+        </button>
+        <button class="tab" onclick="switchTab('upload')">
+          <i class="fas fa-upload"></i> Upload Files
+        </button>
+      </div>
+
+      <!-- CAMERA TAB -->
+      <div id="cameraTab" class="tab-content active">
+        <div class="camera-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <i class="fas fa-camera-retro"></i>
+            <p>Click "Start Camera" below</p>
+          </div>
+        </div>
+        <div class="camera-controls">
+          <button class="btn-secondary" onclick="startCamera()" id="startCamBtn">
+            <i class="fas fa-play"></i> Start Camera
+          </button>
+          <button class="btn-capture" onclick="capturePhoto()" id="captureBtn" style="display:none;" title="Capture">
+            <i class="fas fa-camera"></i>
+          </button>
+          <button class="btn-secondary" onclick="stopCamera()" id="stopCamBtn" style="display:none;">
+            <i class="fas fa-stop"></i> Stop
+          </button>
+        </div>
+        <p style="text-align:center; font-size:12px; color:#94a3b8; margin-top:14px;">
+          💡 Snapping multiple shots? They'll stack up in the file list below.
+        </p>
+      </div>
+
+      <!-- UPLOAD TAB -->
+      <div id="uploadTab" class="tab-content">
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <h3>Drop your documents here</h3>
+          <p>or click to browse · <strong>Select multiple files</strong> at once</p>
+          <input type="file" id="fileInput" accept="image/*,application/pdf,.pdf" multiple style="display:none;" onchange="handleFileSelect(event)">
+        </div>
+
+        <div class="format-badges">
+          <span class="format-badge active"><i class="fas fa-check"></i> JPG</span>
+          <span class="format-badge active"><i class="fas fa-check"></i> PNG</span>
+          <span class="format-badge active"><i class="fas fa-check"></i> WEBP</span>
+          <span class="format-badge active"><i class="fas fa-check"></i> PDF</span>
+          <span class="format-badge">DOCX</span>
+          <span class="format-badge">XLSX</span>
+        </div>
+
+        <div class="info-box">
+          <strong>📌 Supported formats</strong>
+          ✅ <code>JPG</code>, <code>PNG</code>, <code>WEBP</code>, <code>PDF</code> — <strong>select multiple at once</strong><br>
+          ℹ️ For <code>DOCX</code>, <code>XLSX</code> — please <strong>export as PDF</strong> first
+        </div>
+      </div>
+
+      <!-- PDF PAGE PICKER -->
+      <div id="pdfPicker" class="pdf-picker">
+        <h3>📄 Choose pages to add</h3>
+        <p>Click pages below. Selected pages will be added to your file list.</p>
+        <div id="pdfPageGrid" class="pdf-page-grid"></div>
+        <div style="margin-top:20px;">
+          <button class="btn-primary" onclick="confirmPDFSelection()">
+            <i class="fas fa-check"></i> Add Selected Pages
+          </button>
+          <button class="btn-secondary" onclick="cancelPDFPicker()" style="margin-left:8px;">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- FILE LIST (multi) -->
+      <div id="fileListWrap" style="display:none;">
+        <div class="file-list">
+          <div class="file-list-header">
+            <div>📎 Files ready: <span id="fileCount">0</span></div>
+            <span id="totalSize">0 KB</span>
+          </div>
+          <div id="fileList"></div>
+        </div>
+
+        <div class="bulk-actions">
+          <button class="btn-secondary" onclick="clearAllFiles()">
+            <i class="fas fa-trash"></i> Clear All
+          </button>
+          <button class="btn-primary" onclick="saveAllDocuments()" id="saveAllBtn">
+            <i class="fas fa-check"></i> Save <span id="saveCount">0</span> Document(s)
+          </button>
+        </div>
+      </div>
+
+      <!-- LOADER -->
+      <div id="loader" class="loader">
+        <div class="spinner"></div>
+        <p class="progress-text" id="loaderText">Processing...</p>
+        <div class="progress-bar-outer">
+          <div class="progress-bar-inner" id="progressBar"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const csrfToken = '{{ csrf_token }}';
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    let videoStream = null;
+
+    // ============================================================
+    // STATE: list of files waiting to be saved
+    // Each: { id, name, data, size, status, type }
+    // ============================================================
+    let pendingFiles = [];
+    let fileIdCounter = 0;
+
+    // Track current PDF being page-picked
+    let currentPDF = null;
+    let currentPDFName = '';
+    let selectedPDFPages = new Set();
+
+    // ============================================================
+    // TAB SWITCHING
+    // ============================================================
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.getElementById(tab + 'Tab').classList.add('active');
+      event.target.closest('.tab').classList.add('active');
+      if (tab === 'upload') stopCamera();
+    }
+
+    // ============================================================
+    // CAMERA
+    // ============================================================
+    async function startCamera() {
+      const flash = document.getElementById('flashMessage');
+      flash.classList.remove('visible');
+
+      try {
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+
+        const video = document.getElementById('video');
+        video.srcObject = videoStream;
+        document.getElementById('cameraPlaceholder').style.display = 'none';
+        document.getElementById('startCamBtn').style.display = 'none';
+        document.getElementById('captureBtn').style.display = 'flex';
+        document.getElementById('stopCamBtn').style.display = 'inline-flex';
+      } catch (err) {
+        console.error('Camera error:', err);
+        showFlash('Could not access camera: ' + (err.message || 'Permission denied.'));
+      }
+    }
+
+    function stopCamera() {
+      if (videoStream) {
+        videoStream.getTracks().forEach(t => t.stop());
+        videoStream = null;
+      }
+      const video = document.getElementById('video');
+      if (video) video.srcObject = null;
+      document.getElementById('cameraPlaceholder').style.display = 'flex';
+      document.getElementById('startCamBtn').style.display = 'inline-flex';
+      document.getElementById('captureBtn').style.display = 'none';
+      document.getElementById('stopCamBtn').style.display = 'none';
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('video');
+      if (!video.videoWidth) {
+        showFlash('Camera not ready yet');
+        return;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+
+      const dataURL = canvas.toDataURL('image/jpeg', 0.92);
+      addPendingFile({
+        name: 'Scan ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        data: dataURL,
+        size: Math.round(dataURL.length * 0.75), // approx bytes
+        status: 'ready',
+        type: 'image/jpeg',
+      });
+      showFlash('📷 Photo captured! Add more or save.', 'success');
+    }
+
+    // ============================================================
+    // FILE UPLOAD (MULTIPLE)
+    // ============================================================
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    function handleFileSelect(e) {
+      handleFiles(e.target.files);
+      e.target.value = '';
+    }
+
+    async function handleFiles(files) {
+      const flash = document.getElementById('flashMessage');
+      flash.classList.remove('visible');
+
+      const fileArray = Array.from(files);
+      if (fileArray.length === 0) return;
+
+      let successCount = 0;
+      let errorCount = 0;
+
+      for (const file of fileArray) {
+        try {
+          await processOneFile(file);
+          successCount++;
+        } catch (err) {
+          errorCount++;
+          console.error('Error processing', file.name, err);
+        }
+      }
+
+      if (successCount > 0) {
+        showFlash(`✅ Added ${successCount} file${successCount > 1 ? 's' : ''}${errorCount > 0 ? ` (${errorCount} failed)` : ''}.`, 'success');
+      } else if (errorCount > 0) {
+        showFlash(`❌ Could not add files. Check the format.`, 'error');
+      }
+    }
+
+    async function processOneFile(file) {
+      const isImage = file.type.startsWith('image/');
+      const isPDF = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+
+      if (!isImage && !isPDF) {
+        const ext = file.name.split('.').pop().toUpperCase();
+        showFlash(`❌ ${ext} files aren't supported. Please export as PDF first.`, 'error');
+        throw new Error('Unsupported format');
+      }
+
+      if (file.size > 20 * 1024 * 1024) {
+        showFlash(`❌ "${file.name}" too large (max 20MB).`, 'error');
+        throw new Error('Too large');
+      }
+
+      if (isPDF) {
+        await handlePDF(file);
+      } else {
+        // Image
+        if (file.size > 6 * 1024 * 1024) {
+          showFlash(`❌ "${file.name}" image too large (max 6MB).`, 'error');
+          throw new Error('Image too large');
+        }
+        const dataURL = await readFileAsDataURL(file);
+        addPendingFile({
+          name: file.name.replace(/\.[^.]+$/, ''),
+          data: dataURL,
+          size: file.size,
+          status: 'ready',
+          type: file.type,
+        });
+      }
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ============================================================
+    // PDF PROCESSING
+    // ============================================================
+    let pdfQueue = [];  // PDFs waiting to be page-picked
+    let processingPDFs = false;
+
+    async function handlePDF(file) {
+      showLoader(`Reading "${file.name}"...`);
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const totalPages = pdf.numPages;
+
+        hideLoader();
+
+        if (totalPages === 1) {
+          // Single page — add directly
+          const dataURL = await renderPDFPage(pdf, 1, file.name);
+          addPendingFile({
+            name: file.name.replace(/\.[^.]+$/, ''),
+            data: dataURL,
+            size: file.size,
+            status: 'ready',
+            type: 'image/jpeg',
+          });
+        } else {
+          // Multi-page — queue for page picking
+          pdfQueue.push({ pdf, name: file.name, size: file.size });
+          if (!processingPDFs) {
+            processingPDFs = true;
+            showNextPDFPicker();
+          }
+        }
+      } catch (err) {
+        hideLoader();
+        console.error('PDF error:', err);
+        showFlash('Could not read PDF: ' + err.message, 'error');
+        throw err;
+      }
+    }
+
+    function showNextPDFPicker() {
+      if (pdfQueue.length === 0) {
+        processingPDFs = false;
+        return;
+      }
+      const current = pdfQueue[0];
+      currentPDF = current.pdf;
+      currentPDFName = current.name;
+      selectedPDFPages.clear();
+      renderPDFPicker(current.pdf, current.name);
+    }
+
+    async function renderPDFPicker(pdf, name) {
+      document.getElementById('uploadTab').classList.remove('active');
+      document.querySelectorAll('.tabs').forEach(t => t.style.display = 'none');
+      document.getElementById('pdfPicker').classList.add('active');
+
+      const grid = document.getElementById('pdfPageGrid');
+      grid.innerHTML = '';
+
+      const totalPages = pdf.numPages;
+
+      // Update heading to show PDF name
+      const header = document.querySelector('#pdfPicker h3');
+      header.textContent = `📄 "${name}" — choose pages to add`;
+
+      // Render thumbnails
+      for (let i = 1; i <= totalPages; i++) {
+        const thumbWrapper = document.createElement('div');
+        thumbWrapper.className = 'pdf-page-thumb';
+        thumbWrapper.dataset.page = i;
+        thumbWrapper.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:11px;">Loading...</div>`;
+        thumbWrapper.onclick = () => togglePDFPage(i);
+        grid.appendChild(thumbWrapper);
+
+        (async (pageNum, wrapper) => {
+          try {
+            const page = await pdf.getPage(pageNum);
+            const viewport = page.getViewport({ scale: 0.4 });
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const dataURL = canvas.toDataURL('image/jpeg', 0.7);
+            wrapper.innerHTML = `
+              <img src="${dataURL}" alt="Page ${pageNum}">
+              <span class="pdf-page-num">${pageNum}</span>
+            `;
+          } catch (err) {
+            wrapper.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:11px;">Page ${pageNum}</div>`;
+          }
+        })(i, thumbWrapper);
+      }
+    }
+
+    function togglePDFPage(pageNum) {
+      const thumb = document.querySelector(`.pdf-page-thumb[data-page="${pageNum}"]`);
+      if (!thumb) return;
+
+      if (selectedPDFPages.has(pageNum)) {
+        selectedPDFPages.delete(pageNum);
+        thumb.classList.remove('selected');
+      } else {
+        selectedPDFPages.add(pageNum);
+        thumb.classList.add('selected');
+      }
+    }
+
+    async function confirmPDFSelection() {
+      if (selectedPDFPages.size === 0) {
+        showFlash('Please select at least one page.', 'error');
+        return;
+      }
+
+      showLoader(`Loading ${selectedPDFPages.size} page(s)...`);
+
+      const pages = Array.from(selectedPDFPages).sort((a, b) => a - b);
+      const fileName = currentPDFName.replace(/\.[^.]+$/, '');
+
+      try {
+        for (const pageNum of pages) {
+          const dataURL = await renderPDFPage(currentPDF, pageNum, currentPDFName);
+          addPendingFile({
+            name: `${fileName} — Page ${pageNum}`,
+            data: dataURL,
+            size: Math.round(dataURL.length * 0.75),
+            status: 'ready',
+            type: 'image/jpeg',
+          });
+        }
+
+        hideLoader();
+        closePDFPicker();
+        showFlash(`✅ Added ${pages.length} page(s) from "${fileName}"`, 'success');
+      } catch (err) {
+        hideLoader();
+        showFlash('Failed to load pages: ' + err.message, 'error');
+      }
+    }
+
+    function cancelPDFPicker() {
+      // Skip this PDF
+      pdfQueue.shift();
+      closePDFPicker();
+      showNextPDFPicker();
+    }
+
+    function closePDFPicker() {
+      document.getElementById('pdfPicker').classList.remove('active');
+      document.getElementById('pdfPageGrid').innerHTML = '';
+      document.querySelectorAll('.tabs').forEach(t => t.style.display = 'flex');
+      document.getElementById('cameraTab').classList.add('active');
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab')[0].classList.add('active');
+      currentPDF = null;
+      currentPDFName = '';
+      selectedPDFPages.clear();
+
+      // If more PDFs in queue, process next
+      if (pdfQueue.length > 0) {
+        pdfQueue.shift();
+        if (pdfQueue.length > 0) {
+          showNextPDFPicker();
+        } else {
+          processingPDFs = false;
+        }
+      } else {
+        processingPDFs = false;
+      }
+    }
+
+    async function renderPDFPage(pdf, pageNum, sourceName) {
+      const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 2.5 });
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      return canvas.toDataURL('image/jpeg', 0.92);
+    }
+
+    // ============================================================
+    // FILE LIST MANAGEMENT
+    // ============================================================
+    function addPendingFile(fileObj) {
+      fileObj.id = ++fileIdCounter;
+      pendingFiles.push(fileObj);
+      renderFileList();
+    }
+
+    function removePendingFile(id) {
+      pendingFiles = pendingFiles.filter(f => f.id !== id);
+      renderFileList();
+    }
+
+    function clearAllFiles() {
+      if (pendingFiles.length === 0) return;
+      if (!confirm(`Remove all ${pendingFiles.length} file(s)?`)) return;
+      pendingFiles = [];
+      renderFileList();
+    }
+
+    function renderFileList() {
+      const wrap = document.getElementById('fileListWrap');
+      const list = document.getElementById('fileList');
+      const countEl = document.getElementById('fileCount');
+      const sizeEl = document.getElementById('totalSize');
+      const saveCount = document.getElementById('saveCount');
+      const saveBtn = document.getElementById('saveAllBtn');
+
+      if (pendingFiles.length === 0) {
+        wrap.style.display = 'none';
+        return;
+      }
+
+      wrap.style.display = 'block';
+      countEl.textContent = pendingFiles.length;
+      saveCount.textContent = pendingFiles.length;
+
+      let totalBytes = 0;
+      list.innerHTML = '';
+
+      pendingFiles.forEach(f => {
+        totalBytes += f.size || 0;
+
+        const item = document.createElement('div');
+        item.className = 'file-item';
+
+        let thumbHTML;
+        if (f.data) {
+          thumbHTML = `<img src="${f.data}" alt="">`;
+        } else {
+          thumbHTML = `<i class="fas fa-file"></i>`;
+        }
+
+        const sizeStr = formatBytes(f.size || 0);
+
+        item.innerHTML = `
+          <div class="file-item-thumb">${thumbHTML}</div>
+          <div class="file-item-info">
+            <div class="file-item-title">${escapeHtml(f.name)}</div>
+            <div class="file-item-meta">${sizeStr}</div>
+          </div>
+          <span class="file-item-status ${f.status}">${f.status}</span>
+          <button class="file-item-remove" onclick="removePendingFile(${f.id})" title="Remove">
+            <i class="fas fa-times"></i>
+          </button>
+        `;
+        list.appendChild(item);
+      });
+
+      sizeEl.textContent = formatBytes(totalBytes);
+      saveBtn.disabled = pendingFiles.length === 0;
+    }
+
+    // ============================================================
+    // SAVE ALL
+    // ============================================================
+    async function saveAllDocuments() {
+      if (pendingFiles.length === 0) return;
+
+      document.getElementById('fileListWrap').style.display = 'none';
+      showLoader(`Saving ${pendingFiles.length} document(s)...`);
+
+      let saved = 0;
+      let failed = 0;
+      const total = pendingFiles.length;
+
+      try {
+        for (let i = 0; i < total; i++) {
+          const f = pendingFiles[i];
+          updateProgress((i / total) * 100, `Saving ${i + 1} of ${total}: ${f.name}`);
+
+          try {
+            const formData = new FormData();
+            formData.append('image_data', f.data);
+            formData.append('title', f.name);
+            formData.append('doc_type', 'GENERAL');
+            formData.append('csrfmiddlewaretoken', csrfToken);
+
+            const resp = await fetch('{% url "small_business_toolkit:studio_create" %}', {
+              method: 'POST',
+              body: formData,
+              headers: { 'X-CSRFToken': csrfToken }
+            });
+
+            const data = await resp.json();
+            if (data.success) {
+              saved++;
+            } else {
+              failed++;
+            }
+          } catch (err) {
+            console.error('Save error for', f.name, err);
+            failed++;
+          }
+        }
+
+        updateProgress(100, 'Done!');
+
+        setTimeout(() => {
+          window.location.href = "{% url 'small_business_toolkit:studio_list' %}";
+        }, 800);
+
+      } catch (err) {
+        hideLoader();
+        document.getElementById('fileListWrap').style.display = 'block';
+        showFlash(`Save failed: ${err.message}`, 'error');
+      }
+    }
+
+    function updateProgress(percent, text) {
+      document.getElementById('progressBar').style.width = percent + '%';
+      if (text) document.getElementById('loaderText').textContent = text;
+    }
+
+    function showLoader(text) {
+      document.getElementById('loaderText').textContent = text || 'Processing...';
+      document.getElementById('progressBar').style.width = '0%';
+      document.getElementById('loader').classList.add('active');
+    }
+    function hideLoader() {
+      document.getElementById('loader').classList.remove('active');
+    }
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    function showFlash(msg, type = 'error') {
+      const flash = document.getElementById('flashMessage');
+      flash.textContent = msg;
+      flash.className = 'flash visible ' + (type === 'error' ? '' : type);
+      setTimeout(() => flash.classList.remove('visible'), 5000);
+    }
+
+    window.addEventListener('beforeunload', () => stopCamera());
+  </script>
+
+</body>
+</html>

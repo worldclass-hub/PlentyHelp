@@ -1,1689 +1,1159 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block title %}Taking BECE Exam - EMIFORPHS CBT{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BECE Exam · PlentyHelp</title>
+  <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-{% block content %}
-<div class="exam-container">
-    
-    <!-- ============================================================
-    TOP HEADER - Fixed
-    ============================================================ -->
-    <div class="exam-header">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%; height: 100%; margin: 0; padding: 0;
+      overflow: hidden; position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #f0f4f8;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      will-change: transform;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .scroll-container {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%; height: 100%;
+      overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: none;
+      background: #f0f4f8;
+      scrollbar-width: none; -ms-overflow-style: none;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+      will-change: scroll-position;
+    }
+    .scroll-container::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; background: transparent !important; }
+
+    @supports (-webkit-touch-callout: none) {
+      .scroll-container {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: none;
+        height: 100%; position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+      }
+    }
+
+    .scroll-boundary {
+      position: fixed; bottom: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, #0083B0, #00B4DB, #8B5CF6);
+      z-index: 9999; pointer-events: none;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .scroll-boundary.visible { opacity: 1; }
+
+    .brand-text { font-weight: 800; letter-spacing: -0.5px; line-height: 1; font-size: 18px; }
+    .brand-black { color: #1e1b4b; }
+    .brand-blue { color: #0083B0; }
+    .brand-white { color: #ffffff; }
+    .footer-brand-blue { color: #0083B0; }
+
+    .tagline {
+      font-size: 8px; font-weight: 600; letter-spacing: 0.3px;
+      color: #64748b; margin-top: 2px; margin-left: 3px; line-height: 1;
+    }
+    .dot-blue { color: #0083B0; }
+    .dot-green { color: #00A859; }
+    .dot-purple { color: #8B5CF6; }
+
+    .header-logo { height: 32px; width: auto; }
+
+    .exam-container {
+      display: flex; flex-direction: column; min-height: 100vh;
+      width: 100%; padding: 8px; gap: 6px;
+      background: #f0f4f8; max-width: 1200px; margin: 0 auto;
+    }
+
+    .exam-header {
+      background: #ffffff; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 10px 14px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: nowrap;
+    }
+
+    .header-left {
+      display: flex; align-items: center; gap: 6px;
+      flex-wrap: nowrap; min-width: 0;
+    }
+
+    .subject-badge {
+      background: #e8f0fe; color: #0083B0;
+      font-size: 10px; font-weight: 600;
+      padding: 2px 10px; border-radius: 12px;
+      border: 1px solid #bdd3eb;
+      white-space: nowrap; max-width: 80px;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .question-number { color: #64748b; font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+    .year-badge {
+      background: #fef3c7; color: #d97706;
+      font-size: 8px; padding: 1px 8px;
+      border-radius: 10px; border: 1px solid #fcd34d;
+      white-space: nowrap;
+    }
+
+    .type-badge { font-size: 8px; padding: 1px 8px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+    .type-badge.objective { background: #e8f0fe; color: #0083B0; border: 1px solid #bdd3eb; }
+    .type-badge.theory { background: #fef3c7; color: #d97706; border: 1px solid #fcd34d; }
+
+    .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    .timer-display { text-align: right; }
+    .timer-label { font-size: 7px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .timer-value { font-size: 16px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1; }
+    .timer-value.warning { color: #dc2626; animation: pulse 1s ease-in-out infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .action-buttons { display: flex; gap: 4px; }
+    .action-buttons button {
+      width: 28px; height: 28px; border-radius: 8px; border: none; font-size: 11px;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; color: white;
+    }
+    .btn-finish { background: #059669; border: 1px solid #34d399; }
+    .btn-finish:active { transform: scale(0.92); }
+    .btn-quit { background: #dc2626; border: 1px solid #ef4444; }
+    .btn-quit:active { transform: scale(0.92); }
+
+    .header-bottom { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .progress-stats { display: flex; gap: 12px; font-size: 9px; color: #94a3b8; flex-shrink: 0; }
+    .progress-stats i { font-size: 8px; }
+    .progress-stats .text-emerald-400 { color: #059669; }
+    .progress-stats .text-white\/20 { color: #94a3b8; }
+    .progress-bar { flex: 1; height: 4px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+    .progress-bar div { height: 100%; border-radius: 10px; transition: all 0.5s ease; background: #0083B0; }
+
+    .subject-tabs-wrapper { flex-shrink: 0; overflow: hidden; }
+    .subject-tabs-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .subject-tabs-scroll::-webkit-scrollbar { display: none; }
+    .subject-tab {
+      flex-shrink: 0; padding: 4px 14px; border-radius: 20px; font-size: 10px; font-weight: 500;
+      color: #64748b; background: #ffffff; border: 1px solid #e2e8f0;
+      text-decoration: none; transition: all 0.2s; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .subject-tab span { font-size: 8px; opacity: 0.6; }
+    .subject-tab.active { background: #0083B0; color: #ffffff; border-color: #0083B0; }
+    .subject-tab:active { transform: scale(0.95); }
+
+    .main-content-wrapper { display: flex; gap: 10px; flex: 1; min-height: 0; }
+
+    .desktop-sidebar {
+      display: none; width: 180px; flex-shrink: 0; background: #ffffff;
+      border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 10px;
+      flex-direction: column; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .sidebar-header { text-align: center; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; flex-shrink: 0; }
+    .sidebar-title { display: block; font-size: 10px; font-weight: 600; color: #1e293b; text-transform: uppercase; letter-spacing: 0.5px; }
+    .sidebar-count { display: block; font-size: 8px; color: #94a3b8; margin-top: 2px; }
+    .sidebar-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 8px 0;
+      flex: 1; overflow-y: auto; align-content: start;
+    }
+    .sidebar-grid::-webkit-scrollbar { width: 2px; }
+    .sidebar-grid::-webkit-scrollbar-thumb { background: #0083B0; border-radius: 10px; }
+    .sidebar-btn {
+      aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 600; color: #94a3b8; background: #f8fafc;
+      border: 1px solid #e2e8f0; text-decoration: none; transition: all 0.2s;
+    }
+    .sidebar-btn:hover { background: #f1f5f9; transform: scale(1.05); }
+    .sidebar-btn.answered { background: #d1fae5; color: #059669; border-color: #6ee7b7; }
+    .sidebar-btn.active { background: #0083B0; color: white; border-color: #0083B0; transform: scale(1.08); box-shadow: 0 0 20px rgba(0,131,176,0.2); }
+
+    .sidebar-legend {
+      display: flex; justify-content: space-around; padding-top: 8px; border-top: 1px solid #e2e8f0;
+      font-size: 7px; color: #94a3b8; flex-shrink: 0; gap: 4px; flex-wrap: wrap;
+    }
+    .sidebar-legend span { display: flex; align-items: center; gap: 4px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .legend-dot.active { background: #0083B0; }
+    .legend-dot.answered { background: #059669; }
+    .legend-dot.unanswered { background: #e2e8f0; border: 1px solid #cbd5e1; }
+
+    .question-card {
+      flex: 1; min-width: 0; background: #ffffff; border: 1px solid #e2e8f0;
+      border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .question-card form { display: flex; flex-direction: column; height: 100%; }
+
+    .mobile-nav-wrapper { display: block; flex-shrink: 0; padding: 8px 12px 4px; border-bottom: 1px solid #e2e8f0; }
+    .mobile-nav-scroll {
+      display: flex; gap: 4px; overflow-x: auto; padding: 2px 0 4px;
+      scrollbar-width: thin; scrollbar-color: #0083B0 transparent; -webkit-overflow-scrolling: touch;
+    }
+    .mobile-nav-scroll::-webkit-scrollbar { height: 2px; }
+    .mobile-nav-scroll::-webkit-scrollbar-thumb { background: #0083B0; border-radius: 10px; }
+    .m-nav-btn {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 600; color: #94a3b8; background: #f8fafc; border: 1px solid #e2e8f0;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .m-nav-btn:active { transform: scale(0.9); }
+    .m-nav-btn.answered { background: #d1fae5; color: #059669; border-color: #6ee7b7; }
+    .m-nav-btn.active { background: #0083B0; color: white; border-color: #0083B0; transform: scale(1.05); box-shadow: 0 0 20px rgba(0,131,176,0.2); }
+
+    .question-scroll { flex: 1; overflow-y: auto; padding: 12px 14px; -webkit-overflow-scrolling: touch; }
+    .question-scroll::-webkit-scrollbar { width: 2px; }
+    .question-scroll::-webkit-scrollbar-thumb { background: #0083B0; border-radius: 10px; }
+
+    .question-body { display: flex; gap: 10px; }
+    .question-number-badge {
+      flex-shrink: 0; font-size: 10px; font-weight: 700; color: #0083B0;
+      background: #e8f0fe; padding: 2px 10px; border-radius: 12px; border: 1px solid #bdd3eb; height: fit-content;
+    }
+    .question-content { flex: 1; min-width: 0; }
+
+    .question-text {
+      color: #0f172a; font-size: 14px; line-height: 1.7;
+      margin-bottom: 10px; word-wrap: break-word;
+    }
+    .question-text u {
+      text-decoration: underline; text-decoration-color: #0083B0;
+      text-underline-offset: 2px; text-decoration-thickness: 2px;
+      color: #0f172a; font-weight: 600;
+    }
+    .question-text strong { color: #0f172a; }
+    .question-text br { display: block; }
+
+    .diagram-wrapper { max-height: 200px; overflow-y: auto; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 10px; }
+    .diagram-wrapper::-webkit-scrollbar { width: 2px; }
+    .diagram-wrapper::-webkit-scrollbar-thumb { background: #0083B0; border-radius: 10px; }
+    .diagram-container { padding: 8px; text-align: center; cursor: pointer; transition: all 0.2s; }
+    .diagram-container:active { transform: scale(0.98); }
+    .diagram-img { max-width: 100%; max-height: 180px; width: auto; height: auto; border-radius: 4px; display: block; margin: 0 auto; object-fit: contain; }
+    .diagram-container svg { max-width: 100%; max-height: 180px; width: auto; height: auto; display: block; margin: 0 auto; }
+    .diagram-hint { font-size: 8px; color: #94a3b8; margin-top: 4px; }
+
+    .options-grid { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .option-label {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: all 0.2s;
+    }
+    .option-label:active { transform: scale(0.98); }
+    .option-label input[type="radio"] { width: 16px; height: 16px; accent-color: #0083B0; flex-shrink: 0; cursor: pointer; }
+    .option-label:has(input:checked) { background: #e8f0fe; border-color: #0083B0; }
+    .option-letter { font-weight: 700; color: #0083B0; font-size: 13px; flex-shrink: 0; }
+    .option-text { color: #0f172a; font-size: 13px; word-wrap: break-word; }
+
+    .theory-area { margin-top: 4px; }
+    .theory-area textarea {
+      width: 100%; min-height: 80px; padding: 10px 12px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      color: #0f172a; font-size: 13px; font-family: inherit; resize: vertical; transition: all 0.2s;
+    }
+    .theory-area textarea:focus { outline: none; border-color: #0083B0; background: #ffffff; box-shadow: 0 0 0 3px rgba(0,131,176,0.1); }
+    .theory-area textarea::placeholder { color: #94a3b8; }
+    .theory-info { display: flex; justify-content: space-between; margin-top: 6px; font-size: 9px; color: #94a3b8; }
+    .theory-info i { margin-right: 3px; }
+    .text-amber-400 { color: #d97706; }
+
+    .nav-buttons {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-top: 1px solid #e2e8f0; flex-shrink: 0; gap: 8px; flex-wrap: wrap;
+    }
+    .nav-counter { font-size: 10px; color: #94a3b8; }
+    .nav-right { display: flex; gap: 6px; }
+    .nav-buttons button {
+      padding: 6px 14px; border-radius: 8px; border: none; font-size: 11px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 4px;
+    }
+    .nav-buttons button:active { transform: scale(0.95); }
+    .btn-prev { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .btn-prev:hover { background: #e2e8f0; }
+    .btn-next { background: #0083B0; color: white; }
+    .btn-next:hover { background: #006b92; }
+    .btn-submit { background: #059669; color: white; }
+    .btn-submit:hover { background: #047857; }
+
+    .image-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.92); backdrop-filter: blur(20px); z-index: 10000; padding: 16px; justify-content: center; align-items: center; }
+    .image-modal.active { display: flex; }
+    .image-modal-content { position: relative; width: 100%; height: 100%; max-width: 100%; max-height: 100%; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column; overflow: hidden; }
+    .modal-close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(239,68,68,0.3); background: rgba(239,68,68,0.15); color: white; font-size: 18px; cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .modal-close:active { transform: scale(0.9); }
+    .modal-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden; }
+    .modal-img { max-width: 100%; max-height: 80vh; width: auto; height: auto; border-radius: 8px; object-fit: contain; transition: transform 0.1s; user-select: none; -webkit-user-select: none; }
+    .modal-footer { display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 10px; color: rgba(255,255,255,0.3); flex-wrap: wrap; gap: 4px; }
+    .modal-footer .text-red-400 { color: #ef4444; }
+
+    .exit-modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      z-index: 20000; align-items: center; justify-content: center;
+      padding: 20px; animation: fadeIn 0.2s ease;
+    }
+    .exit-modal.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .exit-modal-box {
+      background: #ffffff; border-radius: 24px;
+      max-width: 440px; width: 100%; padding: 28px 24px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+      animation: slideUp 0.3s ease; text-align: center;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .exit-modal-icon {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: #fef3c7; border: 2px solid #fcd34d;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px; font-size: 28px;
+    }
+    .exit-modal-title { color: #0f172a; font-size: 20px; font-weight: 700; margin: 0 0 8px 0; }
+    .exit-modal-subtitle { color: #64748b; font-size: 13px; margin: 0 0 24px 0; line-height: 1.5; }
+    .exit-modal-stats {
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 24px;
+      display: flex; justify-content: space-around; gap: 12px;
+    }
+    .exit-modal-stat { text-align: center; }
+    .exit-modal-stat-value { font-size: 20px; font-weight: 700; color: #0f172a; display: block; line-height: 1.2; }
+    .exit-modal-stat-value.answered { color: #059669; }
+    .exit-modal-stat-value.unanswered { color: #dc2626; }
+    .exit-modal-stat-label { font-size: 9px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .exit-modal-actions { display: flex; flex-direction: column; gap: 10px; }
+    .exit-modal-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      border: none; cursor: pointer; transition: all 0.2s; font-family: inherit;
+    }
+    .exit-modal-btn:active { transform: scale(0.97); }
+    .exit-modal-btn.continue {
+      background: #0083B0; color: white;
+      box-shadow: 0 4px 16px rgba(0,131,176,0.25);
+    }
+    .exit-modal-btn.continue:hover { background: #006b92; box-shadow: 0 6px 20px rgba(0,131,176,0.35); }
+    .exit-modal-btn.submit {
+      background: #059669; color: white;
+      box-shadow: 0 4px 16px rgba(5,150,105,0.25);
+    }
+    .exit-modal-btn.submit:hover { background: #047857; box-shadow: 0 6px 20px rgba(5,150,105,0.35); }
+    .exit-modal-btn.quit {
+      background: #f1f5f9; color: #dc2626; border: 1px solid #fca5a5;
+    }
+    .exit-modal-btn.quit:hover { background: #fecaca; }
+
+    .ph-footer {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 12px 16px; margin-top: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); flex-shrink: 0;
+    }
+    .ph-footer .brand-wrap { display: flex; align-items: center; gap: 8px; }
+    .ph-footer .brand-wrap img { height: 28px; width: auto; }
+    .ph-footer .brand-wrap .brand-text { font-size: 16px; }
+    .ph-footer .copy { font-size: 10px; color: #94a3b8; }
+
+    @media (min-width: 769px) {
+      .desktop-sidebar { display: flex !important; }
+      .mobile-nav-wrapper { display: none !important; }
+      .exam-container { padding: 16px; gap: 10px; }
+      .exam-header { padding: 14px 20px; }
+      .subject-badge { font-size: 12px; max-width: 150px; }
+      .timer-value { font-size: 20px; }
+      .question-text { font-size: 16px; }
+      .option-text { font-size: 15px; }
+      .diagram-img { max-height: 280px; }
+      .diagram-wrapper { max-height: 300px; }
+      .question-scroll { padding: 20px 24px; }
+      .nav-buttons button { font-size: 13px; padding: 8px 20px; }
+      .option-label { padding: 12px 16px; }
+      .sidebar-btn { font-size: 11px; }
+    }
+    @media (min-width: 481px) and (max-width: 768px) {
+      .desktop-sidebar { display: none !important; }
+      .mobile-nav-wrapper { display: block !important; }
+      .exam-container { padding: 12px; gap: 8px; }
+      .exam-header { padding: 12px 16px; }
+      .subject-badge { font-size: 11px; max-width: 120px; }
+      .timer-value { font-size: 18px; }
+      .question-text { font-size: 15px; }
+      .option-text { font-size: 14px; }
+      .diagram-img { max-height: 220px; }
+      .diagram-wrapper { max-height: 240px; }
+      .question-scroll { padding: 16px 20px; }
+      .nav-buttons button { font-size: 12px; padding: 8px 16px; }
+    }
+    @media (max-width: 480px) {
+      .desktop-sidebar { display: none !important; }
+      .mobile-nav-wrapper { display: block !important; }
+      .exam-container { padding: 6px; gap: 5px; }
+      .exam-header { padding: 8px 10px; }
+      .subject-badge { font-size: 9px; max-width: 70px; }
+      .question-number { font-size: 10px; }
+      .timer-value { font-size: 15px; }
+      .action-buttons button { width: 24px; height: 24px; font-size: 9px; }
+      .m-nav-btn { width: 26px; height: 26px; font-size: 9px; }
+      .question-scroll { padding: 10px 12px; }
+      .question-text { font-size: 13px; }
+      .option-label { padding: 8px 10px; }
+      .option-text { font-size: 12px; }
+      .diagram-img { max-height: 150px; }
+      .diagram-wrapper { max-height: 170px; }
+      .nav-buttons { padding: 6px 10px; }
+      .nav-buttons button { font-size: 10px; padding: 4px 10px; }
+      .subject-tab { font-size: 8px; padding: 3px 10px; }
+      .question-number-badge { font-size: 8px; padding: 1px 6px; }
+      .mobile-nav-wrapper { padding: 6px 10px 2px; }
+      .ph-footer { padding: 8px 12px; }
+      .ph-footer .brand-wrap .brand-text { font-size: 14px; }
+      .ph-footer .copy { font-size: 9px; }
+      .exit-modal-box { padding: 22px 18px; }
+      .exit-modal-title { font-size: 17px; }
+      .exit-modal-icon { width: 52px; height: 52px; font-size: 22px; }
+    }
+    @media (max-width: 380px) {
+      .exam-container { padding: 4px; gap: 4px; }
+      .exam-header { padding: 6px 8px; }
+      .subject-badge { font-size: 8px; max-width: 60px; padding: 1px 6px; }
+      .question-number { font-size: 9px; }
+      .timer-value { font-size: 13px; }
+      .action-buttons button { width: 22px; height: 22px; font-size: 8px; }
+      .m-nav-btn { width: 22px; height: 22px; font-size: 8px; }
+      .question-scroll { padding: 8px 10px; }
+      .question-text { font-size: 12px; }
+      .option-label { padding: 6px 8px; gap: 6px; }
+      .option-text { font-size: 11px; }
+      .option-letter { font-size: 11px; }
+      .diagram-img { max-height: 120px; }
+      .diagram-wrapper { max-height: 140px; }
+      .nav-buttons { padding: 4px 8px; }
+      .nav-buttons button { font-size: 9px; padding: 3px 8px; }
+      .nav-counter { font-size: 8px; }
+      .subject-tab { font-size: 7px; padding: 2px 8px; }
+      .subject-tab span { font-size: 6px; }
+      .question-number-badge { font-size: 7px; padding: 1px 4px; }
+      .mobile-nav-wrapper { padding: 4px 8px 2px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="scrollBoundary" class="scroll-boundary"></div>
+
+  <div class="scroll-container" id="scrollContainer">
+    <div class="exam-container">
+
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:6px 14px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
+        <a href="#" onclick="event.preventDefault(); showExitModal(); return false;" style="display:flex; align-items:center; gap:8px; text-decoration:none;">
+          <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp" class="header-logo">
+          <div>
+            <span class="brand-text"><span class="brand-black">Plenty</span><span class="brand-blue">Help</span></span>
+            <div class="tagline">Find<span class="dot-blue">.</span> Learn<span class="dot-green">.</span> Grow<span class="dot-purple">.</span></div>
+          </div>
+        </a>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:9px; color:#94a3b8; font-weight:500;">BECE Exam</span>
+          <button onclick="showExitModal()" style="color:#475569; font-size:10px; font-weight:500; border:1px solid #e2e8f0; padding:3px 12px; border-radius:20px; text-decoration:none; transition:0.2s; background:#f8fafc; cursor:pointer; font-family:inherit;">
+            <i class="fas fa-arrow-left" style="margin-right:4px;"></i> Exit
+          </button>
+        </div>
+      </div>
+
+      <div class="exam-header">
         <div class="header-top">
-            <div class="header-left">
-                <div class="subject-badge">{{ current_subject }}</div>
-                <span class="question-number">Q{{ current_position|add:1 }}/{{ total_questions }}</span>
-                {% if question.year %}
-                    <span class="year-badge">{{ question.year }}</span>
-                {% endif %}
-                <span class="type-badge {% if question.question_type == 'OBJECTIVE' %}objective{% else %}theory{% endif %}">
-                    {{ question.question_type }}
-                </span>
+          <div class="header-left">
+            <span class="subject-badge" id="currentSubject">{{ current_subject|default:"Mathematics" }}</span>
+            <span class="question-number" id="questionCounter">Q{{ current_position|add:1 }}/{{ total_questions }}</span>
+            {% if selected_years %}
+              <span class="year-badge">{{ selected_years|join:", " }}</span>
+            {% endif %}
+            <span class="type-badge objective" id="questionTypeBadge">{% if question.question_type == 'THEORY' %}Theory{% else %}Objective{% endif %}</span>
+          </div>
+          <div class="header-right">
+            <div class="timer-display">
+              <div class="timer-label">Time</div>
+              <div id="timer" class="timer-value">--:--</div>
             </div>
-            <div class="header-right">
-                <div class="timer-display">
-                    <div class="timer-label">Time</div>
-                    <div id="timer" class="timer-value">--:--</div>
-                </div>
-                <div class="action-buttons">
-                    <button type="button" onclick="finishExam()" class="btn-finish">
-                        <i class="fas fa-check"></i>
-                    </button>
-                    <button onclick="quitExam()" class="btn-quit">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
+            <div class="action-buttons">
+              <button type="button" onclick="finishExam()" class="btn-finish" title="Finish Exam">
+                <i class="fas fa-check"></i>
+              </button>
+              <button onclick="showExitModal()" class="btn-quit" title="Quit Exam">
+                <i class="fas fa-times"></i>
+              </button>
             </div>
+          </div>
         </div>
         <div class="header-bottom">
-            <div class="progress-stats">
-                <span><i class="fas fa-check-circle text-emerald-400"></i> <span id="answered-count-display">{{ answers_count }}</span></span>
-                <span><i class="fas fa-circle text-white/20"></i> <span id="unanswered-count-display">{{ total_questions|add:answers_count|add:"-" }}</span></span>
-            </div>
-            <div class="progress-bar">
-                <div id="progress-bar" style="width: {{ progress }}%;"></div>
-            </div>
+          <div class="progress-stats">
+            <span><i class="fas fa-check-circle text-emerald-400"></i> <span id="answered-count-display">{{ answers_count|default:0 }}</span></span>
+            <span><i class="fas fa-circle text-white/20"></i> <span id="unanswered-count-display">{{ total_questions|add:answers_count|default:total_questions }}</span></span>
+          </div>
+          <div class="progress-bar">
+            <div id="progress-bar" style="width: {{ progress|default:0 }}%;"></div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- ============================================================
-    SUBJECT TABS
-    ============================================================ -->
-    <div class="subject-tabs-wrapper">
+      <div class="subject-tabs-wrapper">
         <div class="subject-tabs-scroll">
-            {% for subject in subject_tabs %}
-                <a href="?subject={{ subject.name }}&q=0" 
-                   class="subject-tab {% if subject.is_active %}active{% endif %}">
-                    {{ subject.name }}
-                    <span>({{ subject.answered }}/{{ subject.total }})</span>
-                </a>
-            {% endfor %}
+          {% for tab in subject_tabs %}
+            <a href="?subject={{ tab.name|urlencode }}&q=0" class="subject-tab {% if tab.is_active %}active{% endif %}">
+              {{ tab.name|truncatechars:12 }}
+              <span>({{ tab.answered }}/{{ tab.total }})</span>
+            </a>
+          {% empty %}
+            <span class="subject-tab active">All Subjects</span>
+          {% endfor %}
         </div>
-    </div>
+      </div>
 
-    <!-- ============================================================
-    MAIN CONTENT: Sidebar + Question
-    ============================================================ -->
-    <div class="main-content-wrapper">
-        
-        <!-- ============================================================
-        LEFT SIDEBAR - Desktop only (hidden on mobile)
-        ============================================================ -->
+      <div class="main-content-wrapper">
         <div class="desktop-sidebar">
-            <div class="sidebar-header">
-                <span class="sidebar-title">{{ current_subject }}</span>
-                <span class="sidebar-count">{{ total_questions }} questions</span>
-            </div>
-            <div class="sidebar-grid">
-                {% for q in question_data %}
-                    <a href="?subject={{ current_subject }}&q={{ q.position }}" 
-                       class="sidebar-btn {% if q.position == current_position %}active{% endif %} {% if q.answered %}answered{% endif %}"
-                       title="Question {{ q.number }} - {% if q.answered %}Answered{% else %}Unanswered{% endif %}">
-                        {{ q.number }}
-                    </a>
-                {% endfor %}
-            </div>
-            <div class="sidebar-legend">
-                <span><span class="legend-dot active"></span> Current</span>
-                <span><span class="legend-dot answered"></span> Answered</span>
-                <span><span class="legend-dot unanswered"></span> Unanswered</span>
-            </div>
+          <div class="sidebar-header">
+            <span class="sidebar-title">{{ current_subject|default:"All Subjects" }}</span>
+            <span class="sidebar-count">{{ total_questions }} questions</span>
+          </div>
+          <div class="sidebar-grid" id="sidebarGrid">
+            {% for item in question_data %}
+              <a href="?subject={{ current_subject|urlencode }}&q={{ item.position }}" 
+                 class="sidebar-btn {% if item.answered %}answered{% endif %} {% if item.position == current_position %}active{% endif %}">
+                {{ item.number }}
+              </a>
+            {% endfor %}
+          </div>
+          <div class="sidebar-legend">
+            <span><span class="legend-dot active"></span> Current</span>
+            <span><span class="legend-dot answered"></span> Answered</span>
+            <span><span class="legend-dot unanswered"></span> Unanswered</span>
+          </div>
         </div>
 
-        <!-- ============================================================
-        RIGHT SIDE - Question Content
-        ============================================================ -->
         <div class="question-card">
-            
-            <!-- ============================================================
-            MOBILE QUESTION NAVIGATOR - Mobile only
-            ============================================================ -->
+          <form id="question-form" method="post" action="{% url 'student_portal:submit_bece_answer' attempt.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="question_id" value="{{ question.id }}">
+            <input type="hidden" name="current_position" value="{{ current_position }}">
+            <input type="hidden" name="current_subject" value="{{ current_subject }}">
+            <input type="hidden" name="finish" id="finishFlag" value="false">
+
             <div class="mobile-nav-wrapper">
-                <div class="mobile-nav-scroll" id="mobile-question-nav">
-                    {% for q in question_data %}
-                        <a href="?subject={{ current_subject }}&q={{ q.position }}" 
-                           class="m-nav-btn {% if q.position == current_position %}active{% endif %} {% if q.answered %}answered{% endif %}"
-                           title="Question {{ q.number }} - {% if q.answered %}Answered{% else %}Unanswered{% endif %}">
-                            {{ q.number }}
-                        </a>
-                    {% endfor %}
-                </div>
+              <div class="mobile-nav-scroll" id="mobile-question-nav">
+                {% for item in question_data %}
+                  <a href="?subject={{ current_subject|urlencode }}&q={{ item.position }}" 
+                     class="m-nav-btn {% if item.answered %}answered{% endif %} {% if item.position == current_position %}active{% endif %}">
+                    {{ item.number }}
+                  </a>
+                {% endfor %}
+              </div>
             </div>
 
-            <form id="question-form" method="post" action="{% url 'student_portal:submit_bece_answer' attempt.id %}">
-                {% csrf_token %}
-                <input type="hidden" name="question_id" value="{{ question.id }}">
-                <input type="hidden" name="current_position" value="{{ current_position }}">
-                <input type="hidden" name="current_subject" value="{{ current_subject }}">
-                <input type="hidden" name="finish" id="finish-flag" value="false">
-                
-                <div class="question-scroll">
-                    <div class="question-body">
-                        <div class="question-number-badge">Q{{ current_position|add:1 }}</div>
-                        
-                        <div class="question-content">
-                            <!-- ============================================================
-                            QUESTION TEXT
-                            ============================================================ -->
-                            {% if question.question_type == 'THEORY' and question.image_svg %}
-                                <div class="question-text">
-                                    {{ question_text_before|safe|linebreaks }}
-                                </div>
-                                
-                                <!-- DIAGRAM -->
-                                {% if question.image_svg %}
-                                    <div class="diagram-wrapper">
-                                        <div class="diagram-container" onclick="openModal('{{ question.image_svg }}')">
-                                            {% if question.image_svg|slice:":4" == "http" or question.image_svg|slice:":1" == "/" %}
-                                                <img src="{{ question.image_svg }}" alt="Diagram" class="diagram-img" loading="lazy">
-                                            {% else %}
-                                                {{ question.image_svg|safe }}
-                                            {% endif %}
-                                            <div class="diagram-hint">🔍 Tap to enlarge</div>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                                
-                                {% if question_text_after %}
-                                    <div class="question-text">
-                                        {{ question_text_after|safe|linebreaks }}
-                                    </div>
-                                {% endif %}
+            <div class="question-scroll">
+              <div class="question-body">
+                <div class="question-number-badge">Q{{ question.question_number }}</div>
+                <div class="question-content">
+                  <div class="question-text" id="questionText">
+                    {% if question.question_type == 'THEORY' and '---DIAGRAM---' in question.text %}
+                      {{ question_text_before|safe|linebreaks }}
+                    {% else %}
+                      {{ question.text|safe|linebreaks }}
+                    {% endif %}
+                  </div>
 
-                            {% else %}
-                                <div class="question-text">
-                                    {{ question.text|safe|linebreaks }}
-                                </div>
-                                
-                                {% if question.image_svg %}
-                                    <div class="diagram-wrapper">
-                                        <div class="diagram-container" onclick="openModal('{{ question.image_svg }}')">
-                                            {% if question.image_svg|slice:":4" == "http" or question.image_svg|slice:":1" == "/" %}
-                                                <img src="{{ question.image_svg }}" alt="Diagram" class="diagram-img" loading="lazy">
-                                            {% else %}
-                                                {{ question.image_svg|safe }}
-                                            {% endif %}
-                                            <div class="diagram-hint">🔍 Tap to enlarge</div>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                            {% endif %}
-                            
-                            <!-- ============================================================
-                            OPTIONS
-                            ============================================================ -->
-                            {% if question.question_type == 'OBJECTIVE' %}
-                                <div class="options-grid">
-                                    {% for option in options %}
-                                        <label class="option-label">
-                                            <input type="radio" name="answer" value="{{ option.label }}" 
-                                                   {% if selected_answer == option.label %}checked{% endif %}>
-                                            <span class="option-letter">{{ option.label }}</span>
-                                            <span class="option-text">{{ option.text }}</span>
-                                        </label>
-                                    {% endfor %}
-                                </div>
-                            
-                            {% else %}
-                                <div class="theory-area">
-                                    <textarea name="theory_answer" rows="3" 
-                                              placeholder="Write your answer here...">{{ selected_answer|default:'' }}</textarea>
-                                    <div class="theory-info">
-                                        <span><i class="fas fa-star text-amber-400"></i> {{ question.marks }} marks</span>
-                                        <span><i class="fas fa-info-circle"></i> Type your answer</span>
-                                    </div>
-                                </div>
-                            {% endif %}
-                        </div>
+                  {% if question.image_svg %}
+                    <div class="diagram-wrapper">
+                      <div class="diagram-container" onclick="openModal('{{ question.image_svg }}')">
+                        <img src="{{ question.image_svg }}" alt="Question diagram" class="diagram-img" onerror="this.style.display='none'">
+                        <div class="diagram-hint">🔍 Tap to enlarge</div>
+                      </div>
                     </div>
-                </div>
+                  {% endif %}
 
-                <!-- ============================================================
-                NAVIGATION BUTTONS
-                ============================================================ -->
-                <div class="nav-buttons">
-                    <div class="nav-left">
-                        <span class="nav-counter">Q{{ current_position|add:1 }}/{{ total_questions }}</span>
+                  {% if question.question_type == 'THEORY' and '---DIAGRAM---' in question.text and question_text_after %}
+                    <div class="diagram-wrapper">
+                      <div class="diagram-container">
+                        {{ question_text_after|safe|linebreaks }}
+                      </div>
                     </div>
-                    <div class="nav-right">
-                        {% if current_position > 0 %}
-                            <button type="button" id="prev-button" onclick="goToPrevious()" class="btn-prev">
-                                <i class="fas fa-chevron-left"></i> Prev
-                            </button>
-                        {% endif %}
-                        
-                        {% if not is_last %}
-                            <button type="button" onclick="submitAnswer()" class="btn-next">
-                                Next <i class="fas fa-chevron-right"></i>
-                            </button>
-                        {% else %}
-                            <button type="button" onclick="finishExam()" class="btn-submit">
-                                <i class="fas fa-check"></i> Submit
-                            </button>
-                        {% endif %}
+                  {% endif %}
+
+                  {% if question.question_type == 'OBJECTIVE' %}
+                    <div class="options-grid">
+                      {% for option in options %}
+                        <label class="option-label {% if selected_answer == option.label %}selected{% endif %}">
+                          <input type="radio" name="answer" value="{{ option.label }}" {% if selected_answer == option.label %}checked{% endif %}>
+                          <span class="option-letter">{{ option.label }}</span>
+                          <span class="option-text">{{ option.text }}</span>
+                        </label>
+                      {% endfor %}
                     </div>
+                  {% endif %}
+
+                  {% if question.question_type == 'THEORY' %}
+                    <div class="theory-area">
+                      <textarea 
+                        name="theory_answer" 
+                        placeholder="Type your answer here... (be detailed and specific)"
+                        rows="5"
+                        id="theoryAnswer"
+                      >{{ selected_answer|default:'' }}</textarea>
+                      <div class="theory-info">
+                        <span><i class="fas fa-info-circle"></i> Write a comprehensive answer</span>
+                        <span class="text-amber-400"><i class="fas fa-star"></i> {{ question.marks }} marks</span>
+                      </div>
+                    </div>
+                  {% endif %}
                 </div>
-            </form>
+              </div>
+            </div>
+
+            <div class="nav-buttons">
+              <div class="nav-left">
+                <span class="nav-counter" id="navCounter">Q{{ current_position|add:1 }}/{{ total_questions }}</span>
+              </div>
+              <div class="nav-right">
+                {% if current_position > 0 %}
+                  <a href="?subject={{ current_subject|urlencode }}&q={{ current_position|add:-1 }}" class="btn-prev" style="padding:6px 14px; border-radius:8px; border:none; font-size:11px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:4px; background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; text-decoration:none;">
+                    <i class="fas fa-chevron-left"></i> Prev
+                  </a>
+                {% else %}
+                  <button type="button" class="btn-prev" style="opacity:0.3; cursor:not-allowed;" disabled>
+                    <i class="fas fa-chevron-left"></i> Prev
+                  </button>
+                {% endif %}
+
+                {% if is_last %}
+                  <button type="button" onclick="finishExam()" class="btn-submit">
+                    <i class="fas fa-check"></i> Submit
+                  </button>
+                {% else %}
+                  <button type="submit" class="btn-next">
+                    Next <i class="fas fa-chevron-right"></i>
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          </form>
         </div>
-    </div>
-</div>
+      </div>
 
-<!-- ============================================================
-IMAGE MODAL
-============================================================ -->
-<div id="imageModal" class="image-modal">
+      <div class="ph-footer">
+        <div class="brand-wrap">
+          <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp">
+          <span class="brand-text"><span class="brand-black">Plenty</span><span class="footer-brand-blue">Help</span></span>
+          <span style="font-size:9px; color:#94a3b8; margin-left:4px;">BECE Exam</span>
+        </div>
+        <div class="copy">
+          <i class="fas fa-graduation-cap" style="color:#94a3b8; margin-right:4px;"></i> Free BECE practice · 2026
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="imageModal" class="image-modal">
     <div class="image-modal-content">
-        <button class="modal-close" onclick="closeModal()">
-            <i class="fas fa-times"></i>
-        </button>
-        <div class="modal-body">
-            <img id="modalImage" src="" alt="Diagram" class="modal-img">
-        </div>
-        <div class="modal-footer">
-            <span><i class="fas fa-search-plus"></i> Pinch or wheel to zoom</span>
-            <span>Tap <i class="fas fa-times text-red-400"></i> to close</span>
-        </div>
+      <button class="modal-close" onclick="closeModal()">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="modal-body">
+        <img id="modalImage" src="" alt="Diagram" class="modal-img">
+      </div>
+      <div class="modal-footer">
+        <span><i class="fas fa-search-plus"></i> Pinch or wheel to zoom</span>
+        <span>Tap <i class="fas fa-times text-red-400"></i> to close</span>
+      </div>
     </div>
-</div>
+  </div>
 
-<!-- Hidden form for quitting -->
-<form id="quit-form" method="post" action="{% url 'student_portal:quit_bece_exam' attempt.id %}" style="display: none;">
-    {% csrf_token %}
-</form>
+  <div id="exitModal" class="exit-modal">
+    <div class="exit-modal-box">
+      <div class="exit-modal-icon">⚠️</div>
+      <h2 class="exit-modal-title">Leave Exam?</h2>
+      <p class="exit-modal-subtitle">You have an exam in progress. What would you like to do?</p>
+      
+      <div class="exit-modal-stats">
+        <div class="exit-modal-stat">
+          <span class="exit-modal-stat-value answered" id="exitAnsweredCount">0</span>
+          <span class="exit-modal-stat-label">Answered</span>
+        </div>
+        <div class="exit-modal-stat">
+          <span class="exit-modal-stat-value unanswered" id="exitUnansweredCount">0</span>
+          <span class="exit-modal-stat-label">Unanswered</span>
+        </div>
+      </div>
+      
+      <div class="exit-modal-actions">
+        <button class="exit-modal-btn continue" onclick="handleExitModalAction('continue')">
+          <i class="fas fa-play"></i> Continue Exam
+        </button>
+        <button class="exit-modal-btn submit" onclick="handleExitModalAction('submit')">
+          <i class="fas fa-check"></i> Submit & Finish
+        </button>
+        <button class="exit-modal-btn quit" onclick="handleExitModalAction('quit')">
+          <i class="fas fa-times"></i> Quit & Save Progress
+        </button>
+      </div>
+    </div>
+  </div>
 
-<script>
-    // ============================================================
-    // SCROLL TO CURRENT QUESTION
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', function() {
-        const navContainer = document.getElementById('mobile-question-nav');
-        if (navContainer) {
-            const currentBtn = navContainer.querySelector('.m-nav-btn.active');
-            if (currentBtn) {
-                setTimeout(function() {
-                    currentBtn.scrollIntoView({
-                        behavior: 'smooth',
-                        inline: 'center',
-                        block: 'nearest'
-                    });
-                }, 300);
-            }
-        }
-    });
-
-    // ============================================================
-    // IMAGE MODAL
-    // ============================================================
-    function openModal(imageSrc) {
-        const modal = document.getElementById('imageModal');
-        const modalImg = document.getElementById('modalImage');
-        modal.classList.add('active');
-        modalImg.src = imageSrc;
-        modalImg.style.transform = 'scale(1)';
-        document.body.style.overflow = 'hidden';
-    }
-    
-    function closeModal() {
-        const modal = document.getElementById('imageModal');
-        modal.classList.remove('active');
-        document.body.style.overflow = '';
-        document.getElementById('modalImage').style.transform = 'scale(1)';
-    }
-    
-    // Zoom
-    document.addEventListener('DOMContentLoaded', function() {
-        const modalImg = document.getElementById('modalImage');
-        let scale = 1;
-        const minScale = 0.5;
-        const maxScale = 5;
-        
-        modalImg.addEventListener('wheel', function(e) {
-            e.preventDefault();
-            const delta = e.deltaY > 0 ? -0.1 : 0.1;
-            scale = Math.min(Math.max(scale + delta, minScale), maxScale);
-            this.style.transform = `scale(${scale})`;
-        }, { passive: false });
-        
-        modalImg.addEventListener('dblclick', function() {
-            scale = 1;
-            this.style.transform = 'scale(1)';
-        });
-        
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                const modal = document.getElementById('imageModal');
-                if (modal.classList.contains('active')) closeModal();
-            }
-        });
-    });
+  <script>
+    let examActive = true;
+    let isSubmitting = false;
+    let isQuitting = false;
+    let formSubmitting = false;
 
     // ============================================================
-    // TIMER - Dynamic based on number of subjects
+    // ✅ TIMER - Uses remaining_seconds_total from server
     // ============================================================
-    // ✅ Get duration from Django template
-    const durationMinutes = {{ duration_minutes }};
-    const totalTime = durationMinutes * 60;
-    
-    let timeLeft = parseInt(sessionStorage.getItem('bece_time_left'));
-    const storedTotal = parseInt(sessionStorage.getItem('bece_total_time'));
-    
-    // If no stored time or total time changed, reset
-    if (isNaN(timeLeft) || timeLeft <= 0 || storedTotal !== totalTime) {
-        timeLeft = totalTime;
-        sessionStorage.setItem('bece_time_left', timeLeft);
-        sessionStorage.setItem('bece_total_time', totalTime);
-    }
-    
+    let timeLeft = parseInt('{{ remaining_seconds_total|default:2700 }}');
     let timerInterval = null;
-    
-    function startTimer() {
-        function updateTimer() {
-            const minutes = Math.floor(timeLeft / 60);
-            const seconds = timeLeft % 60;
-            const timerElement = document.getElementById('timer');
-            if (timerElement) {
-                timerElement.textContent = 
-                    String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
-            }
-            
-            if (timeLeft <= 0) {
-                clearInterval(timerInterval);
-                sessionStorage.removeItem('bece_time_left');
-                sessionStorage.removeItem('bece_total_time');
-                alert('⏰ Time is up! Your exam will be submitted automatically.');
-                finishExam();
-                return;
-            }
-            timeLeft--;
-            sessionStorage.setItem('bece_time_left', timeLeft);
-        }
-        timerInterval = setInterval(updateTimer, 1000);
-        updateTimer();
-    }
-    
-    function clearTimer() {
-        clearInterval(timerInterval);
-        sessionStorage.removeItem('bece_time_left');
-        sessionStorage.removeItem('bece_total_time');
+
+    function setFormSubmitting() {
+      formSubmitting = true;
+      setTimeout(function() {
+        formSubmitting = false;
+      }, 5000);
     }
 
-    // ============================================================
-    // PROGRESS
-    // ============================================================
-    function fetchAnsweredCount() {
-        fetch("{% url 'student_portal:get_bece_progress' attempt.id %}")
-            .then(response => response.json())
-            .then(data => {
-                const answered = data.answered || 0;
-                const total = data.total || {{ total_questions }};
-                updateUI(answered, total);
-            })
-            .catch(() => {
-                updateUI({{ answers_count }}, {{ total_questions }});
-            });
-    }
-    
-    function updateUI(answered, total) {
-        const unanswered = total - answered;
-        document.getElementById('answered-count-display').textContent = answered;
-        document.getElementById('unanswered-count-display').textContent = unanswered;
-        
-        const progressBar = document.getElementById('progress-bar');
-        const percentage = (answered / total) * 100;
-        progressBar.style.width = Math.min(percentage, 100) + '%';
-        progressBar.style.background = percentage >= 80 ? '#34d399' : percentage >= 40 ? '#fbbf24' : '#8b5cf6';
-    }
-
-    // ============================================================
-    // AUTO-SAVE
-    // ============================================================
-    document.querySelectorAll('input[type="radio"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            const questionId = {{ question.id }};
-            const answer = this.value;
-            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-            
-            fetch("{% url 'student_portal:save_bece_answer' attempt.id %}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': csrfToken
-                },
-                body: `question_id=${questionId}&answer=${answer}`
-            })
-            .then(response => response.json())
-            .then(() => fetchAnsweredCount())
-            .catch(error => console.error('Error saving answer:', error));
+    function wireInternalNavigation() {
+      document.querySelectorAll('.sidebar-btn').forEach(function(link) {
+        link.addEventListener('click', function() {
+          setFormSubmitting();
         });
-    });
+      });
 
-    document.querySelectorAll('textarea[name="theory_answer"]').forEach(textarea => {
-        let saveTimeout;
-        textarea.addEventListener('input', function() {
-            clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(() => {
-                const questionId = {{ question.id }};
-                const theoryAnswer = this.value;
-                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-                
-                fetch("{% url 'student_portal:save_bece_answer' attempt.id %}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-CSRFToken': csrfToken
-                    },
-                    body: `question_id=${questionId}&theory_answer=${encodeURIComponent(theoryAnswer)}`
-                })
-                .then(response => response.json())
-                .then(() => fetchAnsweredCount())
-                .catch(error => console.error('Error saving answer:', error));
-            }, 500);
+      document.querySelectorAll('.m-nav-btn').forEach(function(link) {
+        link.addEventListener('click', function() {
+          setFormSubmitting();
         });
-    });
+      });
 
-    // ============================================================
-    // NAVIGATION
-    // ============================================================
-    function submitAnswer() {
-        const questionType = "{{ question.question_type }}";
-        let hasAnswer = false;
-        
-        if (questionType === 'OBJECTIVE') {
-            const selected = document.querySelector('input[name="answer"]:checked');
-            if (selected) hasAnswer = true;
-        } else {
-            const textarea = document.querySelector('textarea[name="theory_answer"]');
-            if (textarea && textarea.value && textarea.value.trim().length > 0) {
-                hasAnswer = true;
-            }
-        }
-        
-        if (!hasAnswer) {
-            alert('Please provide an answer before proceeding.');
-            return;
-        }
-        
-        document.getElementById('finish-flag').value = 'false';
+      document.querySelectorAll('.subject-tab').forEach(function(link) {
+        link.addEventListener('click', function() {
+          setFormSubmitting();
+        });
+      });
+
+      document.querySelectorAll('.btn-prev[href]').forEach(function(link) {
+        link.addEventListener('click', function() {
+          setFormSubmitting();
+        });
+      });
+    }
+
+    function showExitModal() {
+      const modal = document.getElementById('exitModal');
+      const answered = parseInt(document.getElementById('answered-count-display').textContent) || 0;
+      const total = parseInt('{{ total_questions }}') || 0;
+      
+      document.getElementById('exitAnsweredCount').textContent = answered;
+      document.getElementById('exitUnansweredCount').textContent = total - answered;
+      
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideExitModal() {
+      const modal = document.getElementById('exitModal');
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function handleExitModalAction(action) {
+      if (action === 'continue') {
+        hideExitModal();
+      } else if (action === 'submit') {
+        hideExitModal();
+        isSubmitting = true;
+        examActive = false;
+        formSubmitting = true;
+        document.getElementById('finishFlag').value = 'true';
         document.getElementById('question-form').submit();
+      } else if (action === 'quit') {
+        hideExitModal();
+        isQuitting = true;
+        examActive = false;
+        formSubmitting = true;
+        window.location.href = '{% url "student_portal:quit_bece_exam" attempt.id %}';
+      }
     }
 
-    function goToPrevious() {
-        const questionId = {{ question.id }};
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        const currentSubject = "{{ current_subject }}";
-        const previousUrl = `?subject=${currentSubject}&q={{ current_position|add:-1 }}`;
-        const prevBtn = document.getElementById('prev-button');
+    (function() {
+      history.pushState({ exam: true, page: 1 }, '', location.href);
+      
+      window.addEventListener('popstate', function(e) {
+        if (isSubmitting || isQuitting || formSubmitting) return;
         
-        const questionType = "{{ question.question_type }}";
-        let answer = '';
-        let theoryAnswer = '';
+        if (examActive) {
+          history.pushState({ exam: true, page: 1 }, '', location.href);
+          showExitModal();
+        }
+      });
+      
+      document.addEventListener('keydown', function(e) {
+        if (isSubmitting || isQuitting || formSubmitting) return;
         
-        if (questionType === 'OBJECTIVE') {
-            const selected = document.querySelector('input[name="answer"]:checked');
-            if (selected) answer = selected.value;
-        } else {
-            const textarea = document.querySelector('textarea[name="theory_answer"]');
-            if (textarea) theoryAnswer = textarea.value;
+        if ((e.altKey && e.key === 'ArrowLeft') || (e.altKey && e.key === 'ArrowRight')) {
+          if (examActive) {
+            e.preventDefault();
+            showExitModal();
+            return false;
+          }
+        }
+        if ((e.metaKey && e.key === 'ArrowLeft') || (e.metaKey && e.key === 'ArrowRight')) {
+          if (examActive) {
+            e.preventDefault();
+            showExitModal();
+            return false;
+          }
+        }
+        if ((e.ctrlKey && e.key === 'r') || (e.metaKey && e.key === 'r')) {
+          if (examActive) {
+            e.preventDefault();
+            showExitModal();
+            return false;
+          }
+        }
+        if (e.key === 'F5') {
+          if (examActive) {
+            e.preventDefault();
+            showExitModal();
+            return false;
+          }
+        }
+      });
+    })();
+
+    window.addEventListener('beforeunload', function(e) {
+      if (isSubmitting || isQuitting || formSubmitting) {
+        return;
+      }
+      
+      if (examActive) {
+        const data = new FormData();
+        data.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        
+        navigator.sendBeacon(
+          '{% url "student_portal:mark_abandoned" attempt.id %}',
+          data
+        );
+        
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'hidden' && 
+          examActive && 
+          !isSubmitting && 
+          !isQuitting && 
+          !formSubmitting) {
+        const data = new FormData();
+        data.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        
+        navigator.sendBeacon(
+          '{% url "student_portal:mark_abandoned" attempt.id %}',
+          data
+        );
+      }
+    });
+
+    function openModal(imageSrc) {
+      const modal = document.getElementById('imageModal');
+      const modalImg = document.getElementById('modalImage');
+      modal.classList.add('active');
+      modalImg.src = imageSrc;
+      modalImg.style.transform = 'scale(1)';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('imageModal');
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+      document.getElementById('modalImage').style.transform = 'scale(1)';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const modalImg = document.getElementById('modalImage');
+      let scale = 1;
+      const minScale = 0.5;
+      const maxScale = 5;
+
+      modalImg.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        scale = Math.min(Math.max(scale + delta, minScale), maxScale);
+        this.style.transform = 'scale(' + scale + ')';
+      }, { passive: false });
+
+      modalImg.addEventListener('dblclick', function() {
+        scale = 1;
+        this.style.transform = 'scale(1)';
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          const imageModal = document.getElementById('imageModal');
+          if (imageModal.classList.contains('active')) closeModal();
+          
+          const exitModal = document.getElementById('exitModal');
+          if (exitModal.classList.contains('active')) hideExitModal();
+        }
+      });
+    });
+
+    // ============================================================
+    // ✅ TIMER - shows HH:MM:SS when >= 1 hour, else MM:SS
+    // ============================================================
+    function startTimer() {
+      function updateTimer() {
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          alert('⏰ Time is up! Your exam will be submitted automatically.');
+          isSubmitting = true;
+          examActive = false;
+          formSubmitting = true;
+          document.getElementById('finishFlag').value = 'true';
+          document.getElementById('question-form').submit();
+          return;
         }
         
-        if (answer || (theoryAnswer && theoryAnswer.trim().length > 0)) {
-            if (prevBtn) {
-                prevBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-                prevBtn.disabled = true;
-            }
-            
-            let body = `question_id=${questionId}&current_subject=${currentSubject}`;
-            if (answer) body += `&answer=${answer}`;
-            if (theoryAnswer) body += `&theory_answer=${encodeURIComponent(theoryAnswer)}`;
-            
-            fetch("{% url 'student_portal:save_bece_answer' attempt.id %}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': csrfToken
-                },
-                body: body
-            })
-            .then(response => response.json())
-            .then(() => { window.location.href = previousUrl; })
-            .catch(() => { window.location.href = previousUrl; });
-        } else {
-            window.location.href = previousUrl;
+        const hours = Math.floor(timeLeft / 3600);
+        const minutes = Math.floor((timeLeft % 3600) / 60);
+        const seconds = timeLeft % 60;
+        const timerElement = document.getElementById('timer');
+        if (timerElement) {
+          if (hours > 0) {
+            timerElement.textContent =
+              String(hours).padStart(2, '0') + ':' +
+              String(minutes).padStart(2, '0') + ':' +
+              String(seconds).padStart(2, '0');
+          } else {
+            timerElement.textContent =
+              String(minutes).padStart(2, '0') + ':' +
+              String(seconds).padStart(2, '0');
+          }
+          
+          if (timeLeft <= 300) {
+            timerElement.classList.add('warning');
+          } else {
+            timerElement.classList.remove('warning');
+          }
         }
+        
+        timeLeft--;
+      }
+      timerInterval = setInterval(updateTimer, 1000);
+      updateTimer();
+    }
+
+    let saveTimeout = null;
+
+    function autoSave() {
+      const form = document.getElementById('question-form');
+      const formData = new FormData(form);
+      
+      const selectedRadio = document.querySelector('input[name="answer"]:checked');
+      if (selectedRadio) {
+        formData.append('answer', selectedRadio.value);
+      }
+      
+      const theoryAnswer = document.getElementById('theoryAnswer');
+      if (theoryAnswer && theoryAnswer.value) {
+        formData.append('theory_answer', theoryAnswer.value);
+      }
+      
+      fetch('{% url "student_portal:save_bece_answer" attempt.id %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          updateProgress();
+        }
+      })
+      .catch(error => console.error('Save error:', error));
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+          clearTimeout(saveTimeout);
+          saveTimeout = setTimeout(autoSave, 300);
+        });
+      });
+
+      const theoryTextarea = document.getElementById('theoryAnswer');
+      if (theoryTextarea) {
+        theoryTextarea.addEventListener('input', function() {
+          clearTimeout(saveTimeout);
+          saveTimeout = setTimeout(autoSave, 500);
+        });
+      }
+    });
+
+    function updateProgress() {
+      fetch('{% url "student_portal:get_bece_progress" attempt.id %}')
+        .then(response => response.json())
+        .then(data => {
+          const answered = data.answered;
+          const total = data.total;
+          const unanswered = total - answered;
+          
+          document.getElementById('answered-count-display').textContent = answered;
+          document.getElementById('unanswered-count-display').textContent = unanswered;
+          
+          const progressBar = document.getElementById('progress-bar');
+          const percentage = (answered / total) * 100;
+          progressBar.style.width = Math.min(percentage, 100) + '%';
+          progressBar.style.background = percentage >= 80 ? '#059669' : percentage >= 40 ? '#d97706' : '#0083B0';
+        })
+        .catch(error => console.error('Progress error:', error));
     }
 
     function finishExam() {
-        const answered = {{ answers_count }};
-        const total = {{ total_questions }};
-        const unanswered = total - answered;
-        
-        if (unanswered > 0) {
-            if (!confirm(`⚠️ You have ${unanswered} unanswered question(s) out of ${total}.\n\n✅ Answered: ${answered}\n❌ Unanswered: ${unanswered}\n\nAre you sure you want to finish?`)) {
-                return;
-            }
-        } else {
-            if (!confirm(`✅ You have answered all ${total} questions!\n\nAre you ready to submit your exam?`)) {
-                return;
-            }
+      const answered = parseInt(document.getElementById('answered-count-display').textContent);
+      const total = parseInt('{{ total_questions }}');
+      const unanswered = total - answered;
+
+      if (unanswered > 0) {
+        if (!confirm('⚠️ You have ' + unanswered + ' unanswered question(s) out of ' + total +
+            '.\n\n✅ Answered: ' + answered +
+            '\n❌ Unanswered: ' + unanswered +
+            '\n\nAre you sure you want to finish?')) {
+          return;
         }
-        
-        clearTimer();
-        document.getElementById('finish-flag').value = 'true';
+      } else {
+        if (!confirm('✅ You have answered all ' + total + ' questions!\n\nAre you ready to submit your exam?')) {
+          return;
+        }
+      }
+
+      isSubmitting = true;
+      examActive = false;
+      formSubmitting = true;
+      document.getElementById('finishFlag').value = 'true';
+      document.getElementById('question-form').submit();
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (isSubmitting || isQuitting || formSubmitting) return;
+      
+      if (e.key === 'ArrowLeft' && '{{ current_position }}' > 0) {
+        e.preventDefault();
+        setFormSubmitting();
+        window.location.href = '?subject={{ current_subject|urlencode }}&q={{ current_position|add:-1 }}';
+      }
+      
+      if (e.key === 'ArrowRight' && '{{ is_last }}' !== 'True') {
+        e.preventDefault();
         document.getElementById('question-form').submit();
-    }
-
-    function quitExam() {
-        const answered = {{ answers_count }};
-        const total = {{ total_questions }};
-        
-        if (confirm(`⚠️ Are you sure you want to quit?\n\n✅ Answered: ${answered}\n❌ Unanswered: ${total - answered}\n\nYour progress will be saved.`)) {
-            clearTimer();
-            document.getElementById('quit-form').submit();
-        }
-    }
-
-    // ============================================================
-    // START
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', function() {
-        startTimer();
-        setTimeout(fetchAnsweredCount, 200);
+      }
     });
-</script>
 
-<!-- ============================================================
-STYLES - CLEAN & RESPONSIVE WITH DESKTOP SIDEBAR
-============================================================ -->
-<style>
-    /* ============================================================
-    RESET & BASE
-    ============================================================ */
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        -webkit-tap-highlight-color: transparent;
-    }
-    
-    body {
-        background: #0f172a;
-        font-family: system-ui, -apple-system, sans-serif;
-        overflow: hidden;
-        height: 100vh;
-        width: 100vw;
-    }
-    
-    /* ============================================================
-    EXAM CONTAINER
-    ============================================================ */
-    .exam-container {
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
-        width: 100%;
-        padding: 8px;
-        gap: 6px;
-        background: #0f172a;
-        overflow: hidden;
-    }
-    
-    /* ============================================================
-    HEADER - Same as before
-    ============================================================ */
-    .exam-header {
-        background: rgba(255,255,255,0.05);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 12px;
-        padding: 10px 12px;
-        flex-shrink: 0;
-    }
-    
-    .header-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: nowrap;
-    }
-    
-    .header-left {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: nowrap;
-        min-width: 0;
-    }
-    
-    .subject-badge {
-        background: rgba(168,85,247,0.2);
-        color: #c084fc;
-        font-size: 10px;
-        font-weight: 600;
-        padding: 2px 8px;
-        border-radius: 12px;
-        border: 1px solid rgba(168,85,247,0.2);
-        white-space: nowrap;
-        max-width: 80px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    
-    .question-number {
-        color: rgba(255,255,255,0.6);
-        font-size: 11px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-    
-    .year-badge {
-        background: rgba(251,191,36,0.15);
-        color: #fbbf24;
-        font-size: 8px;
-        padding: 1px 6px;
-        border-radius: 10px;
-        border: 1px solid rgba(251,191,36,0.15);
-        white-space: nowrap;
-    }
-    
-    .type-badge {
-        font-size: 8px;
-        padding: 1px 6px;
-        border-radius: 10px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-    
-    .type-badge.objective {
-        background: rgba(168,85,247,0.2);
-        color: #c084fc;
-        border: 1px solid rgba(168,85,247,0.2);
-    }
-    
-    .type-badge.theory {
-        background: rgba(251,191,36,0.15);
-        color: #fbbf24;
-        border: 1px solid rgba(251,191,36,0.15);
-    }
-    
-    .header-right {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-shrink: 0;
-    }
-    
-    .timer-display {
-        text-align: right;
-    }
-    
-    .timer-label {
-        font-size: 7px;
-        color: rgba(255,255,255,0.3);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    
-    .timer-value {
-        font-size: 16px;
-        font-weight: 700;
-        color: #5eead4;
-        font-variant-numeric: tabular-nums;
-        line-height: 1;
-    }
-    
-    .action-buttons {
-        display: flex;
-        gap: 4px;
-    }
-    
-    .action-buttons button {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        border: none;
-        font-size: 11px;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-    }
-    
-    .btn-finish {
-        background: rgba(52,211,153,0.25);
-        border: 1px solid rgba(52,211,153,0.2);
-    }
-    
-    .btn-finish:active { transform: scale(0.92); }
-    
-    .btn-quit {
-        background: rgba(239,68,68,0.2);
-        border: 1px solid rgba(239,68,68,0.15);
-    }
-    
-    .btn-quit:active { transform: scale(0.92); }
-    
-    .header-bottom {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-top: 6px;
-    }
-    
-    .progress-stats {
-        display: flex;
-        gap: 12px;
-        font-size: 9px;
-        color: rgba(255,255,255,0.4);
-        flex-shrink: 0;
-    }
-    
-    .progress-stats i { font-size: 8px; }
-    
-    .progress-bar {
-        flex: 1;
-        height: 3px;
-        background: rgba(255,255,255,0.08);
-        border-radius: 10px;
-        overflow: hidden;
-    }
-    
-    .progress-bar div {
-        height: 100%;
-        border-radius: 10px;
-        transition: all 0.5s ease;
-    }
-    
-    /* ============================================================
-    SUBJECT TABS
-    ============================================================ */
-    .subject-tabs-wrapper {
-        flex-shrink: 0;
-        overflow: hidden;
-    }
-    
-    .subject-tabs-scroll {
-        display: flex;
-        gap: 6px;
-        overflow-x: auto;
-        padding: 2px 0 4px;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
-    
-    .subject-tabs-scroll::-webkit-scrollbar { display: none; }
-    
-    .subject-tab {
-        flex-shrink: 0;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 10px;
-        font-weight: 500;
-        color: rgba(255,255,255,0.5);
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.06);
-        text-decoration: none;
-        transition: all 0.2s;
-        white-space: nowrap;
-    }
-    
-    .subject-tab span {
-        font-size: 8px;
-        opacity: 0.6;
-    }
-    
-    .subject-tab.active {
-        background: rgba(168,85,247,0.2);
-        color: #c084fc;
-        border-color: rgba(168,85,247,0.3);
-    }
-    
-    .subject-tab:active { transform: scale(0.95); }
-    
-    /* ============================================================
-    MAIN CONTENT WRAPPER - Flex with sidebar
-    ============================================================ */
-    .main-content-wrapper {
-        display: flex;
-        gap: 10px;
-        flex: 1;
-        min-height: 0;
-    }
-    
-    /* ============================================================
-    DESKTOP SIDEBAR - Hidden on mobile
-    ============================================================ */
-    .desktop-sidebar {
-        display: none;
-        width: 180px;
-        flex-shrink: 0;
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.06);
-        border-radius: 12px;
-        padding: 12px 10px;
-        flex-direction: column;
-        overflow: hidden;
-    }
-    
-    .sidebar-header {
-        text-align: center;
-        padding-bottom: 8px;
-        border-bottom: 1px solid rgba(255,255,255,0.06);
-        flex-shrink: 0;
-    }
-    
-    .sidebar-title {
-        display: block;
-        font-size: 10px;
-        font-weight: 600;
-        color: rgba(255,255,255,0.6);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    
-    .sidebar-count {
-        display: block;
-        font-size: 8px;
-        color: rgba(255,255,255,0.3);
-        margin-top: 2px;
-    }
-    
-    .sidebar-grid {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 4px;
-        padding: 8px 0;
-        flex: 1;
-        overflow-y: auto;
-        align-content: start;
-    }
-    
-    .sidebar-grid::-webkit-scrollbar {
-        width: 2px;
-    }
-    
-    .sidebar-grid::-webkit-scrollbar-thumb {
-        background: rgba(168,85,247,0.3);
-        border-radius: 10px;
-    }
-    
-    .sidebar-btn {
-        aspect-ratio: 1;
-        border-radius: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 10px;
-        font-weight: 600;
-        color: rgba(255,255,255,0.4);
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.06);
-        text-decoration: none;
-        transition: all 0.2s;
-    }
-    
-    .sidebar-btn:hover {
-        background: rgba(255,255,255,0.08);
-        transform: scale(1.05);
-    }
-    
-    .sidebar-btn.answered {
-        background: rgba(52,211,153,0.12);
-        color: rgba(255,255,255,0.6);
-        border-color: rgba(52,211,153,0.12);
-    }
-    
-    .sidebar-btn.active {
-        background: #8b5cf6;
-        color: white;
-        border-color: #8b5cf6;
-        transform: scale(1.08);
-        box-shadow: 0 0 20px rgba(139,92,246,0.3);
-    }
-    
-    .sidebar-legend {
-        display: flex;
-        justify-content: space-around;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255,255,255,0.06);
-        font-size: 7px;
-        color: rgba(255,255,255,0.3);
-        flex-shrink: 0;
-        gap: 4px;
-        flex-wrap: wrap;
-    }
-    
-    .sidebar-legend span {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    
-    .legend-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        display: inline-block;
-    }
-    
-    .legend-dot.active {
-        background: #8b5cf6;
-    }
-    
-    .legend-dot.answered {
-        background: rgba(52,211,153,0.5);
-    }
-    
-    .legend-dot.unanswered {
-        background: rgba(255,255,255,0.08);
-        border: 1px solid rgba(255,255,255,0.1);
-    }
-    
-    /* ============================================================
-    QUESTION CARD
-    ============================================================ */
-    .question-card {
-        flex: 1;
-        min-width: 0;
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.06);
-        border-radius: 12px;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-    }
-    
-    .question-card form {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-    }
-    
-    /* ============================================================
-    MOBILE QUESTION NAVIGATOR - Hidden on desktop
-    ============================================================ */
-    .mobile-nav-wrapper {
-        display: block;
-        flex-shrink: 0;
-        padding: 8px 12px 4px;
-        border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-    
-    .mobile-nav-scroll {
-        display: flex;
-        gap: 4px;
-        overflow-x: auto;
-        padding: 2px 0 4px;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(168,85,247,0.2) transparent;
-        -webkit-overflow-scrolling: touch;
-    }
-    
-    .mobile-nav-scroll::-webkit-scrollbar {
-        height: 2px;
-    }
-    
-    .mobile-nav-scroll::-webkit-scrollbar-thumb {
-        background: rgba(168,85,247,0.3);
-        border-radius: 10px;
-    }
-    
-    .m-nav-btn {
-        flex-shrink: 0;
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 10px;
-        font-weight: 600;
-        color: rgba(255,255,255,0.4);
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.06);
-        text-decoration: none;
-        transition: all 0.2s;
-    }
-    
-    .m-nav-btn:active { transform: scale(0.9); }
-    
-    .m-nav-btn.answered {
-        background: rgba(52,211,153,0.12);
-        color: rgba(255,255,255,0.6);
-        border-color: rgba(52,211,153,0.12);
-    }
-    
-    .m-nav-btn.active {
-        background: #8b5cf6;
-        color: white;
-        border-color: #8b5cf6;
-        transform: scale(1.05);
-        box-shadow: 0 0 20px rgba(139,92,246,0.3);
-    }
-    
-    /* ============================================================
-    QUESTION SCROLL CONTENT
-    ============================================================ */
-    .question-scroll {
-        flex: 1;
-        overflow-y: auto;
-        padding: 12px 14px;
-        -webkit-overflow-scrolling: touch;
-    }
-    
-    .question-scroll::-webkit-scrollbar {
-        width: 2px;
-    }
-    
-    .question-scroll::-webkit-scrollbar-thumb {
-        background: rgba(168,85,247,0.3);
-        border-radius: 10px;
-    }
-    
-    .question-body {
-        display: flex;
-        gap: 10px;
-    }
-    
-    .question-number-badge {
-        flex-shrink: 0;
-        font-size: 10px;
-        font-weight: 700;
-        color: #c084fc;
-        background: rgba(168,85,247,0.15);
-        padding: 2px 8px;
-        border-radius: 12px;
-        border: 1px solid rgba(168,85,247,0.15);
-        height: fit-content;
-    }
-    
-    .question-content {
-        flex: 1;
-        min-width: 0;
-    }
-    
-    .question-text {
-        color: #e2e8f0;
-        font-size: 14px;
-        line-height: 1.6;
-        margin-bottom: 10px;
-        word-wrap: break-word;
-    }
-    
-    .question-text u {
-        text-decoration: underline;
-        text-decoration-color: #f59e0b;
-        text-underline-offset: 2px;
-        text-decoration-thickness: 2px;
-        color: #ffffff;
-        font-weight: 600;
-    }
-    
-    /* ============================================================
-    DIAGRAM
-    ============================================================ */
-    .diagram-wrapper {
-        max-height: 200px;
-        overflow-y: auto;
-        border-radius: 8px;
-        background: rgba(255,255,255,0.02);
-        border: 1px solid rgba(255,255,255,0.05);
-        margin-bottom: 10px;
-    }
-    
-    .diagram-wrapper::-webkit-scrollbar {
-        width: 2px;
-    }
-    
-    .diagram-wrapper::-webkit-scrollbar-thumb {
-        background: rgba(168,85,247,0.3);
-        border-radius: 10px;
-    }
-    
-    .diagram-container {
-        padding: 8px;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-    
-    .diagram-container:active { transform: scale(0.98); }
-    
-    .diagram-img {
-        max-width: 100%;
-        max-height: 180px;
-        width: auto;
-        height: auto;
-        border-radius: 4px;
-        display: block;
-        margin: 0 auto;
-        object-fit: contain;
-    }
-    
-    .diagram-container svg {
-        max-width: 100%;
-        max-height: 180px;
-        width: auto;
-        height: auto;
-        display: block;
-        margin: 0 auto;
-    }
-    
-    .diagram-hint {
-        font-size: 8px;
-        color: rgba(255,255,255,0.25);
-        margin-top: 4px;
-    }
-    
-    /* ============================================================
-    OPTIONS
-    ============================================================ */
-    .options-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        margin-top: 4px;
-    }
-    
-    .option-label {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
-        background: rgba(255,255,255,0.03);
-        border: 1px solid rgba(255,255,255,0.06);
-        border-radius: 10px;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-    
-    .option-label:active { transform: scale(0.98); }
-    
-    .option-label input[type="radio"] {
-        width: 16px;
-        height: 16px;
-        accent-color: #8b5cf6;
-        flex-shrink: 0;
-        cursor: pointer;
-    }
-    
-    .option-label:has(input:checked) {
-        background: rgba(139,92,246,0.1);
-        border-color: rgba(139,92,246,0.3);
-    }
-    
-    .option-letter {
-        font-weight: 700;
-        color: #c084fc;
-        font-size: 13px;
-        flex-shrink: 0;
-    }
-    
-    .option-text {
-        color: #e2e8f0;
-        font-size: 13px;
-        word-wrap: break-word;
-    }
-    
-    /* ============================================================
-    THEORY
-    ============================================================ */
-    .theory-area {
-        margin-top: 4px;
-    }
-    
-    .theory-area textarea {
-        width: 100%;
-        min-height: 80px;
-        padding: 10px 12px;
-        background: rgba(255,255,255,0.03);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 10px;
-        color: #e2e8f0;
-        font-size: 13px;
-        font-family: inherit;
-        resize: vertical;
-        transition: all 0.2s;
-    }
-    
-    .theory-area textarea:focus {
-        outline: none;
-        border-color: rgba(139,92,246,0.4);
-        background: rgba(255,255,255,0.05);
-    }
-    
-    .theory-area textarea::placeholder {
-        color: rgba(255,255,255,0.2);
-    }
-    
-    .theory-info {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 6px;
-        font-size: 9px;
-        color: rgba(255,255,255,0.25);
-    }
-    
-    .theory-info i { margin-right: 3px; }
-    
-    /* ============================================================
-    NAV BUTTONS
-    ============================================================ */
-    .nav-buttons {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 14px;
-        border-top: 1px solid rgba(255,255,255,0.06);
-        flex-shrink: 0;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-    
-    .nav-counter {
-        font-size: 10px;
-        color: rgba(255,255,255,0.3);
-    }
-    
-    .nav-right {
-        display: flex;
-        gap: 6px;
-    }
-    
-    .nav-buttons button {
-        padding: 6px 14px;
-        border-radius: 8px;
-        border: none;
-        font-size: 11px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    
-    .nav-buttons button:active { transform: scale(0.95); }
-    
-    .btn-prev {
-        background: rgba(255,255,255,0.06);
-        color: rgba(255,255,255,0.6);
-        border: 1px solid rgba(255,255,255,0.06);
-    }
-    
-    .btn-next {
-        background: linear-gradient(135deg, #0d9488, #0f766e);
-        color: white;
-    }
-    
-    .btn-submit {
-        background: linear-gradient(135deg, #059669, #047857);
-        color: white;
-    }
-    
-    /* ============================================================
-    IMAGE MODAL
-    ============================================================ */
-    .image-modal {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.92);
-        backdrop-filter: blur(20px);
-        z-index: 10000;
-        padding: 16px;
-        justify-content: center;
-        align-items: center;
-    }
-    
-    .image-modal.active { display: flex; }
-    
-    .image-modal-content {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        max-width: 100%;
-        max-height: 100%;
-        background: rgba(255,255,255,0.02);
-        border-radius: 12px;
-        border: 1px solid rgba(255,255,255,0.06);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-    }
-    
-    .modal-close {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        border: 1px solid rgba(239,68,68,0.3);
-        background: rgba(239,68,68,0.15);
-        color: white;
-        font-size: 18px;
-        cursor: pointer;
-        z-index: 10;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-    }
-    
-    .modal-close:active { transform: scale(0.9); }
-    
-    .modal-body {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        overflow: hidden;
-    }
-    
-    .modal-img {
-        max-width: 100%;
-        max-height: 80vh;
-        width: auto;
-        height: auto;
-        border-radius: 8px;
-        object-fit: contain;
-        transition: transform 0.1s;
-        user-select: none;
-        -webkit-user-select: none;
-    }
-    
-    .modal-footer {
-        display: flex;
-        justify-content: space-between;
-        padding: 10px 16px;
-        border-top: 1px solid rgba(255,255,255,0.05);
-        font-size: 10px;
-        color: rgba(255,255,255,0.3);
-        flex-wrap: wrap;
-        gap: 4px;
-    }
-    
-    /* ============================================================
-    RESPONSIVE - ALL SCREENS
-    ============================================================ */
-    
-    /* DESKTOP - Show sidebar, hide mobile nav */
-    @media (min-width: 769px) {
-        .desktop-sidebar {
-            display: flex !important;
-        }
-        
-        .mobile-nav-wrapper {
-            display: none !important;
-        }
-        
-        .exam-container {
-            padding: 16px;
-            gap: 10px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        .exam-header {
-            padding: 14px 20px;
-        }
-        
-        .subject-badge {
-            font-size: 12px;
-            max-width: 150px;
-        }
-        
-        .timer-value {
-            font-size: 20px;
-        }
-        
-        .question-text {
-            font-size: 16px;
-        }
-        
-        .option-text {
-            font-size: 15px;
-        }
-        
-        .diagram-img {
-            max-height: 280px;
-        }
-        
-        .diagram-wrapper {
-            max-height: 300px;
-        }
-        
-        .question-scroll {
-            padding: 20px 24px;
-        }
-        
-        .nav-buttons button {
-            font-size: 13px;
-            padding: 8px 20px;
-        }
-        
-        .option-label {
-            padding: 12px 16px;
-        }
-        
-        .sidebar-btn {
-            font-size: 11px;
-        }
-    }
-    
-    /* TABLETS - Keep mobile nav, smaller sidebar */
-    @media (min-width: 481px) and (max-width: 768px) {
-        .desktop-sidebar {
-            display: none !important;
-        }
-        
-        .mobile-nav-wrapper {
-            display: block !important;
-        }
-        
-        .exam-container {
-            padding: 12px;
-            gap: 8px;
-        }
-        
-        .exam-header {
-            padding: 12px 16px;
-        }
-        
-        .subject-badge {
-            font-size: 11px;
-            max-width: 120px;
-        }
-        
-        .timer-value {
-            font-size: 18px;
-        }
-        
-        .question-text {
-            font-size: 15px;
-        }
-        
-        .option-text {
-            font-size: 14px;
-        }
-        
-        .diagram-img {
-            max-height: 220px;
-        }
-        
-        .diagram-wrapper {
-            max-height: 240px;
-        }
-        
-        .question-scroll {
-            padding: 16px 20px;
-        }
-        
-        .nav-buttons button {
-            font-size: 12px;
-            padding: 8px 16px;
-        }
-    }
-    
-    /* MOBILE */
-    @media (max-width: 480px) {
-        .desktop-sidebar {
-            display: none !important;
-        }
-        
-        .mobile-nav-wrapper {
-            display: block !important;
-        }
-        
-        .exam-container {
-            padding: 6px;
-            gap: 5px;
-        }
-        
-        .exam-header {
-            padding: 8px 10px;
-        }
-        
-        .subject-badge {
-            font-size: 9px;
-            max-width: 70px;
-        }
-        
-        .question-number {
-            font-size: 10px;
-        }
-        
-        .timer-value {
-            font-size: 15px;
-        }
-        
-        .action-buttons button {
-            width: 24px;
-            height: 24px;
-            font-size: 9px;
-        }
-        
-        .m-nav-btn {
-            width: 26px;
-            height: 26px;
-            font-size: 9px;
-        }
-        
-        .question-scroll {
-            padding: 10px 12px;
-        }
-        
-        .question-text {
-            font-size: 13px;
-        }
-        
-        .option-label {
-            padding: 8px 10px;
-        }
-        
-        .option-text {
-            font-size: 12px;
-        }
-        
-        .diagram-img {
-            max-height: 150px;
-        }
-        
-        .diagram-wrapper {
-            max-height: 170px;
-        }
-        
-        .nav-buttons {
-            padding: 6px 10px;
-        }
-        
-        .nav-buttons button {
-            font-size: 10px;
-            padding: 4px 10px;
-        }
-        
-        .subject-tab {
-            font-size: 8px;
-            padding: 3px 8px;
-        }
-        
-        .question-number-badge {
-            font-size: 8px;
-            padding: 1px 6px;
-        }
-        
-        .mobile-nav-wrapper {
-            padding: 6px 10px 2px;
-        }
-    }
-    
-    /* SMALL PHONES */
-    @media (max-width: 380px) {
-        .exam-container {
-            padding: 4px;
-            gap: 4px;
-        }
-        
-        .exam-header {
-            padding: 6px 8px;
-        }
-        
-        .subject-badge {
-            font-size: 8px;
-            max-width: 60px;
-            padding: 1px 6px;
-        }
-        
-        .question-number {
-            font-size: 9px;
-        }
-        
-        .timer-value {
-            font-size: 13px;
-        }
-        
-        .action-buttons button {
-            width: 22px;
-            height: 22px;
-            font-size: 8px;
-        }
-        
-        .m-nav-btn {
-            width: 22px;
-            height: 22px;
-            font-size: 8px;
-        }
-        
-        .question-scroll {
-            padding: 8px 10px;
-        }
-        
-        .question-text {
-            font-size: 12px;
-        }
-        
-        .option-label {
-            padding: 6px 8px;
-            gap: 6px;
-        }
-        
-        .option-text {
-            font-size: 11px;
-        }
-        
-        .option-letter {
-            font-size: 11px;
-        }
-        
-        .diagram-img {
-            max-height: 120px;
-        }
-        
-        .diagram-wrapper {
-            max-height: 140px;
-        }
-        
-        .nav-buttons {
-            padding: 4px 8px;
-        }
-        
-        .nav-buttons button {
-            font-size: 9px;
-            padding: 3px 8px;
-        }
-        
-        .nav-counter {
-            font-size: 8px;
-        }
-        
-        .subject-tab {
-            font-size: 7px;
-            padding: 2px 6px;
-        }
-        
-        .subject-tab span {
-            font-size: 6px;
-        }
-        
-        .question-number-badge {
-            font-size: 7px;
-            padding: 1px 4px;
-        }
-        
-        .mobile-nav-wrapper {
-            padding: 4px 8px 2px;
-        }
-    }
-</style>
+    document.addEventListener('DOMContentLoaded', function() {
+      wireInternalNavigation();
 
-<div style="display: none;">
-    <span id="exam-answered-count">{{ answers_count }}</span>
-    <span id="exam-total-questions">{{ total_questions }}</span>
-    <span id="exam-unanswered-count">{{ total_questions|add:answers_count|add:"-" }}</span>
-</div>
+      const navContainer = document.getElementById('mobile-question-nav');
+      if (navContainer) {
+        const currentBtn = navContainer.querySelector('.m-nav-btn.active');
+        if (currentBtn) {
+          setTimeout(function() {
+            currentBtn.scrollIntoView({
+              behavior: 'smooth',
+              inline: 'center',
+              block: 'nearest'
+            });
+          }, 300);
+        }
+      }
 
-{% endblock %}
+      startTimer();
+      setInterval(updateProgress, 10000);
+
+      document.getElementById('question-form').addEventListener('submit', function(e) {
+        formSubmitting = true;
+        
+        const submitBtn = this.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        }
+      });
+    });
+
+    function setupScrollManagement() {
+      const scrollContainer = document.getElementById('scrollContainer');
+      if ('ontouchstart' in window) {
+        scrollContainer.style.WebkitOverflowScrolling = 'touch';
+        let touchStartY = 0;
+        document.addEventListener('touchstart', function(e) {
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        document.addEventListener('touchmove', function(e) {
+          const container = document.getElementById('scrollContainer');
+          if (!container) return;
+          const touchY = e.touches[0].clientY;
+          const direction = touchY - touchStartY;
+          const scrollTop = container.scrollTop;
+          const scrollHeight = container.scrollHeight;
+          const clientHeight = container.clientHeight;
+          if (scrollTop <= 0 && direction > 0) {
+            e.preventDefault();
+            container.scrollTop = 0;
+            return;
+          }
+          if (scrollTop + clientHeight >= scrollHeight - 1 && direction < 0) {
+            e.preventDefault();
+            container.scrollTop = scrollHeight - clientHeight;
+            return;
+          }
+          touchStartY = touchY;
+        }, { passive: false });
+      }
+      scrollContainer.addEventListener('scroll', function() {
+        const distanceFromBottom = this.scrollHeight - (this.scrollTop + this.clientHeight);
+        const boundary = document.getElementById('scrollBoundary');
+        if (distanceFromBottom <= 50 && distanceFromBottom > 0) {
+          boundary.classList.add('visible');
+        } else {
+          boundary.classList.remove('visible');
+        }
+      });
+    }
+    setupScrollManagement();
+
+    console.log('%c📝 PlentyHelp BECE Exam', 'font-size:16px; font-weight:bold; color:#0083B0;');
+    console.log('%c⏱️ Timer using server remaining: ' + timeLeft + 's', 'font-size:11px; color:#059669;');
+  </script>
+
+</body>
+</html>

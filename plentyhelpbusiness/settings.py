@@ -42,6 +42,8 @@ ALLOWED_HOSTS = ["*"]
 CSRF_TRUSTED_ORIGINS = [
     'https://emiforphs-cbt.onrender.com/',
     'http://127.0.0.1:8000',
+    'https://f1b2-129-205-124-220.ngrok-free.app',
+
 ]
 
 
@@ -62,6 +64,7 @@ INSTALLED_APPS = [
     'social_media_file_extracter',
     'profit_betting',
     'plentyhelp',
+    'small_business_toolkit',
 
      # Third party apps
     'crispy_forms',
@@ -78,6 +81,9 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+        # ✅ Add custom middleware
+    'exams.middleware.CleanupExpiredResultsMiddleware',
+
 ]
 
 ROOT_URLCONF = 'plentyhelpbusiness.urls'

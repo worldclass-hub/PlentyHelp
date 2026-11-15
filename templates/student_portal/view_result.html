@@ -1,701 +1,1988 @@
-{% extends 'base.html' %}
-{% load custom_filters %}
-{% block title %}Result - {{ display_title|default:exam.title }}{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Exam Results · PlentyHelp</title>
+  <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-{% block content %}
-<div class="result-container">
-    
-    <!-- ============================================================
-    TOP HEADER - Compact Mobile First
-    ============================================================ -->
-    <div class="result-header">
-        <div class="header-top">
-            <div class="header-left">
-                <div class="header-icon">
-                    <i class="fas fa-file-alt"></i>
-                </div>
-                <div class="header-info">
-                    <h2>{{ display_title|default:exam.title }}</h2>
-                    <p>
-                        {% if display_subject %}
-                            {{ display_subject }}
-                            {% if subject_stats|length > 1 %}
-                                <span class="badge-multi">({{ subject_stats|length }} subjects)</span>
-                            {% endif %}
-                            {% if display_years %}
-                                • {{ display_years }}
-                            {% elif display_year %}
-                                • {{ display_year }}
-                            {% endif %}
-                            {% if display_type == 'BOTH' %}
-                                • 📝 Theory + 🎯 Objective
-                            {% elif display_type == 'THEORY' %}
-                                • 📝 Theory
-                            {% elif display_type == 'OBJECTIVE' %}
-                                • 🎯 Objective
-                            {% endif %}
-                        {% elif exam.subject %}
-                            {{ exam.subject.name }}
-                            {% if subject_stats|length > 1 %}
-                                <span class="badge-multi">({{ subject_stats|length }} subjects)</span>
-                            {% endif %}
-                            • {{ exam.class_level|default:exam.category }}
-                            {% if display_years %}
-                                • {{ display_years }}
-                            {% elif display_year %}
-                                • {{ display_year }}
-                            {% endif %}
-                            {% if display_type == 'BOTH' %}
-                                • 📝 Theory + 🎯 Objective
-                            {% elif display_type == 'THEORY' %}
-                                • 📝 Theory
-                            {% elif display_type == 'OBJECTIVE' %}
-                                • 🎯 Objective
-                            {% endif %}
-                        {% else %}
-                            {{ exam.category }}
-                            {% if display_years %}
-                                • {{ display_years }}
-                            {% elif display_year %}
-                                • {{ display_year }}
-                            {% endif %}
-                            {% if display_type == 'BOTH' %}
-                                • 📝 Theory + 🎯 Objective
-                            {% elif display_type == 'THEORY' %}
-                                • 📝 Theory
-                            {% elif display_type == 'OBJECTIVE' %}
-                                • 🎯 Objective
-                            {% endif %}
-                        {% endif %}
-                    </p>
-                    <!-- ✅ Show both type badges if both were taken -->
-                    <div class="exam-type-badges">
-                        {% if display_type == 'BOTH' %}
-                            <span class="type-badge objective">🎯 Objective</span>
-                            <span class="type-badge theory">📝 Theory</span>
-                        {% elif display_type == 'THEORY' %}
-                            <span class="type-badge theory">📝 Theory</span>
-                        {% elif display_type == 'OBJECTIVE' %}
-                            <span class="type-badge objective">🎯 Objective</span>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            <div class="header-right">
-                <div class="score-display">
-                    <span class="score-number">{{ score }}/{{ total }}</span>
-                    <span class="score-percentage">{{ percentage }}%</span>
-                </div>
-                <div class="status-icon {% if percentage >= 70 %}passed{% elif percentage >= 40 %}average{% else %}failed{% endif %}">
-                    {% if percentage >= 70 %}🎉{% elif percentage >= 40 %}📈{% else %}💪{% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
+  <style>
+    /* ===== ANTI-OVERSCROLL (iOS FIX) ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    <!-- ============================================================
-    STATS SUMMARY - Compact Grid
-    ============================================================ -->
-    <div class="stats-grid">
-        <div class="stat-item">
-            <span class="stat-label-sm">Score</span>
-            <span class="stat-value-sm">{{ score }}</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-label-sm">Total</span>
-            <span class="stat-value-sm">{{ total }}</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-label-sm">Percentage</span>
-            <span class="stat-value-sm {% if percentage >= 70 %}text-emerald-400{% elif percentage >= 40 %}text-yellow-400{% else %}text-red-400{% endif %}">
-                {{ percentage }}%
-            </span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-label-sm">Status</span>
-            <span class="status-badge {% if percentage >= 70 %}passed{% elif percentage >= 40 %}average{% else %}failed{% endif %}">
-                {% if percentage >= 70 %}✅ Passed{% elif percentage >= 40 %}📝 Avg{% else %}❌ Fail{% endif %}
-            </span>
-        </div>
-    </div>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #f0f4f8;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      will-change: transform;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
 
-    <!-- ============================================================
-    MAIN CONTENT: Sidebar + Questions
-    ============================================================ -->
-    <div class="main-content-wrapper">
-        
-        <!-- ============================================================
-        LEFT SIDEBAR - Desktop only (hidden on mobile)
-        ============================================================ -->
-        <div class="desktop-sidebar">
-            <div class="sidebar-header">
-                <span class="sidebar-title">📋 Subjects</span>
-                <span class="sidebar-count">{{ subject_stats|length }} subjects</span>
-            </div>
-            <div class="sidebar-subjects">
-                {% for subject, stats in subject_stats.items %}
-                    <button onclick="showSubjectTab('{{ subject|slugify }}')" 
-                            id="sidebar_tab_{{ subject|slugify }}"
-                            class="sidebar-subject-btn {% if forloop.first %}active{% endif %}">
-                        <span class="subject-name">{{ subject }}</span>
-                        <span class="subject-score">{{ stats.correct }}/{{ stats.total }}</span>
-                        <span class="subject-bar">
-                            <span class="subject-bar-fill {% if stats.percentage >= 70 %}passed{% elif stats.percentage >= 40 %}average{% else %}failed{% endif %}" 
-                                  style="width: {{ stats.percentage }}%;"></span>
-                        </span>
-                    </button>
-                {% endfor %}
-            </div>
-            <div class="sidebar-legend">
-                <span><span class="legend-dot correct"></span> Correct</span>
-                <span><span class="legend-dot wrong"></span> Wrong</span>
-                <span><span class="legend-dot unanswered"></span> Unanswered</span>
-            </div>
-            <div class="sidebar-back">
-                <a href="{% url 'student_portal:my_results' %}" class="sidebar-back-btn">
-                    <i class="fas fa-arrow-left"></i> Results
-                </a>
-            </div>
-        </div>
+    .scroll-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: none;
+      background: #f0f4f8;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+      will-change: scroll-position;
+    }
+    .scroll-container::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+    }
 
-        <!-- ============================================================
-        RIGHT SIDE - Questions
-        ============================================================ -->
-        <div class="questions-card">
-            
-            <!-- ============================================================
-            MOBILE SUBJECT TABS - Horizontal scroll
-            ============================================================ -->
-            <div class="mobile-tabs-wrapper">
-                <div class="mobile-tabs-scroll">
-                    {% for subject, stats in subject_stats.items %}
-                        <button onclick="showSubjectTab('{{ subject|slugify }}')" 
-                                id="tab_{{ subject|slugify }}"
-                                class="mobile-tab {% if forloop.first %}active{% endif %}">
-                            {{ subject }}
-                            <span>({{ stats.correct }}/{{ stats.total }})</span>
-                        </button>
-                    {% endfor %}
-                </div>
-            </div>
+    @supports (-webkit-touch-callout: none) {
+      .scroll-container {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: none;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+      }
+    }
 
-            <!-- ============================================================
-            QUESTIONS LIST - Scrollable
-            ============================================================ -->
-            <div id="questionContainer" class="questions-scroll">
-                {% for subject, stats in subject_stats.items %}
-                    <div id="subject_{{ subject|slugify }}" class="subject-questions {% if not forloop.first %}hidden{% endif %}">
-                        <div class="subject-header-mobile">
-                            <span class="subject-name-mobile">{{ subject }}</span>
-                            <span class="subject-stats-mobile">
-                                ✅ {{ stats.correct }} correct • ❌ {{ stats.wrong }} wrong
-                            </span>
-                        </div>
-                        {% for q_data in stats.questions %}
-                            {% with question=q_data.question %}
-                            <div class="question-item {% if q_data.is_correct %}correct{% else %}wrong{% endif %}">
-                                <div class="question-top">
-                                    <span class="q-number">Q{{ question.question_number }}</span>
-                                    <span class="q-type {% if question.question_type == 'THEORY' %}theory{% else %}objective{% endif %}">
-                                        {% if question.question_type == 'THEORY' %}
-                                            📝 Theory
-                                        {% else %}
-                                            🎯 Objective
-                                        {% endif %}
-                                    </span>
-                                    <span class="q-year">📅 {{ question.year|default:"2026" }}</span>
-                                    <span class="q-status {% if q_data.is_correct %}correct{% else %}wrong{% endif %}">
-                                        {% if q_data.is_correct %}✅ Correct{% else %}❌ Wrong{% endif %}
-                                    </span>
-                                </div>
-                                <p class="q-text">{{ question.text }}</p>
-                                
-                                <!-- IMAGE DISPLAY - If question has image -->
-                                {% if question.image_svg %}
-                                    <div class="q-image-container">
-                                        <img src="{{ question.image_svg }}" alt="Question diagram" class="q-image">
-                                    </div>
-                                {% endif %}
+    .scroll-boundary {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #0083B0, #00B4DB, #8B5CF6);
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .scroll-boundary.visible {
+      opacity: 1;
+    }
 
-                                <!-- OBJECTIVE QUESTION - Show options -->
-                                {% if question.question_type == 'OBJECTIVE' %}
-                                <div class="q-options">
-                                    <div class="q-option {% if question.correct_answer == 'A' %}correct{% elif q_data.user_answer == 'A' %}wrong{% else %}neutral{% endif %}">
-                                        <span class="q-option-letter">A.</span>
-                                        <span class="q-option-text">{{ question.option_a }}</span>
-                                        {% if question.correct_answer == 'A' %}
-                                            <i class="fas fa-check-circle text-emerald-400"></i>
-                                        {% elif q_data.user_answer == 'A' %}
-                                            <i class="fas fa-times-circle text-red-400"></i>
-                                        {% endif %}
-                                    </div>
-                                    <div class="q-option {% if question.correct_answer == 'B' %}correct{% elif q_data.user_answer == 'B' %}wrong{% else %}neutral{% endif %}">
-                                        <span class="q-option-letter">B.</span>
-                                        <span class="q-option-text">{{ question.option_b }}</span>
-                                        {% if question.correct_answer == 'B' %}
-                                            <i class="fas fa-check-circle text-emerald-400"></i>
-                                        {% elif q_data.user_answer == 'B' %}
-                                            <i class="fas fa-times-circle text-red-400"></i>
-                                        {% endif %}
-                                    </div>
-                                    <div class="q-option {% if question.correct_answer == 'C' %}correct{% elif q_data.user_answer == 'C' %}wrong{% else %}neutral{% endif %}">
-                                        <span class="q-option-letter">C.</span>
-                                        <span class="q-option-text">{{ question.option_c }}</span>
-                                        {% if question.correct_answer == 'C' %}
-                                            <i class="fas fa-check-circle text-emerald-400"></i>
-                                        {% elif q_data.user_answer == 'C' %}
-                                            <i class="fas fa-times-circle text-red-400"></i>
-                                        {% endif %}
-                                    </div>
-                                    <div class="q-option {% if question.correct_answer == 'D' %}correct{% elif q_data.user_answer == 'D' %}wrong{% else %}neutral{% endif %}">
-                                        <span class="q-option-letter">D.</span>
-                                        <span class="q-option-text">{{ question.option_d }}</span>
-                                        {% if question.correct_answer == 'D' %}
-                                            <i class="fas fa-check-circle text-emerald-400"></i>
-                                        {% elif q_data.user_answer == 'D' %}
-                                            <i class="fas fa-times-circle text-red-400"></i>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                                <div class="q-footer">
-                                    <span>Your answer: <span class="{% if q_data.is_correct %}text-emerald-400{% else %}text-red-400{% endif %} font-bold">{{ q_data.user_answer|default:"-" }}</span></span>
-                                    <span>Correct answer: <span class="text-emerald-400 font-bold">{{ question.correct_answer }}</span></span>
-                                </div>
-                                {% endif %}
+    /* ===== PLENTYHELP BRAND ===== */
+    .brand-text {
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      font-size: 18px;
+    }
+    .brand-black {
+      color: #1e1b4b;
+    }
+    .brand-blue {
+      color: #0083B0;
+    }
+    .brand-white {
+      color: #ffffff;
+    }
+    .footer-brand-blue {
+      color: #0083B0;
+    }
 
-                                <!-- THEORY QUESTION - Show answer -->
-                                {% if question.question_type == 'THEORY' %}
-                                <div class="q-theory-answers">
-                                    <div class="q-theory-user">
-                                        <span class="q-theory-label">📝 Your Answer:</span>
-                                        <div class="q-theory-content">
-                                            {% if q_data.user_answer %}
-                                                {{ q_data.user_answer|linebreaks }}
-                                            {% else %}
-                                                <span class="text-red-400">No answer provided</span>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                    <div class="q-theory-model">
-                                        <span class="q-theory-label">✅ Model Answer:</span>
-                                        <div class="q-theory-content model">
-                                            {{ question.theory_answer|default:"No model answer available"|linebreaks }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="q-footer">
-                                    <span>Status: 
-                                        <span class="{% if q_data.is_correct %}text-emerald-400{% else %}text-yellow-400{% endif %} font-bold">
-                                            {% if q_data.user_answer %}
-                                                ⏳ Pending Review
-                                            {% else %}
-                                                ❌ Not Answered
-                                            {% endif %}
-                                        </span>
-                                    </span>
-                                    <span>Marks: <span class="text-yellow-400 font-bold">0 / {{ question.marks }}</span></span>
-                                </div>
-                                {% endif %}
-                            </div>
-                            {% endwith %}
-                        {% endfor %}
-                    </div>
-                {% endfor %}
-            </div>
+    .tagline {
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #64748b;
+      margin-top: 2px;
+      margin-left: 3px;
+      line-height: 1;
+    }
+    .dot-blue {
+      color: #0083B0;
+    }
+    .dot-green {
+      color: #00A859;
+    }
+    .dot-purple {
+      color: #8B5CF6;
+    }
 
-            <!-- ============================================================
-            BACK BUTTON - Mobile only
-            ============================================================ -->
-            <div class="mobile-back">
-                <a href="{% url 'student_portal:my_results' %}" class="mobile-back-btn">
-                    <i class="fas fa-arrow-left"></i> Back to Results
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
+    .header-logo {
+      height: 32px;
+      width: auto;
+    }
 
-<!-- ============================================================
-STYLES - CLEAN & RESPONSIVE
-============================================================ -->
-<style>
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { background: #0f172a; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
-    
+    /* ============================================================
+    RESULT CONTAINER
+    ============================================================ */
     .result-container {
-        display: flex; flex-direction: column; height: 100vh; width: 100%; padding: 8px; gap: 6px;
-        background: #0f172a; overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100%;
+      padding: 8px;
+      gap: 6px;
+      background: #f0f4f8;
+      max-width: 1200px;
+      margin: 0 auto;
     }
-    
+
+    /* ============================================================
+    SELF-DESTRUCT BANNER
+    ============================================================ */
+    {% if remaining_time %}
+    .self-destruct-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 10px 16px;
+      flex-shrink: 0;
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(251, 191, 36, 0.1);
+      }
+      50% {
+        box-shadow: 0 0 40px rgba(251, 191, 36, 0.25);
+      }
+    }
+
+    .self-destruct-banner .banner-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .self-destruct-banner .banner-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .self-destruct-banner .banner-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .self-destruct-banner .banner-timer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .self-destruct-banner .timer-label {
+      font-size: 9px;
+      color: #78716c;
+    }
+    .self-destruct-banner .timer-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: #dc2626;
+      font-variant-numeric: tabular-nums;
+    }
+    .self-destruct-banner .banner-subtext {
+      font-size: 8px;
+      color: #78716c;
+      margin-top: 2px;
+    }
+    .self-destruct-banner .banner-subtext strong {
+      color: #92400e;
+    }
+    .self-destruct-banner .banner-status {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .self-destruct-banner .banner-status.passed {
+      color: #059669;
+    }
+    .self-destruct-banner .banner-status.warning {
+      color: #d97706;
+    }
+
+    .self-destruct-banner.urgent .timer-value {
+      color: #dc2626;
+      animation: blinkRed 1s ease-in-out infinite;
+    }
+    .self-destruct-banner.very-urgent {
+      border-color: #ef4444;
+      background: #fecaca;
+    }
+    .self-destruct-banner.very-urgent .timer-value {
+      color: #dc2626;
+      animation: blinkRed 0.5s ease-in-out infinite;
+    }
+
+    @keyframes blinkRed {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.3;
+      }
+    }
+    {% endif %}
+
+    /* ============================================================
+    RESULT HEADER
+    ============================================================ */
     .result-header {
-        background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 12px; padding: 10px 12px; flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
-    
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .header-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(13,148,136,0.2); border: 1px solid rgba(13,148,136,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .header-icon i { color: #5eead4; font-size: 16px; }
-    .header-info { min-width: 0; }
-    .header-info h2 { color: white; font-size: 13px; font-weight: 700; margin: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .header-info p { color: rgba(255,255,255,0.4); font-size: 8px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    
-    .exam-type-badges { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
-    .type-badge { font-size: 7px; padding: 1px 8px; border-radius: 10px; font-weight: 600; }
-    .type-badge.objective { background: rgba(168,85,247,0.2); color: #c084fc; border: 1px solid rgba(168,85,247,0.2); }
-    .type-badge.theory { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.15); }
-    
-    .badge-multi { color: #fbbf24; font-weight: 600; font-size: 7px; background: rgba(251,191,36,0.15); padding: 1px 6px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.1); }
-    
-    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .score-display { text-align: right; }
-    .score-number { display: block; font-size: 16px; font-weight: 700; color: white; line-height: 1.1; }
-    .score-percentage { font-size: 9px; color: rgba(255,255,255,0.4); }
-    
-    .status-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-    .status-icon.passed { background: rgba(52,211,153,0.2); border: 1px solid rgba(52,211,153,0.2); }
-    .status-icon.average { background: rgba(251,191,36,0.2); border: 1px solid rgba(251,191,36,0.2); }
-    .status-icon.failed { background: rgba(248,113,113,0.2); border: 1px solid rgba(248,113,113,0.2); }
-    
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #e8f0fe;
+      border: 1px solid #bdd3eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .header-icon i {
+      color: #0083B0;
+      font-size: 16px;
+    }
+
+    .header-info {
+      min-width: 0;
+    }
+    .header-info h2 {
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-info p {
+      color: #64748b;
+      font-size: 8px;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .exam-type-badges {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .type-badge {
+      font-size: 7px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .type-badge.objective {
+      background: #e8f0fe;
+      color: #0083B0;
+      border: 1px solid #bdd3eb;
+    }
+    .type-badge.theory {
+      background: #fef3c7;
+      color: #d97706;
+      border: 1px solid #fcd34d;
+    }
+
+    .badge-multi {
+      color: #d97706;
+      font-weight: 600;
+      font-size: 7px;
+      background: #fef3c7;
+      padding: 1px 6px;
+      border-radius: 8px;
+      border: 1px solid #fcd34d;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .score-display {
+      text-align: right;
+    }
+    .score-number {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+    .score-percentage {
+      font-size: 9px;
+      color: #64748b;
+    }
+
+    .status-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .status-icon.passed {
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+    }
+    .status-icon.average {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+    }
+    .status-icon.failed {
+      background: #fecaca;
+      border: 1px solid #fca5a5;
+    }
+
+    /* ============================================================
+    STATS GRID
+    ============================================================ */
     .stats-grid {
-        display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex-shrink: 0;
-        background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 6px 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
-    .stat-item { text-align: center; }
-    .stat-label-sm { display: block; font-size: 6px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1px; }
-    .stat-value-sm { display: block; font-size: 12px; font-weight: 700; color: white; }
-    .stat-value-sm.text-emerald-400 { color: #34d399; }
-    .stat-value-sm.text-yellow-400 { color: #fbbf24; }
-    .stat-value-sm.text-red-400 { color: #f87171; }
-    
-    .status-badge { display: inline-block; font-size: 7px; font-weight: 600; padding: 1px 8px; border-radius: 10px; }
-    .status-badge.passed { color: #34d399; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.1); }
-    .status-badge.average { color: #fbbf24; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.1); }
-    .status-badge.failed { color: #f87171; background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.1); }
-    
-    .main-content-wrapper { display: flex; gap: 10px; flex: 1; min-height: 0; }
-    
+
+    .stat-item {
+      text-align: center;
+    }
+    .stat-label-sm {
+      display: block;
+      font-size: 6px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 1px;
+    }
+    .stat-value-sm {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .stat-value-sm.text-emerald-400 {
+      color: #059669;
+    }
+    .stat-value-sm.text-yellow-400 {
+      color: #d97706;
+    }
+    .stat-value-sm.text-red-400 {
+      color: #dc2626;
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 7px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 10px;
+    }
+    .status-badge.passed {
+      color: #059669;
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+    }
+    .status-badge.average {
+      color: #d97706;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+    }
+    .status-badge.failed {
+      color: #dc2626;
+      background: #fecaca;
+      border: 1px solid #fca5a5;
+    }
+
+    /* ============================================================
+    MAIN CONTENT WRAPPER
+    ============================================================ */
+    .main-content-wrapper {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* ============================================================
+    DESKTOP SIDEBAR
+    ============================================================ */
     .desktop-sidebar {
-        display: none; width: 200px; flex-shrink: 0; background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 10px;
-        flex-direction: column; overflow: hidden;
+      display: none;
+      width: 200px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 10px;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
-    
-    .sidebar-header { text-align: center; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
-    .sidebar-title { display: block; font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.5px; }
-    .sidebar-count { display: block; font-size: 8px; color: rgba(255,255,255,0.3); margin-top: 2px; }
-    
-    .sidebar-subjects { flex: 1; overflow-y: auto; padding: 8px 0; display: flex; flex-direction: column; gap: 4px; }
-    .sidebar-subjects::-webkit-scrollbar { width: 2px; }
-    .sidebar-subjects::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.2); border-radius: 10px; }
-    
+
+    .sidebar-header {
+      text-align: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .sidebar-title {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: #1e293b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-count {
+      display: block;
+      font-size: 8px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .sidebar-subjects {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-subjects::-webkit-scrollbar {
+      width: 2px;
+    }
+    .sidebar-subjects::-webkit-scrollbar-thumb {
+      background: #0083B0;
+      border-radius: 10px;
+    }
+
     .sidebar-subject-btn {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 10px; border-radius: 8px;
-        background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); cursor: pointer; transition: all 0.2s;
-        width: 100%; text-align: left;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      text-align: left;
     }
-    .sidebar-subject-btn:hover { background: rgba(255,255,255,0.06); }
-    .sidebar-subject-btn.active { background: rgba(13,148,136,0.1); border-color: rgba(13,148,136,0.2); }
-    
-    .subject-name { font-size: 9px; font-weight: 500; color: rgba(255,255,255,0.7); flex: 1; min-width: 60px; }
-    .subject-score { font-size: 8px; font-weight: 600; color: rgba(255,255,255,0.5); }
-    .subject-bar { width: 100%; height: 2px; background: rgba(255,255,255,0.06); border-radius: 10px; overflow: hidden; margin-top: 2px; }
-    .subject-bar-fill { height: 100%; border-radius: 10px; transition: width 0.8s ease; }
-    .subject-bar-fill.passed { background: #34d399; }
-    .subject-bar-fill.average { background: #fbbf24; }
-    .subject-bar-fill.failed { background: #f87171; }
-    
-    .sidebar-legend { display: flex; justify-content: space-around; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
-    .sidebar-legend span { display: flex; align-items: center; gap: 4px; font-size: 7px; color: rgba(255,255,255,0.3); }
-    .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-    .legend-dot.correct { background: #34d399; }
-    .legend-dot.wrong { background: #f87171; }
-    .legend-dot.unanswered { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1); }
-    
-    .sidebar-back { padding-top: 8px; flex-shrink: 0; }
-    .sidebar-back-btn { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 8px; color: rgba(255,255,255,0.3); text-decoration: none; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); transition: all 0.2s; }
-    .sidebar-back-btn:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); }
-    
+    .sidebar-subject-btn:hover {
+      background: #f1f5f9;
+    }
+    .sidebar-subject-btn.active {
+      background: #e8f0fe;
+      border-color: #0083B0;
+    }
+
+    .subject-name {
+      font-size: 9px;
+      font-weight: 500;
+      color: #1e293b;
+      flex: 1;
+      min-width: 60px;
+    }
+    .subject-score {
+      font-size: 8px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .subject-bar {
+      width: 100%;
+      height: 2px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .subject-bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.8s ease;
+    }
+    .subject-bar-fill.passed {
+      background: #059669;
+    }
+    .subject-bar-fill.average {
+      background: #d97706;
+    }
+    .subject-bar-fill.failed {
+      background: #dc2626;
+    }
+
+    .sidebar-legend {
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .sidebar-legend span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 7px;
+      color: #94a3b8;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .legend-dot.correct {
+      background: #059669;
+    }
+    .legend-dot.wrong {
+      background: #dc2626;
+    }
+    .legend-dot.unanswered {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .sidebar-back {
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+    .sidebar-back-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 8px;
+      color: #64748b;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s;
+    }
+    .sidebar-back-btn:hover {
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    /* ============================================================
+    QUESTIONS CARD
+    ============================================================ */
     .questions-card {
-        flex: 1; min-width: 0; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
-        border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+      flex: 1;
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
-    
-    .mobile-tabs-wrapper { display: block; flex-shrink: 0; padding: 8px 12px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .mobile-tabs-scroll { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-    .mobile-tabs-scroll::-webkit-scrollbar { display: none; }
-    
+
+    /* ============================================================
+    MOBILE TABS
+    ============================================================ */
+    .mobile-tabs-wrapper {
+      display: block;
+      flex-shrink: 0;
+      padding: 8px 12px 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .mobile-tabs-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mobile-tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
     .mobile-tab {
-        flex-shrink: 0; padding: 4px 12px; border-radius: 12px; font-size: 8px; font-weight: 500;
-        color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
-        white-space: nowrap; cursor: pointer; transition: all 0.2s;
+      flex-shrink: 0;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 8px;
+      font-weight: 500;
+      color: #64748b;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .mobile-tab span { font-size: 7px; opacity: 0.6; }
-    .mobile-tab.active { color: #5eead4; background: rgba(13,148,136,0.15); border-color: rgba(13,148,136,0.2); }
-    .mobile-tab:active { transform: scale(0.95); }
-    
-    .questions-scroll { flex: 1; overflow-y: auto; padding: 8px 10px; -webkit-overflow-scrolling: touch; }
-    .questions-scroll::-webkit-scrollbar { width: 2px; }
-    .questions-scroll::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.2); border-radius: 10px; }
-    .hidden { display: none !important; }
-    
+    .mobile-tab span {
+      font-size: 7px;
+      opacity: 0.6;
+    }
+    .mobile-tab.active {
+      color: #0083B0;
+      background: #e8f0fe;
+      border-color: #0083B0;
+    }
+    .mobile-tab:active {
+      transform: scale(0.95);
+    }
+
+    /* ============================================================
+    QUESTIONS SCROLL
+    ============================================================ */
+    .questions-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .questions-scroll::-webkit-scrollbar {
+      width: 2px;
+    }
+    .questions-scroll::-webkit-scrollbar-thumb {
+      background: #0083B0;
+      border-radius: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ============================================================
+    SUBJECT HEADER (Mobile)
+    ============================================================ */
     .subject-header-mobile {
-        display: flex; justify-content: space-between; align-items: center; padding: 4px 0 8px;
-        border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0 8px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 8px;
     }
-    .subject-name-mobile { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.7); }
-    .subject-stats-mobile { font-size: 7px; color: rgba(255,255,255,0.3); }
-    
+    .subject-name-mobile {
+      font-size: 10px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .subject-stats-mobile {
+      font-size: 7px;
+      color: #94a3b8;
+    }
+
+    /* ============================================================
+    QUESTION ITEM
+    ============================================================ */
     .question-item {
-        border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.06);
-        background: rgba(255,255,255,0.02); transition: all 0.2s;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      transition: all 0.2s;
     }
-    .question-item.correct { border-left: 3px solid #34d399; background: rgba(52,211,153,0.05); }
-    .question-item.wrong { border-left: 3px solid #f87171; background: rgba(248,113,113,0.05); }
-    
+    .question-item.correct {
+      border-left: 3px solid #059669;
+      background: #f0fdf4;
+    }
+    .question-item.wrong {
+      border-left: 3px solid #dc2626;
+      background: #fef2f2;
+    }
+
     .question-top {
-        display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 4px;
     }
-    .q-number { font-size: 9px; font-weight: 700; color: #5eead4; background: rgba(13,148,136,0.1); padding: 1px 8px; border-radius: 10px; border: 1px solid rgba(13,148,136,0.1); }
-    .q-type { font-size: 7px; font-weight: 600; padding: 1px 8px; border-radius: 10px; }
-    .q-type.objective { background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.1); }
-    .q-type.theory { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.1); }
-    .q-year { font-size: 7px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.1); }
-    .q-status { font-size: 7px; font-weight: 600; padding: 1px 8px; border-radius: 10px; }
-    .q-status.correct { color: #34d399; background: rgba(52,211,153,0.1); }
-    .q-status.wrong { color: #f87171; background: rgba(248,113,113,0.1); }
-    
-    .q-text { color: rgba(255,255,255,0.85); font-size: 12px; line-height: 1.5; margin-bottom: 8px; word-wrap: break-word; }
-    .q-image-container { margin: 8px 0 12px; text-align: center; background: rgba(255,255,255,0.03); border-radius: 8px; padding: 8px; border: 1px solid rgba(255,255,255,0.05); }
-    .q-image { max-width: 100%; max-height: 300px; border-radius: 4px; display: block; margin: 0 auto; }
-    
-    .q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-bottom: 8px; }
+    .q-number {
+      font-size: 9px;
+      font-weight: 700;
+      color: #0083B0;
+      background: #e8f0fe;
+      padding: 1px 8px;
+      border-radius: 10px;
+      border: 1px solid #bdd3eb;
+    }
+    .q-type {
+      font-size: 7px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 10px;
+    }
+    .q-type.objective {
+      background: #e8f0fe;
+      color: #0083B0;
+      border: 1px solid #bdd3eb;
+    }
+    .q-type.theory {
+      background: #fef3c7;
+      color: #d97706;
+      border: 1px solid #fcd34d;
+    }
+    .q-year {
+      font-size: 7px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 10px;
+      background: #fef3c7;
+      color: #d97706;
+      border: 1px solid #fcd34d;
+    }
+    .q-status {
+      font-size: 7px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 10px;
+    }
+    .q-status.correct {
+      color: #059669;
+      background: #d1fae5;
+    }
+    .q-status.wrong {
+      color: #dc2626;
+      background: #fecaca;
+    }
+
+    .q-text {
+      color: #0f172a;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 8px;
+      word-wrap: break-word;
+    }
+    .q-text u {
+      text-decoration: underline;
+      text-decoration-color: #0083B0;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 2px;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .q-image-container {
+      margin: 8px 0 12px;
+      text-align: center;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .q-image {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* ============================================================
+    OPTIONS
+    ============================================================ */
+    .q-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+      margin-bottom: 8px;
+    }
     .q-option {
-        display: flex; align-items: center; gap: 4px; font-size: 10px; padding: 4px 6px; border-radius: 6px;
-        background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
     }
-    .q-option.correct { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.1); color: #34d399; }
-    .q-option.wrong { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.1); color: #f87171; }
-    .q-option.neutral { color: rgba(255,255,255,0.5); }
-    .q-option-letter { font-weight: 700; flex-shrink: 0; }
-    .q-option-text { flex: 1; word-break: break-word; }
-    .q-option i { font-size: 8px; flex-shrink: 0; }
-    .text-emerald-400 { color: #34d399; }
-    .text-red-400 { color: #f87171; }
-    .text-yellow-400 { color: #fbbf24; }
-    .font-bold { font-weight: 700; }
-    
-    .q-theory-answers { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
-    .q-theory-user, .q-theory-model { background: rgba(255,255,255,0.03); border-radius: 8px; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.06); }
-    .q-theory-user .q-theory-content { border-left: 3px solid #fbbf24; padding-left: 10px; }
-    .q-theory-model { background: rgba(52,211,153,0.05); border-color: rgba(52,211,153,0.1); }
-    .q-theory-model .q-theory-content { border-left: 3px solid #34d399; padding-left: 10px; }
-    .q-theory-label { display: block; font-size: 8px; font-weight: 600; color: rgba(255,255,255,0.4); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .q-theory-content { font-size: 11px; color: rgba(255,255,255,0.8); line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; max-height: 300px; overflow-y: auto; }
-    .q-theory-content.model { color: #34d399; }
-    .q-theory-content::-webkit-scrollbar { width: 2px; }
-    .q-theory-content::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.2); border-radius: 10px; }
-    
-    .q-footer { display: flex; gap: 12px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.04); font-size: 8px; color: rgba(255,255,255,0.3); flex-wrap: wrap; }
-    
-    .mobile-back { display: block; flex-shrink: 0; padding: 8px 12px; border-top: 1px solid rgba(255,255,255,0.05); text-align: center; }
-    .mobile-back-btn { font-size: 8px; color: rgba(255,255,255,0.3); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); transition: all 0.2s; }
-    .mobile-back-btn:active { transform: scale(0.95); }
-    
+    .q-option.correct {
+      background: #d1fae5;
+      border-color: #6ee7b7;
+      color: #059669;
+    }
+    .q-option.wrong {
+      background: #fecaca;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+    .q-option.neutral {
+      color: #64748b;
+    }
+    .q-option-letter {
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .q-option-text {
+      flex: 1;
+      word-break: break-word;
+    }
+    .q-option i {
+      font-size: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+    THEORY ANSWERS
+    ============================================================ */
+    .q-theory-answers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 8px 0;
+    }
+    .q-theory-user,
+    .q-theory-model {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .q-theory-user .q-theory-content {
+      border-left: 3px solid #d97706;
+      padding-left: 10px;
+    }
+    .q-theory-model {
+      background: #f0fdf4;
+      border-color: #6ee7b7;
+    }
+    .q-theory-model .q-theory-content {
+      border-left: 3px solid #059669;
+      padding-left: 10px;
+    }
+    .q-theory-label {
+      display: block;
+      font-size: 8px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .q-theory-content {
+      font-size: 11px;
+      color: #0f172a;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .q-theory-content.model {
+      color: #059669;
+    }
+    .q-theory-content::-webkit-scrollbar {
+      width: 2px;
+    }
+    .q-theory-content::-webkit-scrollbar-thumb {
+      background: #0083B0;
+      border-radius: 10px;
+    }
+
+    /* ============================================================
+    FOOTER
+    ============================================================ */
+    .q-footer {
+      display: flex;
+      gap: 12px;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 8px;
+      color: #94a3b8;
+      flex-wrap: wrap;
+    }
+    .text-emerald-400 {
+      color: #059669;
+    }
+    .text-red-400 {
+      color: #dc2626;
+    }
+    .text-yellow-400 {
+      color: #d97706;
+    }
+    .font-bold {
+      font-weight: 700;
+    }
+
+    /* ============================================================
+    MOBILE BACK
+    ============================================================ */
+    .mobile-back {
+      display: block;
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .mobile-back-btn {
+      font-size: 8px;
+      color: #64748b;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s;
+    }
+    .mobile-back-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ============================================================
+    PLENTYHELP FOOTER
+    ============================================================ */
+    .ph-footer {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      flex-shrink: 0;
+    }
+
+    .ph-footer .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ph-footer .brand-wrap img {
+      height: 28px;
+      width: auto;
+    }
+
+    .ph-footer .brand-wrap .brand-text {
+      font-size: 16px;
+    }
+
+    .ph-footer .copy {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    /* ============================================================
+    RESPONSIVE
+    ============================================================ */
     @media (min-width: 769px) {
-        .desktop-sidebar { display: flex !important; }
-        .mobile-tabs-wrapper { display: none !important; }
-        .mobile-back { display: none !important; }
-        .subject-header-mobile { display: none !important; }
-        .result-container { padding: 16px; gap: 10px; max-width: 1200px; margin: 0 auto; }
-        .result-header { padding: 14px 20px; }
-        .header-icon { width: 44px; height: 44px; }
-        .header-icon i { font-size: 20px; }
-        .header-info h2 { font-size: 16px; }
-        .header-info p { font-size: 11px; }
-        .score-number { font-size: 20px; }
-        .score-percentage { font-size: 11px; }
-        .status-icon { width: 38px; height: 38px; font-size: 20px; }
-        .stats-grid { padding: 8px 16px; gap: 8px; }
-        .stat-value-sm { font-size: 14px; }
-        .q-options { grid-template-columns: 1fr 1fr; }
-        .question-item:hover { transform: translateX(4px); }
-        .question-item.correct:hover { background: rgba(52,211,153,0.1); box-shadow: 0 4px 20px rgba(52,211,153,0.05); }
-        .question-item.wrong:hover { background: rgba(248,113,113,0.1); box-shadow: 0 4px 20px rgba(248,113,113,0.05); }
-        .questions-scroll { padding: 12px 16px; }
-        .type-badge { font-size: 8px; padding: 2px 10px; }
+      .desktop-sidebar {
+        display: flex !important;
+      }
+      .mobile-tabs-wrapper {
+        display: none !important;
+      }
+      .mobile-back {
+        display: none !important;
+      }
+      .subject-header-mobile {
+        display: none !important;
+      }
+      .result-container {
+        padding: 16px;
+        gap: 10px;
+      }
+      .result-header {
+        padding: 14px 20px;
+      }
+      .header-icon {
+        width: 44px;
+        height: 44px;
+      }
+      .header-icon i {
+        font-size: 20px;
+      }
+      .header-info h2 {
+        font-size: 16px;
+      }
+      .header-info p {
+        font-size: 11px;
+      }
+      .score-number {
+        font-size: 20px;
+      }
+      .score-percentage {
+        font-size: 11px;
+      }
+      .status-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 20px;
+      }
+      .stats-grid {
+        padding: 8px 16px;
+        gap: 8px;
+      }
+      .stat-value-sm {
+        font-size: 14px;
+      }
+      .q-options {
+        grid-template-columns: 1fr 1fr;
+      }
+      .question-item:hover {
+        transform: translateX(4px);
+      }
+      .question-item.correct:hover {
+        background: #ecfdf5;
+        box-shadow: 0 4px 20px rgba(5, 150, 105, 0.05);
+      }
+      .question-item.wrong:hover {
+        background: #fef2f2;
+        box-shadow: 0 4px 20px rgba(220, 38, 38, 0.05);
+      }
+      .questions-scroll {
+        padding: 12px 16px;
+      }
+      .type-badge {
+        font-size: 8px;
+        padding: 2px 10px;
+      }
+      {% if remaining_time %}
+      .self-destruct-banner {
+        padding: 12px 20px;
+        border-radius: 14px;
+      }
+      .self-destruct-banner .banner-title {
+        font-size: 14px;
+      }
+      .self-destruct-banner .timer-value {
+        font-size: 18px;
+      }
+      {% endif %}
     }
-    
+
     @media (min-width: 481px) and (max-width: 768px) {
-        .desktop-sidebar { display: none !important; }
-        .mobile-tabs-wrapper { display: block !important; }
-        .mobile-back { display: block !important; }
-        .subject-header-mobile { display: flex !important; }
-        .result-container { padding: 12px; gap: 8px; }
-        .result-header { padding: 12px 16px; }
-        .header-icon { width: 40px; height: 40px; }
-        .header-icon i { font-size: 18px; }
-        .header-info h2 { font-size: 15px; }
-        .header-info p { font-size: 10px; }
-        .score-number { font-size: 18px; }
-        .status-icon { width: 36px; height: 36px; font-size: 18px; }
-        .q-options { grid-template-columns: 1fr 1fr; }
+      .desktop-sidebar {
+        display: none !important;
+      }
+      .mobile-tabs-wrapper {
+        display: block !important;
+      }
+      .mobile-back {
+        display: block !important;
+      }
+      .subject-header-mobile {
+        display: flex !important;
+      }
+      .result-container {
+        padding: 12px;
+        gap: 8px;
+      }
+      .result-header {
+        padding: 12px 16px;
+      }
+      .header-icon {
+        width: 40px;
+        height: 40px;
+      }
+      .header-icon i {
+        font-size: 18px;
+      }
+      .header-info h2 {
+        font-size: 15px;
+      }
+      .header-info p {
+        font-size: 10px;
+      }
+      .score-number {
+        font-size: 18px;
+      }
+      .status-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+      }
+      .q-options {
+        grid-template-columns: 1fr 1fr;
+      }
     }
-    
+
     @media (max-width: 480px) {
-        .desktop-sidebar { display: none !important; }
-        .mobile-tabs-wrapper { display: block !important; }
-        .mobile-back { display: block !important; }
-        .subject-header-mobile { display: flex !important; }
-        .result-container { padding: 6px; gap: 5px; }
-        .result-header { padding: 8px 10px; }
-        .header-icon { width: 30px; height: 30px; }
-        .header-icon i { font-size: 13px; }
-        .header-info h2 { font-size: 11px; }
-        .header-info p { font-size: 7px; }
-        .score-number { font-size: 14px; }
-        .score-percentage { font-size: 8px; }
-        .status-icon { width: 28px; height: 28px; font-size: 14px; }
-        .stats-grid { padding: 4px 6px; gap: 2px; }
-        .stat-value-sm { font-size: 10px; }
-        .stat-label-sm { font-size: 5px; }
-        .status-badge { font-size: 6px; padding: 0 6px; }
-        .q-options { grid-template-columns: 1fr; }
-        .q-text { font-size: 11px; }
-        .q-option { font-size: 9px; padding: 3px 6px; }
-        .q-footer { font-size: 7px; flex-wrap: wrap; gap: 6px; }
-        .question-item { padding: 8px 10px; }
-        .questions-scroll { padding: 6px 8px; }
-        .mobile-tabs-wrapper { padding: 6px 8px 2px; }
-        .mobile-tab { font-size: 7px; padding: 3px 10px; }
-        .mobile-tab span { font-size: 6px; }
-        .mobile-back { padding: 6px 8px; }
-        .mobile-back-btn { font-size: 7px; padding: 3px 10px; }
-        .subject-name-mobile { font-size: 9px; }
-        .subject-stats-mobile { font-size: 6px; }
-        .q-theory-content { font-size: 10px; max-height: 200px; }
-        .q-theory-user, .q-theory-model { padding: 8px 10px; }
-        .type-badge { font-size: 6px; padding: 1px 6px; }
+      .desktop-sidebar {
+        display: none !important;
+      }
+      .mobile-tabs-wrapper {
+        display: block !important;
+      }
+      .mobile-back {
+        display: block !important;
+      }
+      .subject-header-mobile {
+        display: flex !important;
+      }
+      .result-container {
+        padding: 6px;
+        gap: 5px;
+      }
+      .result-header {
+        padding: 8px 10px;
+      }
+      .header-icon {
+        width: 30px;
+        height: 30px;
+      }
+      .header-icon i {
+        font-size: 13px;
+      }
+      .header-info h2 {
+        font-size: 11px;
+      }
+      .header-info p {
+        font-size: 7px;
+      }
+      .score-number {
+        font-size: 14px;
+      }
+      .score-percentage {
+        font-size: 8px;
+      }
+      .status-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+      }
+      .stats-grid {
+        padding: 4px 6px;
+        gap: 2px;
+      }
+      .stat-value-sm {
+        font-size: 10px;
+      }
+      .stat-label-sm {
+        font-size: 5px;
+      }
+      .status-badge {
+        font-size: 6px;
+        padding: 0 6px;
+      }
+      .q-options {
+        grid-template-columns: 1fr;
+      }
+      .q-text {
+        font-size: 11px;
+      }
+      .q-option {
+        font-size: 9px;
+        padding: 3px 6px;
+      }
+      .q-footer {
+        font-size: 7px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .question-item {
+        padding: 8px 10px;
+      }
+      .questions-scroll {
+        padding: 6px 8px;
+      }
+      .mobile-tabs-wrapper {
+        padding: 6px 8px 2px;
+      }
+      .mobile-tab {
+        font-size: 7px;
+        padding: 3px 10px;
+      }
+      .mobile-tab span {
+        font-size: 6px;
+      }
+      .mobile-back {
+        padding: 6px 8px;
+      }
+      .mobile-back-btn {
+        font-size: 7px;
+        padding: 3px 10px;
+      }
+      .subject-name-mobile {
+        font-size: 9px;
+      }
+      .subject-stats-mobile {
+        font-size: 6px;
+      }
+      .q-theory-content {
+        font-size: 10px;
+        max-height: 200px;
+      }
+      .q-theory-user,
+      .q-theory-model {
+        padding: 8px 10px;
+      }
+      .type-badge {
+        font-size: 6px;
+        padding: 1px 6px;
+      }
+      {% if remaining_time %}
+      .self-destruct-banner {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .self-destruct-banner .banner-icon {
+        font-size: 18px;
+      }
+      .self-destruct-banner .banner-title {
+        font-size: 10px;
+      }
+      .self-destruct-banner .timer-value {
+        font-size: 12px;
+      }
+      .self-destruct-banner .banner-subtext {
+        font-size: 7px;
+      }
+      .self-destruct-banner .banner-status {
+        font-size: 16px;
+      }
+      {% endif %}
+      .ph-footer {
+        padding: 8px 12px;
+      }
+      .ph-footer .brand-wrap .brand-text {
+        font-size: 14px;
+      }
+      .ph-footer .copy {
+        font-size: 9px;
+      }
     }
-    
+
     @media (max-width: 380px) {
-        .result-container { padding: 4px; gap: 4px; }
-        .result-header { padding: 6px 8px; }
-        .header-icon { width: 26px; height: 26px; }
-        .header-icon i { font-size: 11px; }
-        .header-info h2 { font-size: 10px; }
-        .header-info p { font-size: 6px; }
-        .score-number { font-size: 12px; }
-        .score-percentage { font-size: 7px; }
-        .status-icon { width: 24px; height: 24px; font-size: 12px; }
-        .stat-value-sm { font-size: 9px; }
-        .q-text { font-size: 10px; }
-        .q-option { font-size: 8px; padding: 2px 4px; }
-        .q-footer { font-size: 6px; }
-        .question-item { padding: 6px 8px; }
-        .q-theory-content { font-size: 9px; max-height: 150px; }
+      .result-container {
+        padding: 4px;
+        gap: 4px;
+      }
+      .result-header {
+        padding: 6px 8px;
+      }
+      .header-icon {
+        width: 26px;
+        height: 26px;
+      }
+      .header-icon i {
+        font-size: 11px;
+      }
+      .header-info h2 {
+        font-size: 10px;
+      }
+      .header-info p {
+        font-size: 6px;
+      }
+      .score-number {
+        font-size: 12px;
+      }
+      .score-percentage {
+        font-size: 7px;
+      }
+      .status-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+      }
+      .stat-value-sm {
+        font-size: 9px;
+      }
+      .q-text {
+        font-size: 10px;
+      }
+      .q-option {
+        font-size: 8px;
+        padding: 2px 4px;
+      }
+      .q-footer {
+        font-size: 6px;
+      }
+      .question-item {
+        padding: 6px 8px;
+      }
+      .q-theory-content {
+        font-size: 9px;
+        max-height: 150px;
+      }
+      {% if remaining_time %}
+      .self-destruct-banner {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .self-destruct-banner .banner-icon {
+        font-size: 14px;
+      }
+      .self-destruct-banner .banner-title {
+        font-size: 9px;
+      }
+      .self-destruct-banner .timer-value {
+        font-size: 10px;
+      }
+      .self-destruct-banner .banner-subtext {
+        font-size: 6px;
+      }
+      .self-destruct-banner .banner-status {
+        font-size: 12px;
+      }
+      {% endif %}
     }
-</style>
+  </style>
+</head>
 
-<script>
+<body>
+
+  <!-- Scroll Boundary Indicator -->
+  <div id="scrollBoundary" class="scroll-boundary"></div>
+
+  <!-- Scroll Container -->
+  <div class="scroll-container" id="scrollContainer">
+
+    <!-- ============================================================
+    RESULT CONTAINER
+    ============================================================ -->
+    <div class="result-container">
+
+      <!-- ============================================================
+      PLENTYHELP HEADER BAR
+      ============================================================ -->
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:6px 14px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
+        <a href="{% url 'plentyhelp:home' %}" style="display:flex; align-items:center; gap:8px; text-decoration:none;">
+          <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp" class="header-logo">
+          <div>
+            <span class="brand-text"><span class="brand-black">Plenty</span><span class="brand-blue">Help</span></span>
+            <div class="tagline">Find<span class="dot-blue">.</span> Learn<span class="dot-green">.</span> Grow<span class="dot-purple">.</span></div>
+          </div>
+        </a>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:9px; color:#94a3b8; font-weight:500;">Exam Results</span>
+          <a href="{% url 'student_portal:my_results' %}" style="color:#475569; font-size:10px; font-weight:500; border:1px solid #e2e8f0; padding:3px 12px; border-radius:20px; text-decoration:none; transition:0.2s; background:#f8fafc;">
+            <i class="fas fa-arrow-left" style="margin-right:4px;"></i> All Results
+          </a>
+        </div>
+      </div>
+
+      <!-- ============================================================
+      SELF-DESTRUCT BANNER
+      ============================================================ -->
+      {% if remaining_time %}
+      <div class="self-destruct-banner" id="selfDestructBanner">
+        <div class="banner-icon">⏰</div>
+        <div class="banner-content">
+          <div class="banner-title">⚠️ This result will self-destruct</div>
+          <div class="banner-timer">
+            <span class="timer-label">Time remaining:</span>
+            <span class="timer-value" id="countdownDisplay">{{ remaining_time }}</span>
+          </div>
+          <div class="banner-subtext">Results are automatically deleted <strong>30 minutes</strong> after viewing</div>
+        </div>
+        <div class="banner-status {% if percentage >= 70 %}passed{% else %}warning{% endif %}">
+          {% if percentage >= 70 %}✅{% else %}⏳{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ============================================================
+      RESULT HEADER - DYNAMIC
+      ============================================================ -->
+      <div class="result-header">
+        <div class="header-top">
+          <div class="header-left">
+            <div class="header-icon">
+              <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="header-info">
+              <h2>{{ display_title|default:exam.title }}</h2>
+              <p>
+                {% if display_subject %}
+                  {{ display_subject }}
+                  {% if subject_stats|length > 1 %}
+                    <span class="badge-multi">({{ subject_stats|length }} subjects)</span>
+                  {% endif %}
+                  {% if display_years %}
+                    • {{ display_years }}
+                  {% elif display_year %}
+                    • {{ display_year }}
+                  {% endif %}
+                  {% if display_type == 'BOTH' %}
+                    • 📝 Theory + 🎯 Objective
+                  {% elif display_type == 'THEORY' %}
+                    • 📝 Theory
+                  {% elif display_type == 'OBJECTIVE' %}
+                    • 🎯 Objective
+                  {% endif %}
+                {% elif exam.subject %}
+                  {{ exam.subject.name }}
+                  {% if subject_stats|length > 1 %}
+                    <span class="badge-multi">({{ subject_stats|length }} subjects)</span>
+                  {% endif %}
+                  • {{ exam.class_level|default:exam.category }}
+                  {% if display_years %}
+                    • {{ display_years }}
+                  {% elif display_year %}
+                    • {{ display_year }}
+                  {% endif %}
+                  {% if display_type == 'BOTH' %}
+                    • 📝 Theory + 🎯 Objective
+                  {% elif display_type == 'THEORY' %}
+                    • 📝 Theory
+                  {% elif display_type == 'OBJECTIVE' %}
+                    • 🎯 Objective
+                  {% endif %}
+                {% else %}
+                  {{ exam.category }}
+                  {% if display_years %}
+                    • {{ display_years }}
+                  {% elif display_year %}
+                    • {{ display_year }}
+                  {% endif %}
+                  {% if display_type == 'BOTH' %}
+                    • 📝 Theory + 🎯 Objective
+                  {% elif display_type == 'THEORY' %}
+                    • 📝 Theory
+                  {% elif display_type == 'OBJECTIVE' %}
+                    • 🎯 Objective
+                  {% endif %}
+                {% endif %}
+              </p>
+              <div class="exam-type-badges">
+                {% if display_type == 'BOTH' %}
+                  <span class="type-badge objective">🎯 Objective</span>
+                  <span class="type-badge theory">📝 Theory</span>
+                {% elif display_type == 'THEORY' %}
+                  <span class="type-badge theory">📝 Theory</span>
+                {% elif display_type == 'OBJECTIVE' %}
+                  <span class="type-badge objective">🎯 Objective</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="score-display">
+              <span class="score-number">{{ score }}/{{ total }}</span>
+              <span class="score-percentage">{{ percentage }}%</span>
+            </div>
+            <div class="status-icon {% if percentage >= 70 %}passed{% elif percentage >= 40 %}average{% else %}failed{% endif %}">
+              {% if percentage >= 70 %}🎉{% elif percentage >= 40 %}📈{% else %}💪{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+      STATS GRID - DYNAMIC
+      ============================================================ -->
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-label-sm">Score</span>
+          <span class="stat-value-sm">{{ score }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label-sm">Total</span>
+          <span class="stat-value-sm">{{ total }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label-sm">Percentage</span>
+          <span class="stat-value-sm {% if percentage >= 70 %}text-emerald-400{% elif percentage >= 40 %}text-yellow-400{% else %}text-red-400{% endif %}">
+            {{ percentage }}%
+          </span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label-sm">Status</span>
+          <span class="status-badge {% if percentage >= 70 %}passed{% elif percentage >= 40 %}average{% else %}failed{% endif %}">
+            {% if percentage >= 70 %}✅ Passed{% elif percentage >= 40 %}📝 Avg{% else %}❌ Fail{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <!-- ============================================================
+      MAIN CONTENT
+      ============================================================ -->
+      <div class="main-content-wrapper">
+
+        <!-- DESKTOP SIDEBAR - DYNAMIC -->
+        <div class="desktop-sidebar">
+          <div class="sidebar-header">
+            <span class="sidebar-title">📋 Subjects</span>
+            <span class="sidebar-count">{{ subject_stats|length }} subject{% if subject_stats|length > 1 %}s{% endif %}</span>
+          </div>
+          <div class="sidebar-subjects">
+            {% for subject, stats in subject_stats.items %}
+              <button onclick="showSubjectTab('{{ subject|slugify }}')" 
+                      id="sidebar_tab_{{ subject|slugify }}"
+                      class="sidebar-subject-btn {% if forloop.first %}active{% endif %}">
+                <span class="subject-name">{{ subject }}</span>
+                <span class="subject-score">{{ stats.correct }}/{{ stats.total }}</span>
+                <span class="subject-bar">
+                  <span class="subject-bar-fill {% if stats.percentage >= 70 %}passed{% elif stats.percentage >= 40 %}average{% else %}failed{% endif %}" 
+                        style="width: {{ stats.percentage }}%;"></span>
+                </span>
+              </button>
+            {% endfor %}
+          </div>
+          <div class="sidebar-legend">
+            <span><span class="legend-dot correct"></span> Correct</span>
+            <span><span class="legend-dot wrong"></span> Wrong</span>
+            <span><span class="legend-dot unanswered"></span> Unanswered</span>
+          </div>
+          <div class="sidebar-back">
+            <a href="{% url 'student_portal:my_results' %}" class="sidebar-back-btn">
+              <i class="fas fa-arrow-left"></i> Results
+            </a>
+          </div>
+        </div>
+
+        <!-- QUESTIONS CARD -->
+        <div class="questions-card">
+
+          <!-- MOBILE TABS - DYNAMIC -->
+          <div class="mobile-tabs-wrapper">
+            <div class="mobile-tabs-scroll">
+              {% for subject, stats in subject_stats.items %}
+                <button onclick="showSubjectTab('{{ subject|slugify }}')" 
+                        id="tab_{{ subject|slugify }}"
+                        class="mobile-tab {% if forloop.first %}active{% endif %}">
+                  {{ subject|truncatechars:12 }}
+                  <span>({{ stats.correct }}/{{ stats.total }})</span>
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- QUESTIONS LIST - DYNAMIC -->
+          <div id="questionContainer" class="questions-scroll">
+            {% for subject, stats in subject_stats.items %}
+              <div id="subject_{{ subject|slugify }}" class="subject-questions {% if not forloop.first %}hidden{% endif %}">
+                <div class="subject-header-mobile">
+                  <span class="subject-name-mobile">{{ subject }}</span>
+                  <span class="subject-stats-mobile">
+                    ✅ {{ stats.correct }} correct • ❌ {{ stats.wrong }} wrong
+                  </span>
+                </div>
+                {% for q_data in stats.questions %}
+                  {% with question=q_data.question %}
+                  <div class="question-item {% if q_data.is_correct %}correct{% else %}wrong{% endif %}">
+                    <div class="question-top">
+                      <span class="q-number">Q{{ question.question_number }}</span>
+                      <span class="q-type {% if question.question_type == 'THEORY' %}theory{% else %}objective{% endif %}">
+                        {% if question.question_type == 'THEORY' %}
+                          📝 Theory
+                        {% else %}
+                          🎯 Objective
+                        {% endif %}
+                      </span>
+                      <span class="q-year">📅 {{ question.year|default:"2026" }}</span>
+                      <span class="q-status {% if q_data.is_correct %}correct{% else %}wrong{% endif %}">
+                        {% if q_data.is_correct %}✅ Correct{% else %}❌ Wrong{% endif %}
+                      </span>
+                    </div>
+                    
+                    <!-- QUESTION TEXT with proper rendering -->
+                    <p class="q-text">{{ question.text|safe|linebreaks }}</p>
+                    
+                    <!-- IMAGE DISPLAY -->
+                    {% if question.image_svg %}
+                      <div class="q-image-container">
+                        <img src="{{ question.image_svg }}" alt="Question diagram" class="q-image" onerror="this.style.display='none'">
+                      </div>
+                    {% endif %}
+
+                    <!-- OBJECTIVE QUESTION -->
+                    {% if question.question_type == 'OBJECTIVE' %}
+                      <div class="q-options">
+                        <div class="q-option {% if question.correct_answer == 'A' %}correct{% elif q_data.user_answer == 'A' %}wrong{% else %}neutral{% endif %}">
+                          <span class="q-option-letter">A.</span>
+                          <span class="q-option-text">{{ question.option_a }}</span>
+                          {% if question.correct_answer == 'A' %}
+                            <i class="fas fa-check-circle text-emerald-400"></i>
+                          {% elif q_data.user_answer == 'A' %}
+                            <i class="fas fa-times-circle text-red-400"></i>
+                          {% endif %}
+                        </div>
+                        <div class="q-option {% if question.correct_answer == 'B' %}correct{% elif q_data.user_answer == 'B' %}wrong{% else %}neutral{% endif %}">
+                          <span class="q-option-letter">B.</span>
+                          <span class="q-option-text">{{ question.option_b }}</span>
+                          {% if question.correct_answer == 'B' %}
+                            <i class="fas fa-check-circle text-emerald-400"></i>
+                          {% elif q_data.user_answer == 'B' %}
+                            <i class="fas fa-times-circle text-red-400"></i>
+                          {% endif %}
+                        </div>
+                        <div class="q-option {% if question.correct_answer == 'C' %}correct{% elif q_data.user_answer == 'C' %}wrong{% else %}neutral{% endif %}">
+                          <span class="q-option-letter">C.</span>
+                          <span class="q-option-text">{{ question.option_c }}</span>
+                          {% if question.correct_answer == 'C' %}
+                            <i class="fas fa-check-circle text-emerald-400"></i>
+                          {% elif q_data.user_answer == 'C' %}
+                            <i class="fas fa-times-circle text-red-400"></i>
+                          {% endif %}
+                        </div>
+                        <div class="q-option {% if question.correct_answer == 'D' %}correct{% elif q_data.user_answer == 'D' %}wrong{% else %}neutral{% endif %}">
+                          <span class="q-option-letter">D.</span>
+                          <span class="q-option-text">{{ question.option_d }}</span>
+                          {% if question.correct_answer == 'D' %}
+                            <i class="fas fa-check-circle text-emerald-400"></i>
+                          {% elif q_data.user_answer == 'D' %}
+                            <i class="fas fa-times-circle text-red-400"></i>
+                          {% endif %}
+                        </div>
+                      </div>
+                      <div class="q-footer">
+                        <span>Your answer: <span class="{% if q_data.is_correct %}text-emerald-400{% else %}text-red-400{% endif %} font-bold">{{ q_data.user_answer|default:"-" }}</span></span>
+                        <span>Correct answer: <span class="text-emerald-400 font-bold">{{ question.correct_answer }}</span></span>
+                      </div>
+                    {% endif %}
+
+                    <!-- THEORY QUESTION -->
+                    {% if question.question_type == 'THEORY' %}
+                      <div class="q-theory-answers">
+                        <div class="q-theory-user">
+                          <span class="q-theory-label">📝 Your Answer:</span>
+                          <div class="q-theory-content">
+                            {% if q_data.user_answer %}
+                              {{ q_data.user_answer|linebreaks }}
+                            {% else %}
+                              <span class="text-red-400">No answer provided</span>
+                            {% endif %}
+                          </div>
+                        </div>
+                        <div class="q-theory-model">
+                          <span class="q-theory-label">✅ Model Answer:</span>
+                          <div class="q-theory-content model">
+                            {{ question.theory_answer|default:"No model answer available"|linebreaks }}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="q-footer">
+                        <span>Status: 
+                          <span class="{% if q_data.is_correct %}text-emerald-400{% else %}text-yellow-400{% endif %} font-bold">
+                            {% if q_data.user_answer %}
+                              ⏳ Pending Review
+                            {% else %}
+                              ❌ Not Answered
+                            {% endif %}
+                          </span>
+                        </span>
+                        <span>Marks: <span class="text-yellow-400 font-bold">0 / {{ question.marks }}</span></span>
+                      </div>
+                    {% endif %}
+                  </div>
+                  {% endwith %}
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- MOBILE BACK -->
+          <div class="mobile-back">
+            <a href="{% url 'student_portal:my_results' %}" class="mobile-back-btn">
+              <i class="fas fa-arrow-left"></i> Back to Results
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+      PLENTYHELP FOOTER
+      ============================================================ -->
+      <div class="ph-footer">
+        <div class="brand-wrap">
+          <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp">
+          <span class="brand-text"><span class="brand-black">Plenty</span><span class="footer-brand-blue">Help</span></span>
+          <span style="font-size:9px; color:#94a3b8; margin-left:4px;">Exam Results</span>
+        </div>
+        <div class="copy">
+          <i class="fas fa-graduation-cap" style="color:#94a3b8; margin-right:4px;"></i> Free BECE practice · 2026
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+  JAVASCRIPT
+  ============================================================ -->
+  <script>
     document.addEventListener('DOMContentLoaded', function() {
-        window.showSubjectTab = function(subjectId) {
-            document.querySelectorAll('.subject-questions').forEach(function(el) {
-                el.classList.add('hidden');
-            });
-            
-            var target = document.getElementById('subject_' + subjectId);
-            if (target) {
-                target.classList.remove('hidden');
-                if (window.innerWidth < 640) {
-                    var container = document.getElementById('questionContainer');
-                    if (container) {
-                        container.scrollTop = 0;
-                    }
-                }
-            }
-            
-            document.querySelectorAll('.mobile-tab').forEach(function(tab) {
-                tab.classList.remove('active');
-            });
-            var activeMobileTab = document.getElementById('tab_' + subjectId);
-            if (activeMobileTab) {
-                activeMobileTab.classList.add('active');
-            }
-            
-            document.querySelectorAll('.sidebar-subject-btn').forEach(function(btn) {
-                btn.classList.remove('active');
-            });
-            var activeSidebarTab = document.getElementById('sidebar_tab_' + subjectId);
-            if (activeSidebarTab) {
-                activeSidebarTab.classList.add('active');
-            }
 
-            if (window.innerWidth < 640) {
-                var tabContainer = activeMobileTab ? activeMobileTab.closest('.mobile-tabs-scroll') : null;
-                if (tabContainer && activeMobileTab) {
-                    var containerRect = tabContainer.getBoundingClientRect();
-                    var tabRect = activeMobileTab.getBoundingClientRect();
-                    if (tabRect.left < containerRect.left || tabRect.right > containerRect.right) {
-                        activeMobileTab.scrollIntoView({ 
-                            behavior: 'smooth', 
-                            block: 'nearest', 
-                            inline: 'center' 
-                        });
-                    }
-                }
-            }
-        };
+      // ============================================================
+      // SELF-DESTRUCT COUNTDOWN TIMER
+      // ============================================================
+      {% if remaining_time %}
+      (function() {
+        const countdownDisplay = document.getElementById('countdownDisplay');
+        const banner = document.getElementById('selfDestructBanner');
 
-        document.addEventListener('keydown', function(e) {
-            var tabs = document.querySelectorAll('.mobile-tab');
-            if (e.key >= '1' && e.key <= '9') {
-                var index = parseInt(e.key) - 1;
-                if (tabs[index]) {
-                    var subjectId = tabs[index].id.replace('tab_', '');
-                    showSubjectTab(subjectId);
-                    e.preventDefault();
-                }
-            }
+        if (!countdownDisplay || !banner) return;
+
+        let parts = countdownDisplay.textContent.trim().split(' ');
+        let minutes = parseInt(parts[0]);
+        let seconds = parseInt(parts[2] || 0);
+
+        if (isNaN(minutes)) minutes = 30;
+        if (isNaN(seconds)) seconds = 0;
+
+        let totalSeconds = minutes * 60 + seconds;
+
+        const interval = setInterval(function() {
+          totalSeconds--;
+
+          if (totalSeconds <= 0) {
+            clearInterval(interval);
+            countdownDisplay.textContent = '0m 0s';
+            banner.classList.add('very-urgent');
+
+            setTimeout(function() {
+              window.location.href = "{% url 'student_portal:my_results' %}";
+            }, 2000);
+            return;
+          }
+
+          const mins = Math.floor(totalSeconds / 60);
+          const secs = totalSeconds % 60;
+          countdownDisplay.textContent = mins + 'm ' + secs + 's';
+
+          if (totalSeconds < 60) {
+            banner.classList.add('very-urgent');
+          } else if (totalSeconds < 300) {
+            banner.classList.add('urgent');
+          }
+        }, 1000);
+      })();
+      {% endif %}
+
+      // ============================================================
+      // SUBJECT TAB SWITCHING
+      // ============================================================
+      window.showSubjectTab = function(subjectId) {
+        document.querySelectorAll('.subject-questions').forEach(function(el) {
+          el.classList.add('hidden');
         });
 
-        var resizeTimeout;
-        function adjustContainerHeight() {
+        var target = document.getElementById('subject_' + subjectId);
+        if (target) {
+          target.classList.remove('hidden');
+          if (window.innerWidth < 640) {
             var container = document.getElementById('questionContainer');
             if (container) {
-                var viewportHeight = window.innerHeight;
-                var containerTop = container.getBoundingClientRect().top || 100;
-                var headerHeight = document.querySelector('.result-header') ? document.querySelector('.result-header').offsetHeight : 60;
-                var statsHeight = document.querySelector('.stats-grid') ? document.querySelector('.stats-grid').offsetHeight : 40;
-                var tabsHeight = document.querySelector('.mobile-tabs-wrapper') ? document.querySelector('.mobile-tabs-wrapper').offsetHeight : 30;
-                var backHeight = document.querySelector('.mobile-back') ? document.querySelector('.mobile-back').offsetHeight : 30;
-                
-                var availableHeight;
-                if (window.innerWidth >= 769) {
-                    availableHeight = viewportHeight - containerTop - 20;
-                } else {
-                    availableHeight = viewportHeight - headerHeight - statsHeight - tabsHeight - backHeight - 60;
-                }
-                
-                container.style.maxHeight = Math.max(availableHeight, 100) + 'px';
+              container.scrollTop = 0;
             }
+          }
         }
 
-        window.addEventListener('load', function() {
-            setTimeout(adjustContainerHeight, 200);
+        document.querySelectorAll('.mobile-tab').forEach(function(tab) {
+          tab.classList.remove('active');
         });
-        window.addEventListener('resize', function() {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(adjustContainerHeight, 250);
-        });
-        window.addEventListener('orientationchange', function() {
-            setTimeout(adjustContainerHeight, 300);
-        });
+        var activeMobileTab = document.getElementById('tab_' + subjectId);
+        if (activeMobileTab) {
+          activeMobileTab.classList.add('active');
+        }
 
-        console.log('%c📊 EMIFORPHS CBT - Result Viewer', 'font-size: 16px; font-weight: bold; color: #0d9488;');
-        console.log('%c📚 Exam: {{ display_title|default:exam.title }}', 'font-size: 11px; color: #5eead4;');
-        console.log('%c🎯 Score: {{ score }}/{{ total }} ({{ percentage }}%)', 'font-size: 11px; color: #fcd34d;');
-        console.log('%c⌨️ Press 1-9 to switch subject tabs', 'font-size: 9px; color: #94a3b8;');
+        document.querySelectorAll('.sidebar-subject-btn').forEach(function(btn) {
+          btn.classList.remove('active');
+        });
+        var activeSidebarTab = document.getElementById('sidebar_tab_' + subjectId);
+        if (activeSidebarTab) {
+          activeSidebarTab.classList.add('active');
+        }
+
+        if (window.innerWidth < 640) {
+          var tabContainer = activeMobileTab ? activeMobileTab.closest('.mobile-tabs-scroll') : null;
+          if (tabContainer && activeMobileTab) {
+            var containerRect = tabContainer.getBoundingClientRect();
+            var tabRect = activeMobileTab.getBoundingClientRect();
+            if (tabRect.left < containerRect.left || tabRect.right > containerRect.right) {
+              activeMobileTab.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest',
+                inline: 'center'
+              });
+            }
+          }
+        }
+      };
+
+      // ============================================================
+      // KEYBOARD SHORTCUTS
+      // ============================================================
+      document.addEventListener('keydown', function(e) {
+        var tabs = document.querySelectorAll('.mobile-tab');
+        if (e.key >= '1' && e.key <= '9') {
+          var index = parseInt(e.key) - 1;
+          if (tabs[index]) {
+            var subjectId = tabs[index].id.replace('tab_', '');
+            showSubjectTab(subjectId);
+            e.preventDefault();
+          }
+        }
+      });
+
+      // ============================================================
+      // CONTAINER HEIGHT ADJUSTMENT
+      // ============================================================
+      var resizeTimeout;
+
+      function adjustContainerHeight() {
+        var container = document.getElementById('questionContainer');
+        if (container) {
+          var viewportHeight = window.innerHeight;
+          var containerTop = container.getBoundingClientRect().top || 100;
+          var headerHeight = document.querySelector('.result-header') ? document.querySelector('.result-header')
+            .offsetHeight : 60;
+          var statsHeight = document.querySelector('.stats-grid') ? document.querySelector('.stats-grid')
+            .offsetHeight : 40;
+          var tabsHeight = document.querySelector('.mobile-tabs-wrapper') ? document.querySelector(
+            '.mobile-tabs-wrapper').offsetHeight : 30;
+          var backHeight = document.querySelector('.mobile-back') ? document.querySelector('.mobile-back')
+            .offsetHeight : 30;
+          {% if remaining_time %}
+          var bannerHeight = document.querySelector('.self-destruct-banner') ? document.querySelector(
+            '.self-destruct-banner').offsetHeight : 0;
+          {% else %}
+          var bannerHeight = 0;
+          {% endif %}
+
+          var availableHeight;
+          if (window.innerWidth >= 769) {
+            availableHeight = viewportHeight - containerTop - 20;
+          } else {
+            availableHeight = viewportHeight - headerHeight - statsHeight - tabsHeight - backHeight - bannerHeight -
+              80;
+          }
+
+          container.style.maxHeight = Math.max(availableHeight, 100) + 'px';
+        }
+      }
+
+      window.addEventListener('load', function() {
+        setTimeout(adjustContainerHeight, 200);
+      });
+      window.addEventListener('resize', function() {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(adjustContainerHeight, 250);
+      });
+      window.addEventListener('orientationchange', function() {
+        setTimeout(adjustContainerHeight, 300);
+      });
+
+      // ============================================================
+      // iOS OVERSCROLL MANAGEMENT
+      // ============================================================
+      function setupScrollManagement() {
+        const scrollContainer = document.getElementById('scrollContainer');
+        if ('ontouchstart' in window) {
+          scrollContainer.style.WebkitOverflowScrolling = 'touch';
+          let touchStartY = 0;
+          document.addEventListener('touchstart', function(e) {
+            touchStartY = e.touches[0].clientY;
+          }, { passive: true });
+          document.addEventListener('touchmove', function(e) {
+            const container = document.getElementById('scrollContainer');
+            if (!container) return;
+            const touchY = e.touches[0].clientY;
+            const direction = touchY - touchStartY;
+            const scrollTop = container.scrollTop;
+            const scrollHeight = container.scrollHeight;
+            const clientHeight = container.clientHeight;
+            if (scrollTop <= 0 && direction > 0) {
+              e.preventDefault();
+              container.scrollTop = 0;
+              return;
+            }
+            if (scrollTop + clientHeight >= scrollHeight - 1 && direction < 0) {
+              e.preventDefault();
+              container.scrollTop = scrollHeight - clientHeight;
+              return;
+            }
+            touchStartY = touchY;
+          }, { passive: false });
+        }
+        scrollContainer.addEventListener('scroll', function() {
+          const distanceFromBottom = this.scrollHeight - (this.scrollTop + this.clientHeight);
+          const boundary = document.getElementById('scrollBoundary');
+          if (distanceFromBottom <= 50 && distanceFromBottom > 0) {
+            boundary.classList.add('visible');
+          } else {
+            boundary.classList.remove('visible');
+          }
+        });
+      }
+      setupScrollManagement();
+
+      console.log('%c📊 PlentyHelp - Exam Results', 'font-size:16px; font-weight:bold; color:#0083B0;');
+      console.log('%c📚 Exam: {{ display_title|default:exam.title }}', 'font-size:11px; color:#0f172a;');
+      console.log('%c🎯 Score: {{ score }}/{{ total }} ({{ percentage }}%)', 'font-size:11px; color:#059669;');
+      console.log('%c⌨️ Press 1-9 to switch subject tabs', 'font-size:9px; color:#94a3b8;');
     });
-</script>
-{% endblock %}
+  </script>
+
+</body>
+</html>

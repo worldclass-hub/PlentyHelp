@@ -36,15 +36,37 @@ SECRET_KEY = 'django-insecure-k(t!@#q&zrlrdnz21dc&g(vf#bx(ma42a31+qe411z$#csq4k9
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+# ==========================================
+# RENDER / DEPLOYMENT SECURITY SETTINGS
+# ==========================================
 
+# Trust Render's HTTPS proxy header so request.is_secure() works
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+# Trust your deployed domains for CSRF POST requests
 CSRF_TRUSTED_ORIGINS = [
-    'https://emiforphs-cbt.onrender.com/',
-    'http://127.0.0.1:8000',
-    'https://f1b2-129-205-124-220.ngrok-free.app',
-
+    "https://plentyhelp.com.ng",
+    "https://www.plentyhelp.com.ng",
 ]
+
+# Cookies
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_HTTPONLY = True
+
+# Session engine — ensure sessions persist across requests
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+
+# Render health checks / hosts
+ALLOWED_HOSTS = [
+    "plentyhelp.com.ng",
+    "www.plentyhelp.com.ng",
+    "localhost",
+    "127.0.0.1",
+]
+
 
 
 # Application definition

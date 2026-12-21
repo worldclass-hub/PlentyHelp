@@ -1,3 +1,5 @@
+import html
+import http.cookiejar
 import logging
 import os
 import re
@@ -6,6 +8,9 @@ import subprocess
 import tempfile
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 from urllib.parse import urlparse
 
@@ -20,14 +25,27 @@ logger = logging.getLogger(__name__)
 
 
 # ==========================================
+# SECURITY HEADERS
+# ==========================================
+
+def _apply_security_headers(response):
+    response["X-Frame-Options"] = "SAMEORIGIN"
+    response["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
+
+
+# ==========================================
 # SOCIAL MEDIA HOME PAGE
 # ==========================================
 
 def social_media_home(request):
-    return render(
+    response = render(
         request,
         "social_media_file_extracter/social_media_home.html"
     )
+    return _apply_security_headers(response)
 
 
 # ==========================================
@@ -35,39 +53,48 @@ def social_media_home(request):
 # ==========================================
 
 def facebook_extractor(request):
-    return render(request, "social_media_file_extracter/facebook.html")
+    response = render(request, "social_media_file_extracter/facebook.html")
+    return _apply_security_headers(response)
 
 
 def instagram_extractor(request):
-    return render(request, "social_media_file_extracter/instagram.html")
+    response = render(request, "social_media_file_extracter/instagram.html")
+    return _apply_security_headers(response)
 
 
 def tiktok_extractor(request):
-    return render(request, "social_media_file_extracter/tiktok.html")
+    response = render(request, "social_media_file_extracter/tiktok.html")
+    return _apply_security_headers(response)
 
 
 def twitter_extractor(request):
-    return render(request, "social_media_file_extracter/twitter.html")
+    response = render(request, "social_media_file_extracter/twitter.html")
+    return _apply_security_headers(response)
 
 
 def pinterest_extractor(request):
-    return render(request, "social_media_file_extracter/pinterest.html")
+    response = render(request, "social_media_file_extracter/pinterest.html")
+    return _apply_security_headers(response)
 
 
 def linkedin_extractor(request):
-    return render(request, "social_media_file_extracter/linkedin.html")
+    response = render(request, "social_media_file_extracter/linkedin.html")
+    return _apply_security_headers(response)
 
 
 def reddit_extractor(request):
-    return render(request, "social_media_file_extracter/reddit.html")
+    response = render(request, "social_media_file_extracter/reddit.html")
+    return _apply_security_headers(response)
 
 
 def threads_extractor(request):
-    return render(request, "social_media_file_extracter/threads.html")
+    response = render(request, "social_media_file_extracter/threads.html")
+    return _apply_security_headers(response)
 
 
 def snapchat_extractor(request):
-    return render(request, "social_media_file_extracter/snapchat.html")
+    response = render(request, "social_media_file_extracter/snapchat.html")
+    return _apply_security_headers(response)
 
 
 # ==========================================
@@ -80,6 +107,7 @@ FACEBOOK_DOMAINS = {
     "m.facebook.com",
     "web.facebook.com",
     "fb.watch",
+    "fb.com",
 }
 
 
@@ -105,33 +133,308 @@ def is_valid_facebook_url(value):
 
 
 # ==========================================
+# FACEBOOK MOBILE SHARE LINK RESOLUTION
+# ==========================================
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _clean_facebook_canonical_url(url):
+    parsed = urllib.parse.urlparse(url)
+    query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+    for tracking in ("mibextid", "rdid", "share_url", "ref", "refid", "sfnsn",
+                     "_rdr", "extid", "wtsid", "refsrc", "_fb_noscript"):
+        query.pop(tracking, None)
+    new_query = urllib.parse.urlencode(query, doseq=True)
+    return urllib.parse.urlunparse((
+        "https",
+        parsed.netloc.lower(),
+        parsed.path,
+        "",
+        new_query,
+        "",
+    ))
+
+
+def _unwrap_next_redirect(url):
+    try:
+        parsed = urlparse(url)
+        if parsed.path in ("", "/"):
+            qs = urllib.parse.parse_qs(parsed.query)
+            next_vals = qs.get("next") or qs.get("next_url")
+            if next_vals:
+                candidate = urllib.parse.unquote(next_vals[0])
+                if candidate.startswith(("http://", "https://")):
+                    return candidate
+    except Exception:
+        pass
+    return None
+
+
+def _extract_canonical_from_html(body):
+    if not body:
+        return None
+
+    m = re.search(
+        r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)["\']',
+        body, re.IGNORECASE
+    )
+    if m:
+        candidate = html.unescape(m.group(1))
+        if "/login" not in candidate and (
+            "/share/" in candidate or "/reel/" in candidate or "/watch" in candidate or "/videos/" in candidate
+        ):
+            return candidate
+
+    m = re.search(
+        r'<meta[^>]+property=["\']og:url["\'][^>]+content=["\']([^"\']+)["\']',
+        body, re.IGNORECASE
+    )
+    if m:
+        candidate = html.unescape(m.group(1))
+        if "/login" not in candidate:
+            return candidate
+
+    m = re.search(r'"ServerRedirect"\s*,\s*"([^"]+)"', body)
+    if m:
+        return html.unescape(m.group(1)).replace("\\/", "/")
+
+    m = re.search(r'"redirect_url"\s*:\s*"([^"]+)"', body)
+    if m:
+        return html.unescape(m.group(1)).replace("\\/", "/")
+
+    m = re.search(
+        r'http-equiv=["\']refresh["\'][^>]+content=["\'][^;\'"]*;\s*url=([^"\']+)["\']',
+        body, re.IGNORECASE
+    )
+    if m:
+        return html.unescape(m.group(1))
+
+    m = re.search(
+        r'window\.location(?:\.href|\.replace)?\s*(?:=|\()\s*["\']([^"\']+)["\']',
+        body
+    )
+    if m:
+        return html.unescape(m.group(1)).replace("\\/", "/")
+
+    m = re.search(
+        r'https://(?:www\.|m\.|web\.)?facebook\.com/(?:reel|watch|videos|[^/"\']+/videos)/[^"\'\s<>]+',
+        body
+    )
+    if m:
+        return html.unescape(m.group(0))
+
+    m = re.search(r'"video_id"\s*:\s*"(\d+)"', body)
+    if m:
+        return f"https://www.facebook.com/watch/?v={m.group(1)}"
+
+    return None
+
+
+def _is_canonical_video_url(url):
+    try:
+        parsed = urlparse(url)
+        path = (parsed.path or "").lower()
+        if "/share/" in path:
+            return False
+        if "/login" in path:
+            return False
+        if parsed.path in ("", "/"):
+            return False
+        if "/reel/" in path or "/watch" in path or "/videos/" in path or path.startswith("/video/"):
+            return True
+        if "fb.watch" in (parsed.hostname or ""):
+            return True
+        return False
+    except Exception:
+        return False
+
+
+def resolve_facebook_share_url(url, max_hops=6):
+    if not url:
+        return url
+
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    path = (parsed.path or "").lower()
+
+    is_share_link = (
+        "/share/" in path
+        or host == "fb.watch"
+    )
+    if not is_share_link:
+        return url
+
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/122.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Upgrade-Insecure-Requests": "1",
+    }
+
+    cookie_jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(
+        _NoRedirect,
+        urllib.request.HTTPCookieProcessor(cookie_jar),
+    )
+
+    current = url
+
+    for _hop in range(max_hops):
+        unwrapped = _unwrap_next_redirect(current)
+        if unwrapped:
+            current = _clean_facebook_canonical_url(unwrapped)
+            continue
+
+        req = urllib.request.Request(current, headers=headers, method="GET")
+        location = None
+        body_text = None
+
+        try:
+            with opener.open(req, timeout=12) as resp:
+                raw = resp.read(300_000)
+                body_text = raw.decode("utf-8", errors="ignore")
+        except urllib.error.HTTPError as e:
+            if e.code in (301, 302, 303, 307, 308):
+                location = e.headers.get("Location")
+            else:
+                logger.warning(
+                    "Facebook share resolution HTTP %s for %s",
+                    e.code, current,
+                )
+                break
+        except Exception as exc:
+            logger.warning("Facebook share resolution failed for %s: %s", current, exc)
+            break
+
+        next_url = None
+
+        if location:
+            next_url = urllib.parse.urljoin(current, location)
+        elif body_text:
+            found = _extract_canonical_from_html(body_text)
+            if found:
+                next_url = urllib.parse.urljoin(current, found)
+
+        if not next_url or next_url == current:
+            break
+
+        next_url = _clean_facebook_canonical_url(next_url)
+
+        unwrapped = _unwrap_next_redirect(next_url)
+        if unwrapped:
+            next_url = _clean_facebook_canonical_url(unwrapped)
+
+        if _is_canonical_video_url(next_url):
+            logger.info("Resolved Facebook share URL: %s -> %s", url, next_url)
+            return next_url
+
+        current = next_url
+
+    try:
+        with yt_dlp.YoutubeDL({
+            "quiet": True,
+            "no_warnings": True,
+            "skip_download": True,
+            "extractor_retries": 1,
+        }) as ydl:
+            info = ydl.extract_info(url, download=False)
+            webpage_url = (info or {}).get("webpage_url")
+            if webpage_url and _is_canonical_video_url(webpage_url):
+                logger.info("Resolved Facebook share URL via yt-dlp: %s -> %s", url, webpage_url)
+                return _clean_facebook_canonical_url(webpage_url)
+    except Exception as exc:
+        logger.debug("yt-dlp resolution fallback failed for %s: %s", url, exc)
+
+    return url
+
+
+# ==========================================
 # FACEBOOK EXTRACTION AND FORMAT HELPERS
 # ==========================================
 
+def is_network_error_text(message):
+    msg = (message or "").lower()
+    network_signals = (
+        "timed out",
+        "timeout",
+        "connection reset",
+        "connection refused",
+        "connection aborted",
+        "remote end closed",
+        "network is unreachable",
+        "temporary failure in name resolution",
+        "nodename nor servname",
+        "getaddrinfo failed",
+        "ssl",
+        "unable to download",
+        "read error",
+        "incompleteread",
+        "stalled",
+        "bad network",
+    )
+    return any(sig in msg for sig in network_signals)
+
+
 def facebook_error_message(error):
     message = str(error).lower()
-    if "login" in message or "cookies" in message or "authentication" in message:
-        return "Facebook requires authentication for this content. Try a link you can access publicly."
+
+    if (
+        "no video found" in message
+        or "check if this post is accessible" in message
+        or "you must log in" in message
+        or "login required" in message
+        or "requires authentication" in message
+        or "not available to you" in message
+    ):
+        return (
+            "This Facebook link is private or restricted. "
+            "It may be from a friends-only post, a private group, or an account that requires login. "
+            "Only publicly visible Facebook videos, reels, and page posts can be downloaded."
+        )
+
     if "private" in message or "unavailable" in message or "not found" in message:
-        return "This Facebook content is private, unavailable, or may have been removed."
+        return (
+            "This Facebook content is private, unavailable, or may have been removed. "
+            "Only publicly visible videos and reels can be downloaded."
+        )
+
     if "unsupported url" in message:
         return "This Facebook link format is not supported."
-    if "timeout" in message or "timed out" in message:
-        return "Facebook took too long to respond. Please try again."
+
+    if is_network_error_text(message):
+        return "Download stopped as a result of bad network."
+
     if "exceeds the maximum file size" in message or "size limit" in message:
         return "This file exceeds PlentyHelp's current 100 MB download limit."
+
     if "ffmpeg" in message and ("not found" in message or "missing" in message or "not installed" in message):
         return "FFmpeg is not available on the server, so audio and video cannot be processed."
+
     if "no audio stream" in message or "no audio" in message:
         return "No compatible audio stream is available for this video."
+
     if "no video stream" in message or "no video" in message:
         return "No compatible video stream is available for this selection."
+
     if "requested format is not available" in message or "requested format not available" in message:
         return "The selected quality is no longer available. Please process the link again."
+
     if "merge" in message or "merging" in message:
         return "The audio and video streams could not be merged. Please try another quality."
+
     if "selected quality could not be matched" in message:
         return "That exact quality could not be matched on Facebook right now. Please process the link again."
+
     return "We couldn't process this Facebook link. Check that it is accessible and try again."
 
 
@@ -161,10 +464,6 @@ def _has_audio(item):
 
 
 def _codec_preference(item):
-    """
-    Lower score = preferred for universal native playback in browsers/phones.
-    H.264 (avc1/h264) video + AAC (mp4a/aac) audio is the universal combo.
-    """
     vcodec = (item.get("vcodec") or "").lower()
     acodec = (item.get("acodec") or "").lower()
     score = 0
@@ -270,6 +569,8 @@ def fetch_media_info(request):
     media_url = request.POST.get("url", "").strip()
     if not media_url or len(media_url) > 2048 or not is_valid_facebook_url(media_url):
         return JsonResponse({"success": False, "error": "Please enter a valid Facebook URL."}, status=400)
+
+    media_url = resolve_facebook_share_url(media_url)
 
     try:
         with yt_dlp.YoutubeDL({**facebook_base_options(), "skip_download": True}) as ydl:
@@ -455,7 +756,7 @@ def fetch_media_info(request):
 
 
 # ==========================================
-# DOWNLOAD JOBS (LOCAL SINGLE-PROCESS MODE)
+# DOWNLOAD JOBS
 # ==========================================
 
 DOWNLOAD_JOBS = {}
@@ -463,6 +764,10 @@ DOWNLOAD_JOBS_LOCK = threading.Lock()
 MAX_ACTIVE_FACEBOOK_DOWNLOADS = 2
 MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
 JOB_TTL_SECONDS = 30 * 60
+
+SLOW_SPEED_BYTES_PER_SEC = 60 * 1024
+SLOW_SUSTAIN_SECONDS = 6
+STALL_SECONDS = 12
 
 
 def _job_update(job_id, **changes):
@@ -638,16 +943,6 @@ def _find_final_file(directory):
 
 
 def _universal_mp4_args(target_video_kbps=None):
-    """
-    Force universal native playback in every browser, phone gallery,
-    WhatsApp, Windows Media Player, QuickTime, etc.:
-      - Video: H.264 (libx264), 8-bit yuv420p, Main profile
-      - Audio: AAC (aac), 128 kbps, stereo, 44.1 kHz
-      - Container: MP4 with moov atom at the front (+faststart)
-
-    When target_video_kbps is provided, encode with average bitrate (ABR)
-    so the final file size stays close to what the format list showed.
-    """
     args = [
         "-c:v", "libx264",
         "-profile:v", "main",
@@ -679,8 +974,18 @@ def _universal_mp4_args(target_video_kbps=None):
 
 def _run_facebook_download(job_id, owner, media_url, format_id, title, requested_type, requested_height):
     directory = tempfile.mkdtemp(prefix="plentyhelp-fb-")
-    _job_update(job_id, directory=directory, status="downloading", stage="Starting download", percent=0)
+    _job_update(
+        job_id,
+        directory=directory,
+        status="downloading",
+        stage="Starting download",
+        percent=0,
+        network_slow=False,
+        network_error=False,
+    )
     try:
+        media_url = resolve_facebook_share_url(media_url)
+
         with yt_dlp.YoutubeDL({**facebook_base_options(), "skip_download": True}) as ydl:
             info = ydl.extract_info(media_url, download=False)
 
@@ -759,8 +1064,16 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
         if expected_total:
             _job_update(job_id, total_bytes=expected_total)
 
+        net_state = {
+            "last_bytes": 0,
+            "last_activity_at": time.time(),
+            "slow_since": None,
+            "slow_flagged": False,
+        }
+
         def progress_hook(data):
             status = data.get("status")
+            now = time.time()
             downloaded = int(data.get("downloaded_bytes") or 0)
             total = int(data.get("total_bytes") or data.get("total_bytes_estimate") or 0)
             speed = data.get("speed")
@@ -769,31 +1082,55 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
             if downloaded > MAX_DOWNLOAD_BYTES:
                 raise yt_dlp.utils.DownloadError("The download exceeds the 100 MB size limit.")
 
-            display_total = None
-            if requested_type in ("audio_video", "video_only"):
-                display_total = expected_total or (total or None)
-            else:
-                display_total = total or expected_total or None
-
-            percent = None
-            if display_total and display_total > 0:
-                pct = downloaded * 100 / display_total
-                percent = round(min(pct, 99.0), 1)
-            elif total and total > 0:
-                percent = round(min(downloaded * 100 / total, 99.0), 1)
-
             if status == "downloading":
+                if downloaded > net_state["last_bytes"]:
+                    net_state["last_bytes"] = downloaded
+                    net_state["last_activity_at"] = now
+                idle_for = now - net_state["last_activity_at"]
+                if idle_for >= STALL_SECONDS:
+                    raise yt_dlp.utils.DownloadError("stalled: bad network connection")
+
+                is_slow_now = (speed is not None and 0 < speed < SLOW_SPEED_BYTES_PER_SEC)
+                if is_slow_now:
+                    if net_state["slow_since"] is None:
+                        net_state["slow_since"] = now
+                    elif (now - net_state["slow_since"]) >= SLOW_SUSTAIN_SECONDS:
+                        if not net_state["slow_flagged"]:
+                            net_state["slow_flagged"] = True
+                            _job_update(job_id, network_slow=True)
+                else:
+                    net_state["slow_since"] = None
+
+                display_total = None
+                if requested_type in ("audio_video", "video_only"):
+                    display_total = expected_total or (total or None)
+                else:
+                    display_total = total or expected_total or None
+
+                percent = None
+                if display_total and display_total > 0:
+                    pct = downloaded * 100 / display_total
+                    percent = round(min(pct, 99.0), 1)
+                elif total and total > 0:
+                    percent = round(min(downloaded * 100 / total, 99.0), 1)
+
+                stage = "Downloading media"
+                if net_state["slow_flagged"]:
+                    stage = "Network is slow — please check your connection"
+
                 _job_update(
                     job_id,
                     status="downloading",
-                    stage="Downloading media",
+                    stage=stage,
                     downloaded_bytes=downloaded,
                     total_bytes=display_total,
                     percent=percent,
                     speed=speed,
                     eta=eta,
+                    network_slow=net_state["slow_flagged"],
                 )
             elif status == "finished":
+                display_total = expected_total or (total or downloaded or None)
                 _job_update(
                     job_id,
                     status="processing",
@@ -826,6 +1163,8 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
                 ydl.extract_info(media_url, download=True)
         except yt_dlp.utils.DownloadError as first_error:
             error_text = str(first_error).lower()
+            if is_network_error_text(error_text):
+                raise
             format_problem = (
                 "requested format is not available" in error_text
                 or "requested format not available" in error_text
@@ -863,10 +1202,6 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
         if not filepath or not os.path.isfile(filepath):
             raise yt_dlp.utils.DownloadError("yt-dlp did not produce a downloadable file.")
 
-        # Normalize every video/video+audio file to H.264 + AAC + faststart
-        # so it plays natively in browsers, phones, WhatsApp, and OS players,
-        # while matching the selected stream's bitrate so file size stays close
-        # to what the format list displayed.
         if requested_type in ("audio_video", "video_only", "video_only_silent"):
             _job_update(
                 job_id,
@@ -986,16 +1321,22 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
             filepath=filepath,
             filename=filename,
             file_size=size,
+            network_slow=net_state["slow_flagged"],
+            network_error=False,
         )
         logger.info("Facebook job %s completed: %s (%d bytes)", job_id, filename, size)
 
     except Exception as error:
         logger.exception("Facebook download job %s failed", job_id)
+        raw_msg = str(error)
+        is_net = is_network_error_text(raw_msg)
+        friendly = "Download stopped as a result of bad network." if is_net else facebook_error_message(error)
         _job_update(
             job_id,
             status="failed",
-            stage="Download failed",
-            error=facebook_error_message(error),
+            stage="Download stopped due to bad network" if is_net else "Download failed",
+            error=friendly,
+            network_error=is_net,
             speed=None,
             eta=None,
         )
@@ -1012,6 +1353,8 @@ def download_facebook_media(request):
 
     if not media_url or len(media_url) > 2048 or not is_valid_facebook_url(media_url):
         return JsonResponse({"success": False, "error": "Please provide a valid Facebook URL."}, status=400)
+
+    media_url = resolve_facebook_share_url(media_url)
 
     if format_id != "__best_combined__" and not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", format_id):
         return JsonResponse({"success": False, "error": "Please select a valid format."}, status=400)
@@ -1043,6 +1386,8 @@ def download_facebook_media(request):
             "percent": 0,
             "created_at": time.time(),
             "updated_at": time.time(),
+            "network_slow": False,
+            "network_error": False,
         }
 
     thread = threading.Thread(
@@ -1086,6 +1431,8 @@ def facebook_download_progress(request, job_id):
         "speed": job.get("speed"),
         "eta": job.get("eta"),
         "error": job.get("error"),
+        "network_slow": bool(job.get("network_slow")),
+        "network_error": bool(job.get("network_error")),
     })
 
 

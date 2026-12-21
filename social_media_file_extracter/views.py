@@ -385,8 +385,22 @@ def is_network_error_text(message):
     return any(sig in msg for sig in network_signals)
 
 
+def is_ffmpeg_error_text(message):
+    msg = (message or "").lower()
+    return "ffmpeg" in msg and (
+        "not installed" in msg
+        or "not found" in msg
+        or "missing" in msg
+        or "not available" in msg
+    )
+
+
 def facebook_error_message(error):
     message = str(error).lower()
+
+    # FFmpeg missing must be checked FIRST so it never shows as "Bad network"
+    if is_ffmpeg_error_text(message):
+        return "FFmpeg is not installed on the server, so video and audio cannot be merged. Only audio-only downloads work right now."
 
     if (
         "no video found" in message
@@ -416,9 +430,6 @@ def facebook_error_message(error):
 
     if "exceeds the maximum file size" in message or "size limit" in message:
         return "This file exceeds PlentyHelp's current 100 MB download limit."
-
-    if "ffmpeg" in message and ("not found" in message or "missing" in message or "not installed" in message):
-        return "FFmpeg is not available on the server, so audio and video cannot be processed."
 
     if "no audio stream" in message or "no audio" in message:
         return "No compatible audio stream is available for this video."
@@ -1163,7 +1174,7 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
                 ydl.extract_info(media_url, download=True)
         except yt_dlp.utils.DownloadError as first_error:
             error_text = str(first_error).lower()
-            if is_network_error_text(error_text):
+            if is_ffmpeg_error_text(error_text) or is_network_error_text(error_text):
                 raise
             format_problem = (
                 "requested format is not available" in error_text
@@ -1247,7 +1258,7 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
             try:
                 proc = subprocess.run(ffmpeg_args, capture_output=True, text=True, timeout=600)
             except FileNotFoundError:
-                raise yt_dlp.utils.DownloadError("FFmpeg is not available on the server.")
+                raise yt_dlp.utils.DownloadError("FFmpeg is not installed on the server.")
             if proc.returncode != 0 or not os.path.isfile(normalized_path) or os.path.getsize(normalized_path) == 0:
                 logger.warning(
                     "FFmpeg native normalization failed: %s",
@@ -1329,8 +1340,10 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
     except Exception as error:
         logger.exception("Facebook download job %s failed", job_id)
         raw_msg = str(error)
-        is_net = is_network_error_text(raw_msg)
-        friendly = "Download stopped as a result of bad network." if is_net else facebook_error_message(error)
+        raw_lower = raw_msg.lower()
+        is_ffmpeg = is_ffmpeg_error_text(raw_lower)
+        is_net = (not is_ffmpeg) and is_network_error_text(raw_lower)
+        friendly = facebook_error_message(error)
         _job_update(
             job_id,
             status="failed",

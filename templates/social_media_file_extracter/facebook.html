@@ -534,7 +534,7 @@
                                             <div id="progressBar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width:0%"></div>
                                         </div>
                                         <div class="flex flex-wrap justify-between gap-2 mt-2 text-xs text-slate-500">
-                                            <span id="progressDetails">Waiting for server...</span>
+                                            <span id="progressDetails">Fetching media details...</span>
                                             <span id="progressEta"></span>
                                         </div>
                                         <div id="progressNetworkWarning" class="hidden mt-2 text-xs font-bold text-amber-700 flex items-center gap-1.5">
@@ -979,6 +979,16 @@
                 .trim();
         }
 
+        // Make stage text friendlier — replace "Downloading media" with "Fetching media..."
+        function friendlyStage(stage) {
+            if (!stage) return 'Fetching media...';
+            return String(stage)
+                .replace(/^Downloading media$/i, 'Fetching media...')
+                .replace(/^Starting download$/i, 'Preparing your file...')
+                .replace(/^Queued$/i, 'Getting things ready...')
+                .replace(/^Starting server download\.\.\.$/i, 'Preparing your file...');
+        }
+
         function renderRows(container, formats) {
             container.innerHTML = '';
             formats.forEach(function (f) {
@@ -1071,7 +1081,7 @@
             progressBar.style.width = '0%';
             progressPercent.textContent = '0%';
             progressStage.textContent = 'Preparing download...';
-            progressDetails.textContent = 'Waiting for server...';
+            progressDetails.textContent = 'Fetching media details...';
             progressEta.textContent = '';
 
             document.querySelectorAll('.download-btn').forEach(b => {
@@ -1121,11 +1131,11 @@
             if (progressNetworkWarning) progressNetworkWarning.classList.add('hidden');
 
             buttons.forEach(b => b.disabled = true);
-            button.textContent = 'Starting...';
+            button.textContent = 'Preparing...';
             progressPanel.classList.remove('hidden');
             progressBar.style.width = '0%';
             progressPercent.textContent = '0%';
-            progressStage.textContent = 'Starting server download...';
+            progressStage.textContent = 'Preparing your file...';
             progressDetails.textContent = 'Connecting to Facebook...';
             progressEta.textContent = '';
 
@@ -1189,7 +1199,7 @@
                     }
 
                     const percent = statusData.percent;
-                    progressStage.textContent = statusData.stage || 'Downloading...';
+                    progressStage.textContent = friendlyStage(statusData.stage);
 
                     if (statusData.status === 'processing') {
                         progressBar.style.width = '100%';
@@ -1226,7 +1236,7 @@
 
                 progressBar.style.width = '100%';
                 progressPercent.textContent = '100%';
-                progressStage.textContent = 'Download ready';
+                progressStage.textContent = 'Ready to save';
                 progressDetails.textContent = 'Your file is ready. Starting download...';
 
                 const fileResponse = await fetch(
@@ -1260,7 +1270,7 @@
                 anchor.remove();
                 setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
 
-                progressStage.textContent = 'Download complete';
+                progressStage.textContent = 'Saved';
                 progressDetails.textContent = `Saved ${filename}`;
                 progressEta.textContent = '';
                 const cleanLabel = cleanMediaLabel(format.media_label).toLowerCase();
@@ -1280,7 +1290,7 @@
 
                 if (isBadNetwork) {
                     const friendly = 'Download stopped as a result of bad network.';
-                    progressStage.textContent = 'Download stopped — bad network';
+                    progressStage.textContent = 'Stopped — bad network';
                     progressDetails.textContent = 'Please check your connection and try again.';
                     progressEta.textContent = '';
                     showResult('error', 'Bad Network', friendly);

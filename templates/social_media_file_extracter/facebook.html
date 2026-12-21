@@ -3,9 +3,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>Facebook Video Downloader | PlentyHelp</title>
+    <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png">
 
     <meta name="description" content="Use PlentyHelp to process Facebook video and post links through a simple, fast and easy-to-use interface.">
 
@@ -14,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
@@ -43,7 +44,118 @@
 
     <style>
         * { box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+
+        /* ==================== ANTI-OVERSCROLL - iOS/ANDROID FIX ==================== */
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #ffffff;
+            font-family: 'Inter', sans-serif;
+            will-change: transform;
+        }
+
+        .scroll-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: none;
+            background: #ffffff;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-transform: translateZ(0);
+            transform: translateZ(0);
+            will-change: scroll-position;
+            scroll-behavior: smooth;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            background: transparent !important;
+        }
+
+        @supports (-webkit-touch-callout: none) {
+            .scroll-container {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior: none;
+                height: 100%;
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+            }
+        }
+
+        .scroll-boundary {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #0083B0, #00B4DB, #8B5CF6);
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .scroll-boundary.visible {
+            opacity: 1;
+        }
+
+        /* ==================== HOME.HTML EXACT BRANDING ==================== */
+        .brand-text {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1;
+            font-size: 26px;
+        }
+        .brand-black { color: #1e1b4b; }
+        .brand-blue { color: #0083B0; }
+        .brand-white { color: #ffffff; }
+        .footer-brand-blue { color: #00B4DB; }
+
+        .tagline {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: #94a3b8;
+            text-align: left;
+            margin-top: 5px;
+            margin-left: 5px;
+            line-height: 1;
+            width: 100%;
+        }
+
+        .dot-blue { color: #0083B0; }
+        .dot-green { color: #00A859; }
+        .dot-purple { color: #8B5CF6; }
+
+        .header-logo { height: 48px; width: auto; }
+        .footer-logo { height: 40px; width: auto; }
+
+        @media (max-width: 480px) {
+            .brand-text { font-size: 23px; }
+            .header-logo { height: 43px; }
+        }
+
         .hero-background {
             background:
                 radial-gradient(circle at 10% 20%, rgba(0, 180, 219, .14), transparent 28%),
@@ -87,7 +199,6 @@
             box-shadow: 0 6px 18px rgba(239, 68, 68, 0.25);
         }
 
-        /* Mobile (< 640px): hide header text button, show only inline × icon button */
         @media (max-width: 639.98px) {
             #closeClearButton {
                 display: none !important;
@@ -102,12 +213,11 @@
             }
         }
 
-        /* Toast notifications */
         #toastContainer {
             position: fixed;
             top: 92px;
             right: 16px;
-            z-index: 9999;
+            z-index: 9998;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -163,477 +273,491 @@
 
 <body class="bg-white text-slate-800 font-inter">
 
-    <!-- Toast Container -->
+    <div id="scrollBoundary" class="scroll-boundary"></div>
     <div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-100">
-        <nav class="max-w-7xl mx-auto px-5 lg:px-8 h-20 flex items-center justify-between">
-            <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="flex items-center gap-3">
-                <img
-                    src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
-                    alt="PlentyHelp Logo"
-                    class="w-11 h-11 object-contain"
-                >
-                <div>
-                    <div class="text-[25px] font-black tracking-tight leading-none">
-                        <span class="text-brand-navy">Plenty</span><span class="text-brand-blue">Help</span>
-                    </div>
-                    <p class="text-[9px] text-slate-500 font-semibold tracking-[2px] mt-1">
-                        FIND. LEARN. GROW.
-                    </p>
-                </div>
-            </a>
-            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
-                <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="hover:text-brand-blue transition">All Platforms</a>
-                <a href="#how-it-works" class="hover:text-brand-blue transition">How It Works</a>
-                <a href="#features" class="hover:text-brand-blue transition">Features</a>
-                <a href="#faq" class="hover:text-brand-blue transition">FAQ</a>
-            </div>
-            <a href="#downloader" class="hidden sm:inline-flex items-center gap-2 bg-brand-navy text-white px-5 py-3 rounded-xl text-sm font-bold hover:bg-brand-blue transition">
-                <i class="fa-solid fa-download"></i>
-                Get Started
-            </a>
-            <button id="mobileMenuButton" class="md:hidden w-11 h-11 rounded-xl bg-slate-100 text-brand-navy" aria-label="Open navigation menu">
-                <i class="fa-solid fa-bars text-lg"></i>
-            </button>
-        </nav>
-        <div id="mobileMenu" class="hidden md:hidden px-5 pb-5 border-t border-slate-100">
-            <div class="flex flex-col gap-4 pt-5 text-sm font-semibold">
-                <a href="{% url 'social_media_file_extracter:social_media_home' %}">All Platforms</a>
-                <a href="#how-it-works">How It Works</a>
-                <a href="#features">Features</a>
-                <a href="#faq">FAQ</a>
-                <a href="#downloader" class="text-brand-blue">Start Downloading</a>
-            </div>
-        </div>
-    </header>
+    <div class="scroll-container" id="scrollContainer">
+        <div class="main-wrapper">
 
-    <main>
-        <!-- HERO -->
-        <section class="hero-background relative overflow-hidden">
-            <div class="max-w-7xl mx-auto px-5 lg:px-8 pt-16 md:pt-24 pb-24">
-                <div class="grid lg:grid-cols-2 gap-16 items-center">
-                    <div>
-                        <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-full px-4 py-2 mb-7">
-                            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                            <span class="text-xs font-bold text-blue-700 tracking-wide">FACEBOOK MEDIA TOOL</span>
+            <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-100 shadow-sm">
+                <div class="max-w-7xl mx-auto px-5 lg:px-8 h-20 flex items-center justify-between">
+
+                    <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="flex items-center gap-2.5">
+                        <img
+                            src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                            alt="PlentyHelp Logo"
+                            class="header-logo object-contain"
+                        >
+                        <div class="flex flex-col justify-center">
+                            <span class="brand-text">
+                                <span class="brand-black">Plenty</span><span class="brand-blue">Help</span>
+                            </span>
+                            <span class="tagline">
+                                Find<span class="dot-blue">.</span> Learn<span class="dot-green">.</span> Grow<span class="dot-purple">.</span>
+                            </span>
                         </div>
-                        <h1 class="text-4xl sm:text-5xl lg:text-[58px] font-black text-brand-navy leading-[1.12] tracking-tight">
-                            Facebook Video
-                            <span class="gradient-text block">Downloader</span>
-                            <span class="text-slate-500 text-3xl sm:text-4xl lg:text-[42px] block mt-2">Made Simple.</span>
-                        </h1>
-                        <p class="mt-7 text-slate-600 text-base md:text-lg leading-8 max-w-xl">
-                            Process Facebook video and post links with a clean, simple experience. Paste your link, submit it, and choose your preferred quality to download.
-                        </p>
-                        <div class="flex flex-wrap gap-x-6 gap-y-3 mt-8 text-sm font-semibold text-slate-600">
-                            <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Simple interface</div>
-                            <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Mobile friendly</div>
-                            <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> No account required</div>
-                        </div>
-                        <a href="#downloader" class="inline-flex items-center gap-3 mt-9 text-brand-blue font-bold hover:gap-5 transition-all">
-                            Try the Facebook tool
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </a>
+                    </a>
+
+                    <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+                        <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="hover:text-brand-blue transition">All Platforms</a>
+                        <a href="#how-it-works" class="hover:text-brand-blue transition">How It Works</a>
+                        <a href="#features" class="hover:text-brand-blue transition">Features</a>
+                        <a href="#faq" class="hover:text-brand-blue transition">FAQ</a>
                     </div>
-                    <div class="relative">
-                        <div class="absolute -top-10 -right-5 w-40 h-40 bg-blue-200/40 blur-3xl rounded-full"></div>
-                        <div class="absolute -bottom-10 -left-5 w-40 h-40 bg-cyan-200/40 blur-3xl rounded-full"></div>
-                        <div class="relative bg-white rounded-[30px] p-7 md:p-9 main-card border border-slate-100">
-                            <div class="flex items-center justify-between mb-8">
+
+                    <a href="#downloader" class="hidden sm:inline-flex items-center gap-2 bg-brand-navy text-white px-5 py-3 rounded-xl text-sm font-bold hover:bg-brand-blue transition">
+                        <i class="fa-solid fa-download"></i>
+                        Get Started
+                    </a>
+
+                    <button id="mobileMenuButton" class="md:hidden w-11 h-11 rounded-xl bg-slate-100 text-brand-navy" aria-label="Open navigation menu">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+
+                <div id="mobileMenu" class="hidden md:hidden px-5 pb-5 border-t border-slate-100">
+                    <div class="flex flex-col gap-4 pt-5 text-sm font-semibold">
+                        <a href="{% url 'social_media_file_extracter:social_media_home' %}">All Platforms</a>
+                        <a href="#how-it-works">How It Works</a>
+                        <a href="#features">Features</a>
+                        <a href="#faq">FAQ</a>
+                        <a href="#downloader" class="text-brand-blue">Start Downloading</a>
+                    </div>
+                </div>
+            </header>
+
+            <main>
+                <!-- HERO -->
+                <section class="hero-background relative overflow-hidden">
+                    <div class="max-w-7xl mx-auto px-5 lg:px-8 pt-16 md:pt-24 pb-24">
+                        <div class="grid lg:grid-cols-2 gap-16 items-center">
+                            <div>
+                                <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-full px-4 py-2 mb-7">
+                                    <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                                    <span class="text-xs font-bold text-blue-700 tracking-wide">FACEBOOK MEDIA TOOL</span>
+                                </div>
+                                <h1 class="text-4xl sm:text-5xl lg:text-[58px] font-black text-brand-navy leading-[1.12] tracking-tight">
+                                    Facebook Video
+                                    <span class="gradient-text block">Downloader</span>
+                                    <span class="text-slate-500 text-3xl sm:text-4xl lg:text-[42px] block mt-2">Made Simple.</span>
+                                </h1>
+                                <p class="mt-7 text-slate-600 text-base md:text-lg leading-8 max-w-xl">
+                                    Process Facebook video and post links with a clean, simple experience. Paste your link, submit it, and choose your preferred quality to download.
+                                </p>
+                                <div class="flex flex-wrap gap-x-6 gap-y-3 mt-8 text-sm font-semibold text-slate-600">
+                                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Simple interface</div>
+                                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Mobile friendly</div>
+                                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> No account required</div>
+                                </div>
+                                <a href="#downloader" class="inline-flex items-center gap-3 mt-9 text-brand-blue font-bold hover:gap-5 transition-all">
+                                    Try the Facebook tool
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute -top-10 -right-5 w-40 h-40 bg-blue-200/40 blur-3xl rounded-full"></div>
+                                <div class="absolute -bottom-10 -left-5 w-40 h-40 bg-cyan-200/40 blur-3xl rounded-full"></div>
+                                <div class="relative bg-white rounded-[30px] p-7 md:p-9 main-card border border-slate-100">
+                                    <div class="flex items-center justify-between mb-8">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-12 h-12 rounded-2xl facebook-gradient text-white flex items-center justify-center text-2xl">
+                                                <i class="fa-brands fa-facebook-f"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-extrabold text-brand-navy">Facebook Media</h3>
+                                                <p class="text-xs text-slate-500 mt-1">Link processing tool</p>
+                                            </div>
+                                        </div>
+                                        <span class="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-2 rounded-full">FACEBOOK</span>
+                                    </div>
+                                    <div class="rounded-2xl bg-slate-50 border border-slate-100 p-5">
+                                        <div class="flex items-center gap-3 mb-5">
+                                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                                                <i class="fa-solid fa-link"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-bold text-brand-navy">Paste your link</p>
+                                                <p class="text-xs text-slate-500 mt-1">Facebook video or post URL</p>
+                                            </div>
+                                        </div>
+                                        <div class="bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-400 flex items-center gap-3">
+                                            <i class="fa-solid fa-globe text-blue-500"></i>
+                                            https://facebook.com/your-video...
+                                        </div>
+                                        <div class="mt-4 facebook-gradient text-white text-center py-4 rounded-xl font-bold text-sm">
+                                            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>
+                                            Process Facebook Link
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-3 mt-6">
+                                        <div class="text-center p-3 rounded-xl bg-blue-50">
+                                            <i class="fa-solid fa-link text-blue-600 text-lg"></i>
+                                            <p class="text-xs font-bold text-slate-700 mt-2">Paste</p>
+                                        </div>
+                                        <div class="text-center p-3 rounded-xl bg-cyan-50">
+                                            <i class="fa-solid fa-bolt text-cyan-600 text-lg"></i>
+                                            <p class="text-xs font-bold text-slate-700 mt-2">Process</p>
+                                        </div>
+                                        <div class="text-center p-3 rounded-xl bg-emerald-50">
+                                            <i class="fa-solid fa-download text-emerald-600 text-lg"></i>
+                                            <p class="text-xs font-bold text-slate-700 mt-2">Download</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DOWNLOADER -->
+                <section id="downloader" class="py-20 px-5">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="text-center mb-10">
+                            <span class="text-blue-600 font-bold text-xs tracking-[2px] uppercase">Start Here</span>
+                            <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">Paste Your Facebook Link</h2>
+                            <p class="text-slate-500 mt-4 text-sm md:text-base">Enter a Facebook video or post URL to begin.</p>
+                        </div>
+                        <div class="bg-white border border-slate-100 rounded-[28px] p-6 md:p-10 main-card">
+                            <div class="flex items-center justify-between gap-3 mb-7">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-12 h-12 rounded-2xl facebook-gradient text-white flex items-center justify-center text-2xl">
+                                    <div class="w-12 h-12 rounded-2xl facebook-gradient text-white flex items-center justify-center text-2xl shrink-0">
                                         <i class="fa-brands fa-facebook-f"></i>
                                     </div>
                                     <div>
-                                        <h3 class="font-extrabold text-brand-navy">Facebook Media</h3>
-                                        <p class="text-xs text-slate-500 mt-1">Link processing tool</p>
-                                    </div>
-                                </div>
-                                <span class="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-2 rounded-full">FACEBOOK</span>
-                            </div>
-                            <div class="rounded-2xl bg-slate-50 border border-slate-100 p-5">
-                                <div class="flex items-center gap-3 mb-5">
-                                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
-                                        <i class="fa-solid fa-link"></i>
-                                    </div>
-                                    <div>
-                                        <p class="text-sm font-bold text-brand-navy">Paste your link</p>
-                                        <p class="text-xs text-slate-500 mt-1">Facebook video or post URL</p>
-                                    </div>
-                                </div>
-                                <div class="bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-400 flex items-center gap-3">
-                                    <i class="fa-solid fa-globe text-blue-500"></i>
-                                    https://facebook.com/your-video...
-                                </div>
-                                <div class="mt-4 facebook-gradient text-white text-center py-4 rounded-xl font-bold text-sm">
-                                    <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>
-                                    Process Facebook Link
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-3 gap-3 mt-6">
-                                <div class="text-center p-3 rounded-xl bg-blue-50">
-                                    <i class="fa-solid fa-link text-blue-600 text-lg"></i>
-                                    <p class="text-xs font-bold text-slate-700 mt-2">Paste</p>
-                                </div>
-                                <div class="text-center p-3 rounded-xl bg-cyan-50">
-                                    <i class="fa-solid fa-bolt text-cyan-600 text-lg"></i>
-                                    <p class="text-xs font-bold text-slate-700 mt-2">Process</p>
-                                </div>
-                                <div class="text-center p-3 rounded-xl bg-emerald-50">
-                                    <i class="fa-solid fa-download text-emerald-600 text-lg"></i>
-                                    <p class="text-xs font-bold text-slate-700 mt-2">Download</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- DOWNLOADER -->
-        <section id="downloader" class="py-20 px-5">
-            <div class="max-w-4xl mx-auto">
-                <div class="text-center mb-10">
-                    <span class="text-blue-600 font-bold text-xs tracking-[2px] uppercase">Start Here</span>
-                    <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">Paste Your Facebook Link</h2>
-                    <p class="text-slate-500 mt-4 text-sm md:text-base">Enter a Facebook video or post URL to begin.</p>
-                </div>
-                <div class="bg-white border border-slate-100 rounded-[28px] p-6 md:p-10 main-card">
-                    <div class="flex items-center justify-between gap-3 mb-7">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-2xl facebook-gradient text-white flex items-center justify-center text-2xl shrink-0">
-                                <i class="fa-brands fa-facebook-f"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-extrabold text-brand-navy text-lg">Facebook Link Processor</h3>
-                                <p class="text-xs text-slate-500 mt-1">Submit your Facebook media URL below.</p>
-                            </div>
-                        </div>
-
-                        <button
-                            type="button"
-                            id="closeClearButton"
-                            class="close-btn hidden items-center gap-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white hover:border-red-600 px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0"
-                            title="Close results and clear input">
-                            <i class="fa-solid fa-xmark"></i>
-                            <span>Close & Clear</span>
-                        </button>
-                    </div>
-
-                    <form id="facebookForm"
-                          method="POST"
-                          action="{% url 'social_media_file_extracter:fetch_media_info' %}">
-                        {% csrf_token %}
-                        <label for="facebookUrl" class="block text-sm font-bold text-brand-navy mb-3">
-                            Facebook Video or Post URL
-                        </label>
-                        <div class="relative">
-                            <i class="fa-solid fa-link absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input
-                                type="url"
-                                id="facebookUrl"
-                                name="url"
-                                placeholder="https://www.facebook.com/watch/?v=..."
-                                required
-                                maxlength="2048"
-                                autocomplete="url"
-                                class="url-input w-full border-2 border-slate-200 rounded-2xl py-5 pl-12 pr-5 text-sm md:text-base text-slate-700 transition"
-                            >
-                        </div>
-                        <p class="text-xs text-slate-400 mt-3">
-                            <i class="fa-solid fa-circle-info mr-1"></i>
-                            Only publicly visible Facebook videos, reels, and page posts can be downloaded.
-                            Private, friends-only, or login-restricted links will not work.
-                        </p>
-                        <button
-                            type="submit"
-                            id="submitButton"
-                            class="facebook-gradient w-full mt-7 py-5 rounded-2xl text-white font-extrabold text-base shadow-lg shadow-blue-200 hover:shadow-xl hover:-translate-y-0.5 transition flex items-center justify-center gap-3">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <span id="buttonText">Process Facebook Link</span>
-                        </button>
-                    </form>
-
-                    <div id="resultBox" class="hidden scroll-anchor mt-6 p-5 rounded-2xl text-sm leading-6 border" role="status" aria-live="polite">
-                        <div class="flex items-start gap-3">
-                            <i id="resultIcon" class="fa-solid fa-circle-info mt-1"></i>
-                            <div class="flex-1">
-                                <p id="resultTitle" class="font-extrabold mb-1"></p>
-                                <p id="resultMessage"></p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="mediaPreview" class="hidden scroll-anchor mt-6">
-                        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-5">
-                            <div class="flex items-start justify-between gap-3 mb-4">
-                                <div class="flex items-start gap-4 min-w-0 flex-1">
-                                    <img id="mediaThumbnail" src="" alt="" class="w-24 h-24 object-cover rounded-xl bg-slate-200 hidden shrink-0">
-                                    <div class="flex-1 min-w-0">
-                                        <h4 id="mediaTitle" class="font-extrabold text-brand-navy text-base truncate"></h4>
-                                        <p id="mediaMeta" class="text-xs text-slate-500 mt-1"></p>
+                                        <h3 class="font-extrabold text-brand-navy text-lg">Facebook Link Processor</h3>
+                                        <p class="text-xs text-slate-500 mt-1">Submit your Facebook media URL below.</p>
                                     </div>
                                 </div>
 
                                 <button
                                     type="button"
-                                    id="closeClearButtonInline"
-                                    class="close-btn hidden shrink-0 items-center justify-center w-9 h-9 bg-red-50 text-red-600 border border-red-200 rounded-xl text-sm font-bold"
-                                    title="Close and clear"
-                                    aria-label="Close and clear">
+                                    id="closeClearButton"
+                                    class="close-btn hidden items-center gap-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white hover:border-red-600 px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0"
+                                    title="Close results and clear input">
                                     <i class="fa-solid fa-xmark"></i>
+                                    <span>Close & Clear</span>
                                 </button>
                             </div>
 
-                            <div class="mt-5">
-                                <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
-                                    Video + Audio
+                            <form id="facebookForm"
+                                  method="POST"
+                                  action="{% url 'social_media_file_extracter:fetch_media_info' %}">
+                                {% csrf_token %}
+                                <label for="facebookUrl" class="block text-sm font-bold text-brand-navy mb-3">
+                                    Facebook Video or Post URL
+                                </label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-link absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input
+                                        type="url"
+                                        id="facebookUrl"
+                                        name="url"
+                                        placeholder="https://www.facebook.com/watch/?v=..."
+                                        required
+                                        maxlength="2048"
+                                        autocomplete="url"
+                                        class="url-input w-full border-2 border-slate-200 rounded-2xl py-5 pl-12 pr-5 text-sm md:text-base text-slate-700 transition"
+                                    >
+                                </div>
+                                <p class="text-xs text-slate-400 mt-3">
+                                    <i class="fa-solid fa-circle-info mr-1"></i>
+                                    Only publicly visible Facebook videos, reels, and page posts can be downloaded.
+                                    Private, friends-only, or login-restricted links will not work.
                                 </p>
-                                <div id="formatList" class="space-y-2"></div>
-                            </div>
+                                <button
+                                    type="submit"
+                                    id="submitButton"
+                                    class="facebook-gradient w-full mt-7 py-5 rounded-2xl text-white font-extrabold text-base shadow-lg shadow-blue-200 hover:shadow-xl hover:-translate-y-0.5 transition flex items-center justify-center gap-3">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <span id="buttonText">Process Facebook Link</span>
+                                </button>
+                            </form>
 
-                            <div id="silentVideoSection" class="mt-6 hidden">
-                                <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
-                                    Video only (no audio)
-                                </p>
-                                <div id="silentVideoList" class="space-y-2"></div>
-                            </div>
-
-                            <div id="audioOnlySection" class="mt-6 hidden">
-                                <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
-                                    Audio only
-                                </p>
-                                <div id="audioOnlyList" class="space-y-2"></div>
-                            </div>
-
-                            <div id="downloadProgress" class="hidden scroll-anchor mt-6 rounded-xl border border-blue-100 bg-blue-50 p-4" role="status" aria-live="polite">
-                                <div class="flex items-center justify-between gap-3 mb-2">
-                                    <p id="progressStage" class="text-sm font-bold text-brand-navy">Preparing download...</p>
-                                    <p id="progressPercent" class="text-sm font-extrabold text-blue-700">0%</p>
-                                </div>
-                                <div class="w-full h-3 rounded-full bg-blue-100 overflow-hidden">
-                                    <div id="progressBar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width:0%"></div>
-                                </div>
-                                <div class="flex flex-wrap justify-between gap-2 mt-2 text-xs text-slate-500">
-                                    <span id="progressDetails">Waiting for server...</span>
-                                    <span id="progressEta"></span>
-                                </div>
-                                <div id="progressNetworkWarning" class="hidden mt-2 text-xs font-bold text-amber-700 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-triangle-exclamation"></i>
-                                    <span>Network is slow — please check your connection.</span>
+                            <div id="resultBox" class="hidden scroll-anchor mt-6 p-5 rounded-2xl text-sm leading-6 border" role="status" aria-live="polite">
+                                <div class="flex items-start gap-3">
+                                    <i id="resultIcon" class="fa-solid fa-circle-info mt-1"></i>
+                                    <div class="flex-1">
+                                        <p id="resultTitle" class="font-extrabold mb-1"></p>
+                                        <p id="resultMessage"></p>
+                                    </div>
                                 </div>
                             </div>
+
+                            <div id="mediaPreview" class="hidden scroll-anchor mt-6">
+                                <div class="bg-slate-50 border border-slate-100 rounded-2xl p-5">
+                                    <div class="flex items-start justify-between gap-3 mb-4">
+                                        <div class="flex items-start gap-4 min-w-0 flex-1">
+                                            <img id="mediaThumbnail" src="" alt="" class="w-24 h-24 object-cover rounded-xl bg-slate-200 hidden shrink-0">
+                                            <div class="flex-1 min-w-0">
+                                                <h4 id="mediaTitle" class="font-extrabold text-brand-navy text-base truncate"></h4>
+                                                <p id="mediaMeta" class="text-xs text-slate-500 mt-1"></p>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            id="closeClearButtonInline"
+                                            class="close-btn hidden shrink-0 items-center justify-center w-9 h-9 bg-red-50 text-red-600 border border-red-200 rounded-xl text-sm font-bold"
+                                            title="Close and clear"
+                                            aria-label="Close and clear">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="mt-5">
+                                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
+                                            Video + Audio
+                                        </p>
+                                        <div id="formatList" class="space-y-2"></div>
+                                    </div>
+
+                                    <div id="silentVideoSection" class="mt-6 hidden">
+                                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
+                                            Video only (no audio)
+                                        </p>
+                                        <div id="silentVideoList" class="space-y-2"></div>
+                                    </div>
+
+                                    <div id="audioOnlySection" class="mt-6 hidden">
+                                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
+                                            Audio only
+                                        </p>
+                                        <div id="audioOnlyList" class="space-y-2"></div>
+                                    </div>
+
+                                    <div id="downloadProgress" class="hidden scroll-anchor mt-6 rounded-xl border border-blue-100 bg-blue-50 p-4" role="status" aria-live="polite">
+                                        <div class="flex items-center justify-between gap-3 mb-2">
+                                            <p id="progressStage" class="text-sm font-bold text-brand-navy">Preparing download...</p>
+                                            <p id="progressPercent" class="text-sm font-extrabold text-blue-700">0%</p>
+                                        </div>
+                                        <div class="w-full h-3 rounded-full bg-blue-100 overflow-hidden">
+                                            <div id="progressBar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width:0%"></div>
+                                        </div>
+                                        <div class="flex flex-wrap justify-between gap-2 mt-2 text-xs text-slate-500">
+                                            <span id="progressDetails">Waiting for server...</span>
+                                            <span id="progressEta"></span>
+                                        </div>
+                                        <div id="progressNetworkWarning" class="hidden mt-2 text-xs font-bold text-amber-700 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                            <span>Network is slow — please check your connection.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-center gap-2 mt-7 text-xs text-slate-400">
+                                <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+                                Your submitted link is processed by the PlentyHelp application.
+                            </div>
                         </div>
                     </div>
+                </section>
 
-                    <div class="flex items-center justify-center gap-2 mt-7 text-xs text-slate-400">
-                        <i class="fa-solid fa-shield-halved text-emerald-500"></i>
-                        Your submitted link is processed by the PlentyHelp application.
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- FEATURES -->
-        <section id="features" class="py-20 bg-slate-50">
-            <div class="max-w-7xl mx-auto px-5 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-14">
-                    <span class="text-blue-600 font-bold text-xs tracking-[2px] uppercase">Why PlentyHelp</span>
-                    <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">A Better Way to Work With Links</h2>
-                    <p class="text-slate-500 mt-4 leading-7">A straightforward experience designed to make handling Facebook media links easier.</p>
-                </div>
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
-                        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-bolt"></i></div>
-                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Simple Processing</h3>
-                        <p class="text-sm text-slate-500 leading-7 mt-3">Submit your Facebook URL through a clean interface without unnecessary steps.</p>
-                    </div>
-                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
-                        <div class="w-14 h-14 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-mobile-screen-button"></i></div>
-                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Mobile Friendly</h3>
-                        <p class="text-sm text-slate-500 leading-7 mt-3">Enjoy a responsive experience across phones, tablets, laptops and desktop screens.</p>
-                    </div>
-                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
-                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-shield-halved"></i></div>
-                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Permission Conscious</h3>
-                        <p class="text-sm text-slate-500 leading-7 mt-3">Designed for content you own or have permission to save, subject to platform rules.</p>
-                    </div>
-                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
-                        <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Easy to Use</h3>
-                        <p class="text-sm text-slate-500 leading-7 mt-3">No complicated workflow. Just enter your link and submit it.</p>
-                    </div>
-                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
-                        <div class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center text-2xl"><i class="fa-solid fa-globe"></i></div>
-                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Convenient Access</h3>
-                        <p class="text-sm text-slate-500 leading-7 mt-3">Access the Facebook tool directly from the PlentyHelp social media collection.</p>
-                    </div>
-                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
-                        <div class="w-14 h-14 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-heart"></i></div>
-                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Built for People</h3>
-                        <p class="text-sm text-slate-500 leading-7 mt-3">A clean and accessible interface that keeps the important action front and centre.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- HOW IT WORKS -->
-        <section id="how-it-works" class="py-20">
-            <div class="max-w-7xl mx-auto px-5 lg:px-8">
-                <div class="text-center mb-16">
-                    <span class="text-blue-600 font-bold text-xs tracking-[2px] uppercase">Three Simple Steps</span>
-                    <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">How It Works</h2>
-                    <p class="text-slate-500 mt-4">Getting started is straightforward.</p>
-                </div>
-                <div class="grid md:grid-cols-3 gap-10 relative">
-                    <div class="text-center">
-                        <div class="w-20 h-20 rounded-3xl bg-blue-50 text-blue-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-copy"></i></div>
-                        <div class="text-xs font-black text-blue-600 mt-6">STEP 01</div>
-                        <h3 class="text-xl font-extrabold text-brand-navy mt-3">Copy Your Link</h3>
-                        <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">Copy the URL of the Facebook video or post you are permitted to download.</p>
-                    </div>
-                    <div class="text-center">
-                        <div class="w-20 h-20 rounded-3xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-paste"></i></div>
-                        <div class="text-xs font-black text-cyan-600 mt-6">STEP 02</div>
-                        <h3 class="text-xl font-extrabold text-brand-navy mt-3">Paste and Submit</h3>
-                        <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">Paste the link into the PlentyHelp Facebook tool and submit it.</p>
-                    </div>
-                    <div class="text-center">
-                        <div class="w-20 h-20 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-download"></i></div>
-                        <div class="text-xs font-black text-emerald-600 mt-6">STEP 03</div>
-                        <h3 class="text-xl font-extrabold text-brand-navy mt-3">Get Your Media</h3>
-                        <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">Choose a quality from the list and save the video to your device.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- FAQ -->
-        <section id="faq" class="py-20 bg-slate-50">
-            <div class="max-w-3xl mx-auto px-5">
-                <div class="text-center mb-12">
-                    <span class="text-blue-600 font-bold text-xs tracking-[2px] uppercase">Need Help?</span>
-                    <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">Frequently Asked Questions</h2>
-                </div>
-                <div class="space-y-4">
-                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
-                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
-                            <span class="font-bold text-brand-navy text-sm md:text-base">How do I use the Facebook downloader?</span>
-                            <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
-                        </button>
-                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
-                            Copy the Facebook video or post URL, paste it into the input field, and click Process Facebook Link. Once processed, choose a quality from the list and download.
+                <!-- FEATURES -->
+                <section id="features" class="py-20 bg-slate-50">
+                    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+                        <div class="text-center max-w-2xl mx-auto mb-14">
+                            <span class="text-blue-600 font-bold text-xs tracking-[2px] uppercase">Why PlentyHelp</span>
+                            <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">A Better Way to Work With Links</h2>
+                            <p class="text-slate-500 mt-4 leading-7">A straightforward experience designed to make handling Facebook media links easier.</p>
+                        </div>
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-bolt"></i></div>
+                                <h3 class="font-extrabold text-brand-navy text-lg mt-6">Simple Processing</h3>
+                                <p class="text-sm text-slate-500 leading-7 mt-3">Submit your Facebook URL through a clean interface without unnecessary steps.</p>
+                            </div>
+                            <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                                <div class="w-14 h-14 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                                <h3 class="font-extrabold text-brand-navy text-lg mt-6">Mobile Friendly</h3>
+                                <p class="text-sm text-slate-500 leading-7 mt-3">Enjoy a responsive experience across phones, tablets, laptops and desktop screens.</p>
+                            </div>
+                            <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                                <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-shield-halved"></i></div>
+                                <h3 class="font-extrabold text-brand-navy text-lg mt-6">Permission Conscious</h3>
+                                <p class="text-sm text-slate-500 leading-7 mt-3">Designed for content you own or have permission to save, subject to platform rules.</p>
+                            </div>
+                            <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                                <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                <h3 class="font-extrabold text-brand-navy text-lg mt-6">Easy to Use</h3>
+                                <p class="text-sm text-slate-500 leading-7 mt-3">No complicated workflow. Just enter your link and submit it.</p>
+                            </div>
+                            <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                                <div class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center text-2xl"><i class="fa-solid fa-globe"></i></div>
+                                <h3 class="font-extrabold text-brand-navy text-lg mt-6">Convenient Access</h3>
+                                <p class="text-sm text-slate-500 leading-7 mt-3">Access the Facebook tool directly from the PlentyHelp social media collection.</p>
+                            </div>
+                            <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                                <div class="w-14 h-14 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-heart"></i></div>
+                                <h3 class="font-extrabold text-brand-navy text-lg mt-6">Built for People</h3>
+                                <p class="text-sm text-slate-500 leading-7 mt-3">A clean and accessible interface that keeps the important action front and centre.</p>
+                            </div>
                         </div>
                     </div>
-                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
-                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
-                            <span class="font-bold text-brand-navy text-sm md:text-base">Can I use PlentyHelp on my phone?</span>
-                            <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
-                        </button>
-                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
-                            Yes. The page is responsive and designed to work on mobile phones, tablets and desktop computers.
-                        </div>
-                    </div>
-                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
-                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
-                            <span class="font-bold text-brand-navy text-sm md:text-base">Why is my Facebook link not working?</span>
-                            <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
-                        </button>
-                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
-                            Check that the URL is a valid Facebook link and that the content is accessible. Some posts may be private, restricted, unavailable or unsupported.
-                        </div>
-                    </div>
-                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
-                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
-                            <span class="font-bold text-brand-navy text-sm md:text-base">Is the actual media extraction working yet?</span>
-                            <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
-                        </button>
-                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
-                            Yes. Publicly accessible Facebook videos and reels can be processed and downloaded. Private or login-restricted content cannot be accessed.
-                        </div>
-                    </div>
-                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
-                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
-                            <span class="font-bold text-brand-navy text-sm md:text-base">Can I download any Facebook video?</span>
-                            <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
-                        </button>
-                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
-                            Only download content you own or have permission to save. Private or restricted content should not be accessed by bypassing platform privacy controls.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+                </section>
 
-        <!-- CTA -->
-        <section class="py-20 px-5">
-            <div class="max-w-6xl mx-auto rounded-[32px] overflow-hidden relative" style="background: linear-gradient(120deg, #1e1b4b, #075985);">
-                <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-cyan-400/10 blur-3xl"></div>
-                <div class="relative z-10 text-center px-6 py-16 md:py-20">
-                    <div class="w-16 h-16 rounded-2xl bg-white/10 text-white flex items-center justify-center text-3xl mx-auto mb-7">
-                        <i class="fa-brands fa-facebook-f"></i>
+                <!-- HOW IT WORKS -->
+                <section id="how-it-works" class="py-20">
+                    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+                        <div class="text-center mb-16">
+                            <span class="text-blue-600 font-bold text-xs tracking-[2px] uppercase">Three Simple Steps</span>
+                            <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">How It Works</h2>
+                            <p class="text-slate-500 mt-4">Getting started is straightforward.</p>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-10 relative">
+                            <div class="text-center">
+                                <div class="w-20 h-20 rounded-3xl bg-blue-50 text-blue-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-copy"></i></div>
+                                <div class="text-xs font-black text-blue-600 mt-6">STEP 01</div>
+                                <h3 class="text-xl font-extrabold text-brand-navy mt-3">Copy Your Link</h3>
+                                <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">Copy the URL of the Facebook video or post you are permitted to download.</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-20 h-20 rounded-3xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-paste"></i></div>
+                                <div class="text-xs font-black text-cyan-600 mt-6">STEP 02</div>
+                                <h3 class="text-xl font-extrabold text-brand-navy mt-3">Paste and Submit</h3>
+                                <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">Paste the link into the PlentyHelp Facebook tool and submit it.</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-20 h-20 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-download"></i></div>
+                                <div class="text-xs font-black text-emerald-600 mt-6">STEP 03</div>
+                                <h3 class="text-xl font-extrabold text-brand-navy mt-3">Get Your Media</h3>
+                                <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">Choose a quality from the list and save the video to your device.</p>
+                            </div>
+                        </div>
                     </div>
-                    <h2 class="text-3xl md:text-5xl font-black text-white leading-tight">Ready to Get Started?</h2>
-                    <p class="text-blue-100 mt-5 max-w-xl mx-auto leading-7">
-                        Bring your Facebook link to PlentyHelp and experience a simpler way to manage your media links.
-                    </p>
-                    <a href="#downloader" class="inline-flex items-center gap-3 bg-white text-brand-navy px-8 py-4 rounded-xl font-extrabold mt-9 hover:bg-cyan-50 transition">
-                        <i class="fa-solid fa-link"></i>
-                        Process Your Link
-                    </a>
-                </div>
-            </div>
-        </section>
-    </main>
+                </section>
 
-    <!-- FOOTER -->
-    <footer class="bg-brand-navy text-white pt-16 pb-8">
-        <div class="max-w-7xl mx-auto px-5 lg:px-8">
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 pb-14">
-                <div class="lg:col-span-2">
-                    <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="inline-flex items-center gap-3">
-                        <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp Logo" class="w-12 h-12 object-contain">
+                <!-- FAQ -->
+                <section id="faq" class="py-20 bg-slate-50">
+                    <div class="max-w-3xl mx-auto px-5">
+                        <div class="text-center mb-12">
+                            <span class="text-blue-600 font-bold text-xs tracking-[2px] uppercase">Need Help?</span>
+                            <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">Frequently Asked Questions</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                                <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                                    <span class="font-bold text-brand-navy text-sm md:text-base">How do I use the Facebook downloader?</span>
+                                    <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
+                                </button>
+                                <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                                    Copy the Facebook video or post URL, paste it into the input field, and click Process Facebook Link. Once processed, choose a quality from the list and download.
+                                </div>
+                            </div>
+                            <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                                <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                                    <span class="font-bold text-brand-navy text-sm md:text-base">Can I use PlentyHelp on my phone?</span>
+                                    <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
+                                </button>
+                                <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                                    Yes. The page is responsive and designed to work on mobile phones, tablets and desktop computers.
+                                </div>
+                            </div>
+                            <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                                <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                                    <span class="font-bold text-brand-navy text-sm md:text-base">Why is my Facebook link not working?</span>
+                                    <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
+                                </button>
+                                <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                                    Check that the URL is a valid Facebook link and that the content is accessible. Some posts may be private, restricted, unavailable or unsupported.
+                                </div>
+                            </div>
+                            <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                                <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                                    <span class="font-bold text-brand-navy text-sm md:text-base">Is the actual media extraction working yet?</span>
+                                    <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
+                                </button>
+                                <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                                    Yes. Publicly accessible Facebook videos and reels can be processed and downloaded. Private or login-restricted content cannot be accessed.
+                                </div>
+                            </div>
+                            <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                                <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                                    <span class="font-bold text-brand-navy text-sm md:text-base">Can I download any Facebook video?</span>
+                                    <i class="fa-solid fa-chevron-down faq-icon text-blue-600"></i>
+                                </button>
+                                <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                                    Only download content you own or have permission to save. Private or restricted content should not be accessed by bypassing platform privacy controls.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CTA -->
+                <section class="py-20 px-5">
+                    <div class="max-w-6xl mx-auto rounded-[32px] overflow-hidden relative" style="background: linear-gradient(120deg, #1e1b4b, #075985);">
+                        <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-cyan-400/10 blur-3xl"></div>
+                        <div class="relative z-10 text-center px-6 py-16 md:py-20">
+                            <div class="w-16 h-16 rounded-2xl bg-white/10 text-white flex items-center justify-center text-3xl mx-auto mb-7">
+                                <i class="fa-brands fa-facebook-f"></i>
+                            </div>
+                            <h2 class="text-3xl md:text-5xl font-black text-white leading-tight">Ready to Get Started?</h2>
+                            <p class="text-blue-100 mt-5 max-w-xl mx-auto leading-7">
+                                Bring your Facebook link to PlentyHelp and experience a simpler way to manage your media links.
+                            </p>
+                            <a href="#downloader" class="inline-flex items-center gap-3 bg-white text-brand-navy px-8 py-4 rounded-xl font-extrabold mt-9 hover:bg-cyan-50 transition">
+                                <i class="fa-solid fa-link"></i>
+                                Process Your Link
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="bg-brand-navy text-white pt-16 pb-8">
+                <div class="max-w-7xl mx-auto px-5 lg:px-8">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 pb-14">
+                        <div class="lg:col-span-2">
+                            <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="inline-flex items-center gap-2.5">
+                                <img
+                                    src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                                    alt="PlentyHelp Logo"
+                                    class="footer-logo object-contain"
+                                >
+                                <div class="flex flex-col justify-center">
+                                    <span class="brand-text text-2xl">
+                                        <span class="brand-white">Plenty</span><span class="footer-brand-blue">Help</span>
+                                    </span>
+                                    <span class="text-[10px] font-semibold tracking-wide text-gray-400 mt-1 ml-1">
+                                        Find. Learn. Grow.
+                                    </span>
+                                </div>
+                            </a>
+                            <p class="text-blue-100/70 text-sm leading-7 mt-6 max-w-md">
+                                PlentyHelp brings useful digital tools and resources together to make everyday online tasks easier.
+                            </p>
+                        </div>
                         <div>
-                            <div class="text-3xl font-black tracking-tight">
-                                <span class="text-white">Plenty</span><span class="text-brand-cyan">Help</span>
+                            <h4 class="font-extrabold text-white mb-6">Quick Links</h4>
+                            <div class="space-y-4 text-sm text-blue-100/70">
+                                <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="block hover:text-white transition">All Platforms</a>
+                                <a href="#how-it-works" class="block hover:text-white transition">How It Works</a>
+                                <a href="#features" class="block hover:text-white transition">Features</a>
+                                <a href="#faq" class="block hover:text-white transition">FAQs</a>
                             </div>
-                            <p class="text-[9px] tracking-[2px] text-blue-200 font-semibold">FIND. LEARN. GROW.</p>
                         </div>
-                    </a>
-                    <p class="text-blue-100/70 text-sm leading-7 mt-6 max-w-md">
-                        PlentyHelp brings useful digital tools and resources together to make everyday online tasks easier.
-                    </p>
-                </div>
-                <div>
-                    <h4 class="font-extrabold text-white mb-6">Quick Links</h4>
-                    <div class="space-y-4 text-sm text-blue-100/70">
-                        <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="block hover:text-white transition">All Platforms</a>
-                        <a href="#how-it-works" class="block hover:text-white transition">How It Works</a>
-                        <a href="#features" class="block hover:text-white transition">Features</a>
-                        <a href="#faq" class="block hover:text-white transition">FAQs</a>
+                        <div>
+                            <h4 class="font-extrabold text-white mb-6">Social Media</h4>
+                            <div class="space-y-4 text-sm text-blue-100/70">
+                                <a href="{% url 'social_media_file_extracter:extractor_home' %}" class="block hover:text-white transition">Facebook</a>
+                                <a href="{% url 'social_media_file_extracter:instagram_extractor' %}" class="block hover:text-white transition">Instagram</a>
+                                <a href="{% url 'social_media_file_extracter:tiktok_extractor' %}" class="block hover:text-white transition">TikTok</a>
+                                <a href="{% url 'social_media_file_extracter:twitter_extractor' %}" class="block hover:text-white transition">X / Twitter</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t border-white/10 pt-7 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <p class="text-xs text-blue-100/60 text-center">© {% now "Y" %} PlentyHelp. All rights reserved.</p>
+                        <p class="text-xs text-blue-100/60 text-center">Use responsibly. Respect content ownership and platform rules.</p>
                     </div>
                 </div>
-                <div>
-                    <h4 class="font-extrabold text-white mb-6">Social Media</h4>
-                    <div class="space-y-4 text-sm text-blue-100/70">
-                        <a href="{% url 'social_media_file_extracter:extractor_home' %}" class="block hover:text-white transition">Facebook</a>
-                        <a href="{% url 'social_media_file_extracter:instagram_extractor' %}" class="block hover:text-white transition">Instagram</a>
-                        <a href="{% url 'social_media_file_extracter:tiktok_extractor' %}" class="block hover:text-white transition">TikTok</a>
-                        <a href="{% url 'social_media_file_extracter:twitter_extractor' %}" class="block hover:text-white transition">X / Twitter</a>
-                    </div>
-                </div>
-            </div>
-            <div class="border-t border-white/10 pt-7 flex flex-col md:flex-row items-center justify-between gap-4">
-                <p class="text-xs text-blue-100/60 text-center">© {% now "Y" %} PlentyHelp. All rights reserved.</p>
-                <p class="text-xs text-blue-100/60 text-center">Use responsibly. Respect content ownership and platform rules.</p>
-            </div>
-        </div>
-    </footer>
+            </footer>
 
-    <!-- JAVASCRIPT -->
+        </div>
+    </div>
+
     <script>
-        // Mobile nav
         const mobileMenuButton = document.getElementById('mobileMenuButton');
         const mobileMenu = document.getElementById('mobileMenu');
         mobileMenuButton.addEventListener('click', function () {
@@ -656,7 +780,6 @@
             });
         });
 
-        // FAQ accordion
         document.querySelectorAll('.faq-question').forEach(function (button) {
             button.addEventListener('click', function () {
                 const currentItem = button.closest('.faq-item');
@@ -667,7 +790,31 @@
             });
         });
 
-        // Toast system
+        const scrollContainer = document.getElementById('scrollContainer');
+        const scrollBoundary = document.getElementById('scrollBoundary');
+        if (scrollContainer && scrollBoundary) {
+            scrollContainer.addEventListener('scroll', function () {
+                const atBottom = scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 4;
+                scrollBoundary.classList.toggle('visible', atBottom);
+            }, { passive: true });
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+            anchor.addEventListener('click', function (e) {
+                const targetId = this.getAttribute('href');
+                if (!targetId || targetId === '#') return;
+                const target = document.querySelector(targetId);
+                if (!target) return;
+                e.preventDefault();
+                scrollToElement(target);
+                if (mobileMenu && mobileMenuButton) {
+                    mobileMenu.classList.add('hidden');
+                    const icon = mobileMenuButton.querySelector('i');
+                    if (icon) { icon.classList.remove('fa-xmark'); icon.classList.add('fa-bars'); }
+                }
+            });
+        });
+
         const toastContainer = document.getElementById('toastContainer');
 
         function showToast(type, title, message, durationMs = 6500) {
@@ -719,7 +866,6 @@
             if (toastContainer) toastContainer.innerHTML = '';
         }
 
-        // Downloader
         const facebookForm = document.getElementById('facebookForm');
         const facebookUrl = document.getElementById('facebookUrl');
         const submitButton = document.getElementById('submitButton');
@@ -749,7 +895,14 @@
         function scrollToElement(el) {
             if (!el) return;
             requestAnimationFrame(() => {
-                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (scrollContainer) {
+                    const rect = el.getBoundingClientRect();
+                    const containerRect = scrollContainer.getBoundingClientRect();
+                    const targetTop = scrollContainer.scrollTop + (rect.top - containerRect.top) - (containerRect.height / 2) + (rect.height / 2);
+                    scrollContainer.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+                } else {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
             });
         }
 
@@ -775,7 +928,6 @@
             resultMessage.textContent = message;
         }
 
-        // Safe JSON reader — protects Chrome/Safari from HTML error pages
         async function readJsonSafe(response, fallbackMessage) {
             const contentType = (response.headers.get('content-type') || '').toLowerCase();
             if (!contentType.includes('application/json')) {
@@ -819,6 +971,14 @@
             return s < 60 ? `About ${s}s remaining` : `About ${Math.floor(s / 60)}m ${s % 60}s remaining`;
         }
 
+        function cleanMediaLabel(label) {
+            if (!label) return '';
+            return String(label)
+                .replace(/\s*\(merged\)\s*/gi, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
+
         function renderRows(container, formats) {
             container.innerHTML = '';
             formats.forEach(function (f) {
@@ -828,7 +988,8 @@
                 details.className = 'min-w-0';
                 const heading = document.createElement('p');
                 heading.className = 'font-bold text-slate-800 text-sm';
-                heading.textContent = `${f.quality || (f.height ? `${f.height}p` : f.ext)} · ${f.media_label}`;
+                const cleanLabel = cleanMediaLabel(f.media_label);
+                heading.textContent = `${f.quality || (f.height ? `${f.height}p` : f.ext)} · ${cleanLabel}`;
                 const sub = document.createElement('p');
                 sub.className = 'text-xs text-slate-500 mt-1';
                 const sizeLabel = f.filesize ? formatBytes(f.filesize) : 'Size unavailable';
@@ -1102,7 +1263,8 @@
                 progressStage.textContent = 'Download complete';
                 progressDetails.textContent = `Saved ${filename}`;
                 progressEta.textContent = '';
-                showResult('success', 'Download Complete', `Your ${format.media_label.toLowerCase()} file is ready.`);
+                const cleanLabel = cleanMediaLabel(format.media_label).toLowerCase();
+                showResult('success', 'Download Complete', `Your ${cleanLabel} file is ready.`);
 
                 setTimeout(() => {
                     if (myPollToken !== activePollingToken) return;

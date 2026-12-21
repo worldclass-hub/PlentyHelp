@@ -65,6 +65,7 @@ ALLOWED_HOSTS = [
     "www.plentyhelp.com.ng",
     "localhost",
     "127.0.0.1",
+    "plentyhelp.onrender.com",
 ]
 
 

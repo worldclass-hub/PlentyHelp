@@ -1,24 +1,21 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>Social Media Downloader | PlentyHelp</title>
+    <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png">
 
     <meta name="description" content="Choose your favourite social media platform and explore PlentyHelp media tools.">
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <script>
@@ -48,19 +45,84 @@
     <style>
         * {
             font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
         }
 
-        html {
+        /* ==================== ANTI-OVERSCROLL - iOS/ANDROID FIX ==================== */
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #f8f7fc;
+            will-change: transform;
+        }
+
+        .scroll-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: none;
+            background: #f8f7fc;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-transform: translateZ(0);
+            transform: translateZ(0);
+            will-change: scroll-position;
             scroll-behavior: smooth;
         }
 
-        body {
-            background: #f8f7fc;
-            overflow-x: hidden;
+        .scroll-container::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            background: transparent !important;
         }
 
-        /* ==================== PLENTYHELP BRANDING ==================== */
+        @supports (-webkit-touch-callout: none) {
+            .scroll-container {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior: none;
+                height: 100%;
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+            }
+        }
 
+        .scroll-boundary {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #0083B0, #00B4DB, #8B5CF6);
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .scroll-boundary.visible {
+            opacity: 1;
+        }
+
+        /* ==================== HOME.HTML EXACT BRANDING ==================== */
         .brand-text {
             font-weight: 800;
             letter-spacing: -0.5px;
@@ -68,21 +130,10 @@
             font-size: 26px;
         }
 
-        .brand-black {
-            color: #1e1b4b;
-        }
-
-        .brand-blue {
-            color: #0083B0;
-        }
-
-        .brand-white {
-            color: #ffffff;
-        }
-
-        .footer-brand-blue {
-            color: #00B4DB;
-        }
+        .brand-black { color: #1e1b4b; }
+        .brand-blue { color: #0083B0; }
+        .brand-white { color: #ffffff; }
+        .footer-brand-blue { color: #00B4DB; }
 
         .tagline {
             font-size: 10px;
@@ -96,17 +147,9 @@
             width: 100%;
         }
 
-        .dot-blue {
-            color: #0083B0;
-        }
-
-        .dot-green {
-            color: #00A859;
-        }
-
-        .dot-purple {
-            color: #8B5CF6;
-        }
+        .dot-blue { color: #0083B0; }
+        .dot-green { color: #00A859; }
+        .dot-purple { color: #8B5CF6; }
 
         .header-logo {
             height: 48px;
@@ -185,7 +228,6 @@
                 opacity: 0;
                 transform: translateY(15px);
             }
-
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -196,7 +238,6 @@
             .brand-text {
                 font-size: 23px;
             }
-
             .header-logo {
                 height: 43px;
             }
@@ -214,67 +255,41 @@
 
 <body>
 
-<!-- ==================== HEADER ==================== -->
+<div id="scrollBoundary" class="scroll-boundary"></div>
+
+<div class="scroll-container" id="scrollContainer">
+<div class="main-wrapper">
 
 <header class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100 shadow-sm">
     <div class="max-w-7xl mx-auto px-5">
-
         <div class="h-20 flex items-center justify-between">
 
-            <!-- PLENTYHELP BRAND LOGO -->
-
             <a href="/" class="flex items-center gap-2.5">
-
                 <img
                     src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
                     alt="PlentyHelp Logo"
                     class="header-logo"
                 >
-
                 <div class="flex flex-col justify-center">
-
                     <span class="brand-text">
                         <span class="brand-black">Plenty</span><span class="brand-blue">Help</span>
                     </span>
-
                     <span class="tagline">
                         Find<span class="dot-blue">.</span>
                         Learn<span class="dot-green">.</span>
                         Grow<span class="dot-purple">.</span>
                     </span>
-
                 </div>
-
             </a>
 
-
-            <!-- DESKTOP NAVIGATION -->
-
             <nav class="hidden md:flex items-center gap-9 text-sm font-medium text-gray-700">
-
-                <a href="/" class="hover:text-blue-600 transition">
-                    Home
-                </a>
-
-                <a href="#platforms" class="hover:text-blue-600 transition">
-                    Platforms
-                </a>
-
-                <a href="#how-it-works" class="hover:text-blue-600 transition">
-                    How It Works
-                </a>
-
-                <a href="#about" class="hover:text-blue-600 transition">
-                    About
-                </a>
-
+                <a href="/" class="hover:text-blue-600 transition">Home</a>
+                <a href="#platforms" class="hover:text-blue-600 transition">Platforms</a>
+                <a href="#how-it-works" class="hover:text-blue-600 transition">How It Works</a>
+                <a href="#about" class="hover:text-blue-600 transition">About</a>
             </nav>
 
-
-            <!-- HEADER BUTTON -->
-
             <div class="hidden md:block">
-
                 <a
                     href="#platforms"
                     class="inline-flex items-center gap-2 bg-purple-700 hover:bg-purple-800 text-white px-6 py-3 rounded-xl font-bold text-sm transition shadow-lg shadow-purple-200"
@@ -282,11 +297,7 @@
                     Explore Tools
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>
-
             </div>
-
-
-            <!-- MOBILE MENU BUTTON -->
 
             <button
                 id="mobileMenuButton"
@@ -298,192 +309,87 @@
             >
                 <i class="fa-solid fa-bars"></i>
             </button>
-
         </div>
-
-
-        <!-- MOBILE NAVIGATION -->
 
         <div id="mobileMenu" class="mobile-menu hidden md:hidden pb-5">
-
             <nav class="flex flex-col gap-1 text-sm font-medium text-gray-700">
-
-                <a href="/" class="py-3 border-b border-gray-50 hover:text-blue-600">
-                    Home
-                </a>
-
-                <a href="#platforms" class="mobile-nav-link py-3 border-b border-gray-50 hover:text-blue-600">
-                    Platforms
-                </a>
-
-                <a href="#how-it-works" class="mobile-nav-link py-3 border-b border-gray-50 hover:text-blue-600">
-                    How It Works
-                </a>
-
-                <a href="#about" class="mobile-nav-link py-3 border-b border-gray-50 hover:text-blue-600">
-                    About
-                </a>
-
-                <a href="{% url 'social_media_file_extracter:extractor_home' %}" class="py-3 border-b border-gray-50 hover:text-blue-600">
-                    Facebook Downloader
-                </a>
-
-                <a href="#platforms" class="mt-4 bg-purple-700 text-white px-6 py-3 rounded-xl font-bold text-center shadow-md">
-                    Explore Tools
-                </a>
-
+                <a href="/" class="py-3 border-b border-gray-50 hover:text-blue-600">Home</a>
+                <a href="#platforms" class="mobile-nav-link py-3 border-b border-gray-50 hover:text-blue-600">Platforms</a>
+                <a href="#how-it-works" class="mobile-nav-link py-3 border-b border-gray-50 hover:text-blue-600">How It Works</a>
+                <a href="#about" class="mobile-nav-link py-3 border-b border-gray-50 hover:text-blue-600">About</a>
+                <a href="{% url 'social_media_file_extracter:extractor_home' %}" class="py-3 border-b border-gray-50 hover:text-blue-600">Facebook Downloader</a>
+                <a href="#platforms" class="mobile-nav-link mt-4 bg-purple-700 text-white px-6 py-3 rounded-xl font-bold text-center shadow-md">Explore Tools</a>
             </nav>
-
         </div>
-
     </div>
 </header>
 
-
-<!-- ==================== HERO SECTION ==================== -->
-
 <section class="hero-background relative overflow-hidden">
-
     <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-purple-500/10 blur-3xl"></div>
-
     <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-fuchsia-500/10 blur-3xl"></div>
 
-
     <div class="relative max-w-7xl mx-auto px-5 py-24 md:py-32 text-center">
-
         <div class="fade-in">
-
             <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/15 text-purple-200 text-sm font-semibold mb-9">
-
                 <span class="w-2 h-2 rounded-full bg-green-400"></span>
-
                 PlentyHelp Social Media Tools
-
             </div>
 
-
             <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-tight mb-7">
-
                 Your Social Media.
-
                 <br>
-
-                <span class="gradient-text">
-                    One Simple Place.
-                </span>
-
+                <span class="gradient-text">One Simple Place.</span>
             </h1>
 
-
             <p class="max-w-2xl mx-auto text-purple-100/80 text-base md:text-lg leading-relaxed mb-10">
-
                 Find your favourite social media platform and access
                 its dedicated media tools. PlentyHelp brings your
                 social media tools together in one convenient place.
-
             </p>
 
-
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-
                 <a
                     href="#platforms"
                     class="w-full sm:w-auto inline-flex justify-center items-center gap-3 bg-white text-purple-800 px-8 py-4 rounded-2xl font-extrabold hover:bg-purple-50 transition shadow-xl"
                 >
-
                     Explore Platforms
-
                     <i class="fa-solid fa-arrow-down"></i>
-
                 </a>
-
-
                 <a
                     href="/"
                     class="w-full sm:w-auto inline-flex justify-center items-center gap-3 bg-white/10 border border-white/20 text-white px-8 py-4 rounded-2xl font-bold hover:bg-white/15 transition"
                 >
-
                     <i class="fa-solid fa-house"></i>
-
                     Back to Home
-
                 </a>
-
             </div>
-
 
             <div class="flex flex-wrap justify-center gap-x-9 gap-y-4 mt-16 text-purple-200/80 text-sm font-medium">
-
-                <span>
-                    <i class="fa-solid fa-layer-group mr-2"></i>
-                    Multiple Platforms
-                </span>
-
-                <span>
-                    <i class="fa-solid fa-bolt mr-2"></i>
-                    Simple Experience
-                </span>
-
-                <span>
-                    <i class="fa-solid fa-shield-halved mr-2"></i>
-                    Responsible Use
-                </span>
-
+                <span><i class="fa-solid fa-layer-group mr-2"></i>Multiple Platforms</span>
+                <span><i class="fa-solid fa-bolt mr-2"></i>Simple Experience</span>
+                <span><i class="fa-solid fa-shield-halved mr-2"></i>Responsible Use</span>
             </div>
-
         </div>
-
     </div>
-
 </section>
 
-
-<!-- ==================== PLATFORM SELECTION ==================== -->
-
 <section id="platforms" class="py-20 md:py-24">
-
     <div class="max-w-7xl mx-auto px-5">
-
-
-        <!-- SECTION HEADING -->
-
         <div class="text-center max-w-3xl mx-auto mb-12">
-
             <span class="inline-flex items-center gap-2 text-purple-700 text-xs font-extrabold uppercase tracking-widest">
-
                 <i class="fa-solid fa-grip"></i>
-
                 Choose Your Platform
-
             </span>
-
-
-            <h2 class="text-3xl md:text-5xl font-black text-gray-900 mt-5 mb-5">
-
-                Where Is Your Media?
-
-            </h2>
-
-
+            <h2 class="text-3xl md:text-5xl font-black text-gray-900 mt-5 mb-5">Where Is Your Media?</h2>
             <p class="text-gray-500 text-base md:text-lg leading-relaxed">
-
                 Select a platform below to visit its dedicated
                 PlentyHelp media tool.
-
             </p>
-
         </div>
 
-
-        <!-- SEARCH -->
-
         <div class="max-w-xl mx-auto mb-9">
-
             <div class="relative">
-
                 <i class="fa-solid fa-magnifying-glass absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"></i>
-
-
                 <input
                     type="search"
                     id="platformSearch"
@@ -491,25 +397,16 @@
                     class="w-full bg-white border border-gray-200 rounded-2xl py-4 pl-14 pr-5 outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-500 transition shadow-sm"
                     autocomplete="off"
                 >
-
             </div>
-
         </div>
 
-
-        <!-- FILTER BUTTONS -->
-
         <div class="flex flex-wrap items-center justify-center gap-3 mb-12">
-
             <button
                 type="button"
                 class="filter-button active border border-gray-200 px-5 py-2.5 rounded-full text-sm font-bold"
                 data-filter="all"
                 aria-pressed="true"
-            >
-                All Platforms
-            </button>
-
+            >All Platforms</button>
 
             <button
                 type="button"
@@ -521,40 +418,20 @@
                 Available
             </button>
 
-
             <button
                 type="button"
                 class="filter-button border border-gray-200 bg-white text-gray-600 px-5 py-2.5 rounded-full text-sm font-bold hover:border-purple-300"
                 data-filter="coming"
                 aria-pressed="false"
-            >
-                Coming Soon
-            </button>
-
+            >Coming Soon</button>
         </div>
-
-
-        <!-- RESULT COUNT -->
 
         <div class="flex items-center justify-between mb-6">
-
-            <p class="text-sm text-gray-500">
-                Explore our platforms
-            </p>
-
-            <p class="text-sm font-bold text-purple-700">
-                <span id="platformCount">9</span> Platforms
-            </p>
-
+            <p class="text-sm text-gray-500">Explore our platforms</p>
+            <p class="text-sm font-bold text-purple-700"><span id="platformCount">9</span> Platforms</p>
         </div>
 
-
-        <!-- PLATFORM CARDS -->
-
         <div id="platformGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
-
-
-            <!-- FACEBOOK -->
 
             <a
                 href="{% url 'social_media_file_extracter:extractor_home' %}"
@@ -562,37 +439,22 @@
                 data-platform="facebook"
                 data-status="available"
             >
-
                 <div class="flex items-start justify-between mb-7">
-
                     <div class="platform-icon w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-4xl">
                         <i class="fa-brands fa-facebook"></i>
                     </div>
-
-                    <span class="text-xs font-bold text-green-700 bg-green-50 px-3 py-2 rounded-full">
-                        Available
-                    </span>
-
+                    <span class="text-xs font-bold text-green-700 bg-green-50 px-3 py-2 rounded-full">Available</span>
                 </div>
-
-                <h3 class="text-xl font-extrabold text-gray-900 mb-3">
-                    Facebook
-                </h3>
-
+                <h3 class="text-xl font-extrabold text-gray-900 mb-3">Facebook</h3>
                 <p class="text-gray-500 text-sm leading-relaxed mb-7">
                     Access the Facebook media tool to check supported
                     video and post links.
                 </p>
-
                 <div class="flex items-center justify-between text-blue-600 font-bold text-sm">
                     <span>Open Facebook Tool</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </div>
-
             </a>
-
-
-            <!-- INSTAGRAM -->
 
             <a
                 href="{% url 'social_media_file_extracter:instagram_extractor' %}"
@@ -600,37 +462,22 @@
                 data-platform="instagram"
                 data-status="coming"
             >
-
                 <div class="flex items-start justify-between mb-7">
-
                     <div class="platform-icon w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-100 via-pink-100 to-orange-100 text-pink-600 flex items-center justify-center text-4xl">
                         <i class="fa-brands fa-instagram"></i>
                     </div>
-
-                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">
-                        Coming Soon
-                    </span>
-
+                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">Coming Soon</span>
                 </div>
-
-                <h3 class="text-xl font-extrabold text-gray-900 mb-3">
-                    Instagram
-                </h3>
-
+                <h3 class="text-xl font-extrabold text-gray-900 mb-3">Instagram</h3>
                 <p class="text-gray-500 text-sm leading-relaxed mb-7">
                     A dedicated tool for checking supported Instagram
                     reels and media links.
                 </p>
-
                 <div class="flex items-center justify-between text-pink-600 font-bold text-sm">
                     <span>Instagram Tool</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </div>
-
             </a>
-
-
-            <!-- TIKTOK -->
 
             <a
                 href="{% url 'social_media_file_extracter:tiktok_extractor' %}"
@@ -638,37 +485,22 @@
                 data-platform="tiktok"
                 data-status="coming"
             >
-
                 <div class="flex items-start justify-between mb-7">
-
                     <div class="platform-icon w-16 h-16 rounded-2xl bg-gray-100 text-gray-900 flex items-center justify-center text-4xl">
                         <i class="fa-brands fa-tiktok"></i>
                     </div>
-
-                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">
-                        Coming Soon
-                    </span>
-
+                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">Coming Soon</span>
                 </div>
-
-                <h3 class="text-xl font-extrabold text-gray-900 mb-3">
-                    TikTok
-                </h3>
-
+                <h3 class="text-xl font-extrabold text-gray-900 mb-3">TikTok</h3>
                 <p class="text-gray-500 text-sm leading-relaxed mb-7">
                     Explore a dedicated TikTok media tool for
                     supported video links.
                 </p>
-
                 <div class="flex items-center justify-between text-gray-900 font-bold text-sm">
                     <span>TikTok Tool</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </div>
-
             </a>
-
-
-            <!-- X / TWITTER -->
 
             <a
                 href="{% url 'social_media_file_extracter:twitter_extractor' %}"
@@ -676,37 +508,22 @@
                 data-platform="x twitter"
                 data-status="coming"
             >
-
                 <div class="flex items-start justify-between mb-7">
-
                     <div class="platform-icon w-16 h-16 rounded-2xl bg-gray-100 text-gray-900 flex items-center justify-center text-4xl">
                         <i class="fa-brands fa-x-twitter"></i>
                     </div>
-
-                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">
-                        Coming Soon
-                    </span>
-
+                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">Coming Soon</span>
                 </div>
-
-                <h3 class="text-xl font-extrabold text-gray-900 mb-3">
-                    X (Twitter)
-                </h3>
-
+                <h3 class="text-xl font-extrabold text-gray-900 mb-3">X (Twitter)</h3>
                 <p class="text-gray-500 text-sm leading-relaxed mb-7">
                     Explore supported video and media links
                     shared on X.
                 </p>
-
                 <div class="flex items-center justify-between text-gray-900 font-bold text-sm">
                     <span>X Media Tool</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </div>
-
             </a>
-
-
-            <!-- PINTEREST -->
 
             <a
                 href="{% url 'social_media_file_extracter:pinterest_extractor' %}"
@@ -714,37 +531,22 @@
                 data-platform="pinterest"
                 data-status="coming"
             >
-
                 <div class="flex items-start justify-between mb-7">
-
                     <div class="platform-icon w-16 h-16 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-4xl">
                         <i class="fa-brands fa-pinterest"></i>
                     </div>
-
-                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">
-                        Coming Soon
-                    </span>
-
+                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">Coming Soon</span>
                 </div>
-
-                <h3 class="text-xl font-extrabold text-gray-900 mb-3">
-                    Pinterest
-                </h3>
-
+                <h3 class="text-xl font-extrabold text-gray-900 mb-3">Pinterest</h3>
                 <p class="text-gray-500 text-sm leading-relaxed mb-7">
                     A future tool for checking supported Pinterest
                     media and video links.
                 </p>
-
                 <div class="flex items-center justify-between text-red-600 font-bold text-sm">
                     <span>Pinterest Tool</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </div>
-
             </a>
-
-
-            <!-- LINKEDIN -->
 
             <a
                 href="{% url 'social_media_file_extracter:linkedin_extractor' %}"
@@ -752,37 +554,22 @@
                 data-platform="linkedin"
                 data-status="coming"
             >
-
                 <div class="flex items-start justify-between mb-7">
-
                     <div class="platform-icon w-16 h-16 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-4xl">
                         <i class="fa-brands fa-linkedin"></i>
                     </div>
-
-                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">
-                        Coming Soon
-                    </span>
-
+                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">Coming Soon</span>
                 </div>
-
-                <h3 class="text-xl font-extrabold text-gray-900 mb-3">
-                    LinkedIn
-                </h3>
-
+                <h3 class="text-xl font-extrabold text-gray-900 mb-3">LinkedIn</h3>
                 <p class="text-gray-500 text-sm leading-relaxed mb-7">
                     Explore supported LinkedIn media content
                     and video links.
                 </p>
-
                 <div class="flex items-center justify-between text-blue-700 font-bold text-sm">
                     <span>LinkedIn Tool</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </div>
-
             </a>
-
-
-            <!-- REDDIT -->
 
             <a
                 href="{% url 'social_media_file_extracter:reddit_extractor' %}"
@@ -790,37 +577,22 @@
                 data-platform="reddit"
                 data-status="coming"
             >
-
                 <div class="flex items-start justify-between mb-7">
-
                     <div class="platform-icon w-16 h-16 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-4xl">
                         <i class="fa-brands fa-reddit"></i>
                     </div>
-
-                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">
-                        Coming Soon
-                    </span>
-
+                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">Coming Soon</span>
                 </div>
-
-                <h3 class="text-xl font-extrabold text-gray-900 mb-3">
-                    Reddit
-                </h3>
-
+                <h3 class="text-xl font-extrabold text-gray-900 mb-3">Reddit</h3>
                 <p class="text-gray-500 text-sm leading-relaxed mb-7">
                     Explore supported Reddit videos and
                     media links.
                 </p>
-
                 <div class="flex items-center justify-between text-orange-600 font-bold text-sm">
                     <span>Reddit Tool</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </div>
-
             </a>
-
-
-            <!-- THREADS -->
 
             <a
                 href="{% url 'social_media_file_extracter:threads_extractor' %}"
@@ -828,37 +600,22 @@
                 data-platform="threads"
                 data-status="coming"
             >
-
                 <div class="flex items-start justify-between mb-7">
-
                     <div class="platform-icon w-16 h-16 rounded-2xl bg-gray-100 text-gray-900 flex items-center justify-center text-4xl">
                         <i class="fa-brands fa-threads"></i>
                     </div>
-
-                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">
-                        Coming Soon
-                    </span>
-
+                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">Coming Soon</span>
                 </div>
-
-                <h3 class="text-xl font-extrabold text-gray-900 mb-3">
-                    Threads
-                </h3>
-
+                <h3 class="text-xl font-extrabold text-gray-900 mb-3">Threads</h3>
                 <p class="text-gray-500 text-sm leading-relaxed mb-7">
                     A dedicated tool for checking supported Threads media
                     and video links.
                 </p>
-
                 <div class="flex items-center justify-between text-gray-900 font-bold text-sm">
                     <span>Threads Tool</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </div>
-
             </a>
-
-
-            <!-- SNAPCHAT -->
 
             <a
                 href="{% url 'social_media_file_extracter:snapchat_extractor' %}"
@@ -866,420 +623,250 @@
                 data-platform="snapchat"
                 data-status="coming"
             >
-
                 <div class="flex items-start justify-between mb-7">
-
                     <div class="platform-icon w-16 h-16 rounded-2xl bg-yellow-50 text-yellow-500 flex items-center justify-center text-4xl">
                         <i class="fa-brands fa-snapchat"></i>
                     </div>
-
-                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">
-                        Coming Soon
-                    </span>
-
+                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-full">Coming Soon</span>
                 </div>
-
-                <h3 class="text-xl font-extrabold text-gray-900 mb-3">
-                    Snapchat
-                </h3>
-
+                <h3 class="text-xl font-extrabold text-gray-900 mb-3">Snapchat</h3>
                 <p class="text-gray-500 text-sm leading-relaxed mb-7">
                     A dedicated tool for checking supported Snapchat
                     media and video links.
                 </p>
-
                 <div class="flex items-center justify-between text-yellow-600 font-bold text-sm">
                     <span>Snapchat Tool</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </div>
-
             </a>
-
 
         </div>
 
-
-        <!-- NO RESULTS -->
-
         <div id="noResults" class="hidden text-center py-16">
-
             <div class="w-20 h-20 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-5">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </div>
-
-            <h3 class="text-xl font-extrabold text-gray-900 mb-2">
-                No platforms found
-            </h3>
-
-            <p class="text-gray-500 text-sm">
-                Try another platform name or change your filter.
-            </p>
-
+            <h3 class="text-xl font-extrabold text-gray-900 mb-2">No platforms found</h3>
+            <p class="text-gray-500 text-sm">Try another platform name or change your filter.</p>
         </div>
-
-
     </div>
-
 </section>
 
-
-<!-- ==================== HOW IT WORKS ==================== -->
-
 <section id="how-it-works" class="bg-white py-20 md:py-24">
-
     <div class="max-w-7xl mx-auto px-5">
-
         <div class="text-center mb-14">
-
-            <span class="text-purple-700 text-xs font-extrabold uppercase tracking-widest">
-                Easy To Use
-            </span>
-
-            <h2 class="text-3xl md:text-4xl font-black text-gray-900 mt-4">
-                How PlentyHelp Works
-            </h2>
-
-            <p class="text-gray-500 mt-4">
-                Getting started is simple.
-            </p>
-
+            <span class="text-purple-700 text-xs font-extrabold uppercase tracking-widest">Easy To Use</span>
+            <h2 class="text-3xl md:text-4xl font-black text-gray-900 mt-4">How PlentyHelp Works</h2>
+            <p class="text-gray-500 mt-4">Getting started is simple.</p>
         </div>
 
-
         <div class="grid md:grid-cols-3 gap-8">
-
-            <!-- STEP 1 -->
-
             <div class="bg-gray-50 rounded-3xl p-8 text-center border border-gray-100">
-
                 <div class="w-16 h-16 bg-purple-100 text-purple-700 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6">
                     <i class="fa-solid fa-share-nodes"></i>
                 </div>
-
-                <h3 class="font-extrabold text-xl text-gray-900 mb-3">
-                    1. Choose a Platform
-                </h3>
-
+                <h3 class="font-extrabold text-xl text-gray-900 mb-3">1. Choose a Platform</h3>
                 <p class="text-gray-500 text-sm leading-relaxed">
                     Select the social media platform where your media is hosted.
                 </p>
-
             </div>
 
-
-            <!-- STEP 2 -->
-
             <div class="bg-gray-50 rounded-3xl p-8 text-center border border-gray-100">
-
                 <div class="w-16 h-16 bg-purple-100 text-purple-700 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6">
                     <i class="fa-solid fa-link"></i>
                 </div>
-
-                <h3 class="font-extrabold text-xl text-gray-900 mb-3">
-                    2. Submit Your Link
-                </h3>
-
+                <h3 class="font-extrabold text-xl text-gray-900 mb-3">2. Submit Your Link</h3>
                 <p class="text-gray-500 text-sm leading-relaxed">
                     Paste the supported media link into the selected platform's tool.
                 </p>
-
             </div>
 
-
-            <!-- STEP 3 -->
-
             <div class="bg-gray-50 rounded-3xl p-8 text-center border border-gray-100">
-
                 <div class="w-16 h-16 bg-purple-100 text-purple-700 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6">
                     <i class="fa-solid fa-file-arrow-down"></i>
                 </div>
-
-                <h3 class="font-extrabold text-xl text-gray-900 mb-3">
-                    3. Access Available Media
-                </h3>
-
+                <h3 class="font-extrabold text-xl text-gray-900 mb-3">3. Access Available Media</h3>
                 <p class="text-gray-500 text-sm leading-relaxed">
                     Where supported and authorized, access the available media formats.
                 </p>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
 
-
-<!-- ==================== ABOUT SECTION ==================== -->
-
 <section id="about" class="py-20">
-
     <div class="max-w-4xl mx-auto px-5 text-center">
-
         <div class="w-16 h-16 bg-purple-100 text-purple-700 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6">
             <i class="fa-solid fa-shield-halved"></i>
         </div>
-
-        <h2 class="text-3xl md:text-4xl font-black text-gray-900 mb-5">
-            Built for Simplicity
-        </h2>
-
+        <h2 class="text-3xl md:text-4xl font-black text-gray-900 mb-5">Built for Simplicity</h2>
         <p class="text-gray-500 leading-relaxed">
             PlentyHelp brings useful digital tools into one convenient
             experience. We aim to respect privacy, ownership and
             the rules of the platforms our tools support.
         </p>
-
     </div>
-
 </section>
 
-
-<!-- ==================== FOOTER ==================== -->
-
 <footer class="bg-[#1e1b4b] text-white py-12 border-t border-white/10">
-
     <div class="max-w-7xl mx-auto px-5">
-
         <div class="flex flex-col md:flex-row items-center justify-between gap-7">
-
-            <!-- FOOTER BRAND -->
-
             <a href="/" class="flex items-center gap-2.5">
-
                 <img
                     src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
                     alt="PlentyHelp Logo"
                     class="footer-logo"
                 >
-
                 <div class="flex flex-col justify-center">
-
                     <span class="brand-text text-2xl">
                         <span class="brand-white">Plenty</span><span class="footer-brand-blue">Help</span>
                     </span>
-
                     <span class="text-[10px] font-semibold tracking-wide text-gray-400 mt-1 ml-1">
                         Find. Learn. Grow.
                     </span>
-
                 </div>
-
             </a>
-
-
-            <!-- FOOTER TEXT -->
 
             <p class="text-sm text-gray-400 text-center">
                 © <span id="currentYear"></span> PlentyHelp. All rights reserved.
             </p>
 
-
-            <!-- FOOTER LINK -->
-
             <a href="/" class="text-sm font-semibold text-[#00B4DB] hover:text-white transition">
                 Back to Homepage
             </a>
-
         </div>
 
-
         <div class="border-t border-white/10 mt-8 pt-7 text-center">
-
             <p class="text-xs text-gray-400 leading-relaxed">
                 Only download content you own or have permission to use.
                 Availability depends on platform support and applicable rules.
             </p>
-
         </div>
-
     </div>
-
 </footer>
 
-
-<!-- ==================== JAVASCRIPT ==================== -->
+</div>
+</div>
 
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
-
-
-    // ==================== CURRENT YEAR ====================
-
     const currentYear = document.getElementById('currentYear');
+    if (currentYear) currentYear.textContent = new Date().getFullYear();
 
-    if (currentYear) {
-        currentYear.textContent = new Date().getFullYear();
+    const scrollContainer = document.getElementById('scrollContainer');
+    const scrollBoundary = document.getElementById('scrollBoundary');
+
+    if (scrollContainer && scrollBoundary) {
+        scrollContainer.addEventListener('scroll', function () {
+            const atBottom = scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 4;
+            scrollBoundary.classList.toggle('visible', atBottom);
+        }, { passive: true });
     }
 
-
-    // ==================== MOBILE MENU ====================
-
     const mobileMenuButton = document.getElementById('mobileMenuButton');
-
     const mobileMenu = document.getElementById('mobileMenu');
 
-
     if (mobileMenuButton && mobileMenu) {
-
         mobileMenuButton.addEventListener('click', function () {
-
             const isHidden = mobileMenu.classList.toggle('hidden');
-
-            mobileMenuButton.setAttribute(
-                'aria-expanded',
-                String(!isHidden)
-            );
-
-            mobileMenuButton.setAttribute(
-                'aria-label',
-                isHidden ? 'Open navigation menu' : 'Close navigation menu'
-            );
-
+            mobileMenuButton.setAttribute('aria-expanded', String(!isHidden));
+            mobileMenuButton.setAttribute('aria-label', isHidden ? 'Open navigation menu' : 'Close navigation menu');
             mobileMenuButton.innerHTML = isHidden
                 ? '<i class="fa-solid fa-bars"></i>'
                 : '<i class="fa-solid fa-xmark"></i>';
-
         });
-
-
-        // CLOSE MOBILE MENU AFTER NAVIGATION
 
         document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
-
             link.addEventListener('click', function () {
-
                 mobileMenu.classList.add('hidden');
-
-                mobileMenuButton.setAttribute(
-                    'aria-expanded',
-                    'false'
-                );
-
-                mobileMenuButton.setAttribute(
-                    'aria-label',
-                    'Open navigation menu'
-                );
-
-                mobileMenuButton.innerHTML =
-                    '<i class="fa-solid fa-bars"></i>';
-
+                mobileMenuButton.setAttribute('aria-expanded', 'false');
+                mobileMenuButton.setAttribute('aria-label', 'Open navigation menu');
+                mobileMenuButton.innerHTML = '<i class="fa-solid fa-bars"></i>';
             });
-
         });
-
     }
 
+    document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+        anchor.addEventListener('click', function (e) {
+            const targetId = this.getAttribute('href');
+            if (!targetId || targetId === '#') return;
+            const target = document.querySelector(targetId);
+            if (!target) return;
 
-    // ==================== PLATFORM SEARCH AND FILTER ====================
+            e.preventDefault();
+
+            if (scrollContainer) {
+                const rect = target.getBoundingClientRect();
+                const containerRect = scrollContainer.getBoundingClientRect();
+                const targetTop = scrollContainer.scrollTop + (rect.top - containerRect.top) - 80;
+                scrollContainer.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+            } else {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            if (mobileMenu && mobileMenuButton) {
+                mobileMenu.classList.add('hidden');
+                mobileMenuButton.setAttribute('aria-expanded', 'false');
+                mobileMenuButton.setAttribute('aria-label', 'Open navigation menu');
+                mobileMenuButton.innerHTML = '<i class="fa-solid fa-bars"></i>';
+            }
+        });
+    });
 
     const searchInput = document.getElementById('platformSearch');
-
     const filterButtons = document.querySelectorAll('.filter-button');
-
     const platformCards = document.querySelectorAll('.platform-card');
-
     const platformCount = document.getElementById('platformCount');
-
     const noResults = document.getElementById('noResults');
-
 
     let activeFilter = 'all';
 
-
     function filterPlatforms() {
-
         const searchValue = searchInput.value.toLowerCase().trim();
-
         let visibleCount = 0;
 
-
         platformCards.forEach(function (card) {
-
             const platformName = card.dataset.platform.toLowerCase();
-
             const platformStatus = card.dataset.status;
-
             const matchesSearch = platformName.includes(searchValue);
-
-            const matchesFilter =
-                activeFilter === 'all' ||
-                platformStatus === activeFilter;
-
+            const matchesFilter = activeFilter === 'all' || platformStatus === activeFilter;
             const shouldShow = matchesSearch && matchesFilter;
 
             card.hidden = !shouldShow;
-
-            if (shouldShow) {
-                visibleCount++;
-            }
-
+            if (shouldShow) visibleCount++;
         });
 
-
         platformCount.textContent = visibleCount;
-
         noResults.classList.toggle('hidden', visibleCount !== 0);
-
     }
-
-
-    // SEARCH EVENT
 
     searchInput.addEventListener('input', filterPlatforms);
 
-
-    // FILTER BUTTON EVENTS
-
     filterButtons.forEach(function (button) {
-
         button.addEventListener('click', function () {
-
             activeFilter = button.dataset.filter;
 
             filterButtons.forEach(function (item) {
-
                 item.classList.remove('active');
-
                 item.setAttribute('aria-pressed', 'false');
-
             });
 
             button.classList.add('active');
-
             button.setAttribute('aria-pressed', 'true');
 
             filterPlatforms();
-
         });
-
     });
-
-
-    // CLEAR SEARCH ON ESCAPE
 
     searchInput.addEventListener('keydown', function (event) {
-
         if (event.key === 'Escape') {
-
             searchInput.value = '';
-
             filterPlatforms();
-
         }
-
     });
 
-
-    // ==================== INITIALIZE ====================
-
     filterPlatforms();
-
-
 });
-
 </script>
 
 </body>

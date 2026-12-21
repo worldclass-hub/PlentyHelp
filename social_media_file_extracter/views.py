@@ -1374,8 +1374,24 @@ def download_facebook_media(request):
                 status=429,
             )
 
-    request.session.save()
-    owner = request.session.session_key
+    # Safely ensure the user has a valid session key without triggering
+    # django.contrib.sessions.models.Session.NotUpdated / UpdateError.
+    try:
+        if not request.session.session_key:
+            request.session.create()
+        owner = request.session.session_key
+    except Exception:
+        try:
+            request.session.flush()
+            request.session.create()
+            owner = request.session.session_key
+        except Exception:
+            logger.exception("Could not create session for Facebook download job")
+            return JsonResponse(
+                {"success": False, "error": "Session could not be created. Please refresh the page and try again."},
+                status=500,
+            )
+
     job_id = uuid.uuid4().hex
 
     with DOWNLOAD_JOBS_LOCK:

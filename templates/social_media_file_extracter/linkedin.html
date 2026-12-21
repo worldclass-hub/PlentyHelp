@@ -1,0 +1,529 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Media Downloader | PlentyHelp</title>
+    <meta name="description" content="Submit and validate LinkedIn post links using the PlentyHelp LinkedIn media tool.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background: #f3f8fc; }
+        .brand-text { font-weight: 900; letter-spacing: -1.5px; }
+
+        .hero-bg {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(255,255,255,.12), transparent 28%),
+                radial-gradient(circle at 5% 90%, rgba(125,211,252,.18), transparent 30%),
+                linear-gradient(135deg, #063b63 0%, #0a66c2 58%, #1685d8 100%);
+        }
+
+        .linkedin-blue { color: #0a66c2; }
+        .tool-card { box-shadow: 0 25px 65px rgba(0,45,90,.18); }
+        .primary-btn { background: #0a66c2; transition: .2s ease; }
+        .primary-btn:hover { background: #084f96; transform: translateY(-1px); }
+        .feature-card { transition: .25s ease; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 18px 35px rgba(15,23,42,.08); }
+
+        .faq-answer { display: none; }
+        .faq-item.active .faq-answer { display: block; }
+        .faq-item.active .faq-chevron { transform: rotate(180deg); }
+        .faq-chevron { transition: transform .2s ease; }
+
+        .linkedin-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: #0a66c2;
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 34px;
+        }
+
+        .professional-art {
+            background: linear-gradient(145deg, #dbeafe, #eff6ff);
+            border-radius: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .professional-art::before {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: rgba(10,102,194,.10);
+            top: -90px;
+            right: -65px;
+        }
+
+        .professional-art::after {
+            content: "";
+            position: absolute;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(10,102,194,.08);
+            bottom: -70px;
+            left: -40px;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800">
+
+<!-- NAVIGATION -->
+<nav class="bg-white border-b border-blue-100 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+        <div class="h-20 flex items-center justify-between">
+
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="flex items-center gap-2">
+                <img
+                    src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                    alt="PlentyHelp logo"
+                    class="w-11 h-11 object-contain"
+                >
+                <div>
+                    <div class="brand-text text-[25px] leading-none">
+                        <span class="text-indigo-950">Plenty</span><span class="text-[#0083B0]">Help</span>
+                    </div>
+                    <p class="text-[9px] font-semibold tracking-[2px] text-slate-400 mt-1">FIND. LEARN. GROW.</p>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+                <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="hover:text-blue-700">Home</a>
+                <a href="#how-it-works" class="hover:text-blue-700">How it works</a>
+                <a href="#features" class="hover:text-blue-700">Features</a>
+                <a href="#faq" class="hover:text-blue-700">FAQs</a>
+            </div>
+
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+               class="hidden md:inline-flex items-center gap-2 px-5 py-3 rounded-full bg-blue-50 text-blue-800 hover:bg-blue-100 text-sm font-bold">
+                <i class="fa-solid fa-layer-group"></i> All tools
+            </a>
+
+            <button id="mobile-menu-btn" class="md:hidden text-2xl text-slate-800" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden pb-5 space-y-4 text-sm font-semibold">
+            <a class="block" href="{% url 'social_media_file_extracter:social_media_home' %}">Home</a>
+            <a class="block" href="#how-it-works">How it works</a>
+            <a class="block" href="#features">Features</a>
+            <a class="block" href="#faq">FAQs</a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-bg text-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-20 lg:py-28">
+        <div class="grid lg:grid-cols-2 gap-14 items-center">
+
+            <div>
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/20 bg-white/10 text-sm text-blue-100 mb-7">
+                    <i class="fa-brands fa-linkedin"></i>
+                    LinkedIn media tool
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.08] tracking-tight mb-7">
+                    Make professional
+                    <span class="text-blue-200">content work for you.</span>
+                </h1>
+
+                <p class="text-blue-100 text-lg leading-8 max-w-xl mb-9">
+                    Submit a LinkedIn post link to get started. PlentyHelp provides a dedicated place to validate supported LinkedIn URLs for media extraction.
+                </p>
+
+                <div class="flex flex-wrap gap-4 text-sm text-blue-100">
+                    <span><i class="fa-solid fa-link mr-2"></i>Easy link input</span>
+                    <span><i class="fa-solid fa-mobile-screen mr-2"></i>Mobile friendly</span>
+                    <span><i class="fa-solid fa-shield-halved mr-2"></i>Privacy conscious</span>
+                </div>
+            </div>
+
+            <!-- LINK FORM -->
+            <div class="tool-card bg-white text-slate-900 rounded-3xl p-6 sm:p-9">
+                <div class="flex items-center gap-4 mb-7">
+                    <div class="linkedin-icon"><i class="fa-brands fa-linkedin-in"></i></div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold">LinkedIn Downloader</h2>
+                        <p class="text-sm text-slate-500 mt-1">Paste your LinkedIn post link</p>
+                    </div>
+                </div>
+
+                <form id="extract-form">
+                    <label for="post-url" class="block text-sm font-bold mb-3">LinkedIn URL</label>
+
+                    <div class="relative">
+                        <i class="fa-solid fa-link absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input
+                            id="post-url"
+                            type="url"
+                            placeholder="https://www.linkedin.com/posts/..."
+                            class="w-full border border-slate-200 rounded-xl pl-11 pr-4 py-4 outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 text-sm"
+                            required
+                        >
+                    </div>
+
+                    <p class="text-xs text-slate-400 mt-3">
+                        Paste a LinkedIn post, video or supported share URL.
+                    </p>
+
+                    <button type="submit" class="primary-btn w-full text-white font-bold py-4 rounded-xl mt-6 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Check LinkedIn link
+                    </button>
+                </form>
+
+                <div id="result-message" class="hidden mt-5 rounded-xl p-4 text-sm leading-6" role="status" aria-live="polite"></div>
+
+                <div class="border-t border-slate-100 mt-7 pt-6 flex items-start gap-3 text-xs text-slate-500 leading-5">
+                    <i class="fa-solid fa-circle-info text-blue-600 mt-0.5"></i>
+                    <p>Only submit content you own or have permission to save. Respect creators' rights and LinkedIn's terms.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- TRUST STRIP -->
+<section class="bg-white border-b border-blue-100">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-7 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div><i class="fa-solid fa-link text-blue-600 text-xl mb-2"></i><p class="font-bold text-sm">Simple link submission</p></div>
+        <div><i class="fa-solid fa-bolt text-blue-600 text-xl mb-2"></i><p class="font-bold text-sm">Easy workflow</p></div>
+        <div><i class="fa-solid fa-shield-halved text-blue-600 text-xl mb-2"></i><p class="font-bold text-sm">Privacy aware</p></div>
+        <div><i class="fa-solid fa-laptop-mobile text-blue-600 text-xl mb-2"></i><p class="font-bold text-sm">Responsive design</p></div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="py-20 lg:py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-blue-700 font-extrabold text-sm uppercase tracking-widest">Three simple steps</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">How to use the LinkedIn tool</h2>
+            <p class="text-slate-500 mt-4 leading-7">Start with the URL of a LinkedIn post you are authorized to use.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-7">
+            <div class="bg-white rounded-2xl p-8 border border-blue-100">
+                <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl font-black mb-6">01</div>
+                <h3 class="font-extrabold text-xl mb-3">Find a post</h3>
+                <p class="text-slate-500 text-sm leading-7">Open the LinkedIn post containing the media you own or have permission to save.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-8 border border-blue-100">
+                <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl font-black mb-6">02</div>
+                <h3 class="font-extrabold text-xl mb-3">Copy the URL</h3>
+                <p class="text-slate-500 text-sm leading-7">Use the post's share menu to copy its link and paste it into the input box.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-8 border border-blue-100">
+                <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl font-black mb-6">03</div>
+                <h3 class="font-extrabold text-xl mb-3">Check the link</h3>
+                <p class="text-slate-500 text-sm leading-7">Submit the URL for validation. Media extraction requires a connected backend service.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VISUAL EXPLANATION -->
+<section class="bg-white py-20">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+
+            <div class="professional-art min-h-[330px] flex items-center justify-center p-10">
+                <div class="relative z-10 bg-white rounded-3xl p-8 shadow-xl max-w-sm w-full text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-4xl mx-auto mb-5">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-slate-900">Your content workflow</h3>
+                    <p class="text-slate-500 text-sm mt-3 leading-6">Copy a LinkedIn post URL, paste it into PlentyHelp and check the link.</p>
+                    <div class="mt-6 flex items-center justify-center gap-2 text-xs font-bold text-blue-700">
+                        <i class="fa-solid fa-link"></i> POST LINK
+                        <i class="fa-solid fa-arrow-right text-slate-300"></i>
+                        <i class="fa-solid fa-check-circle"></i> VALIDATION
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <span class="text-blue-700 font-extrabold text-sm uppercase tracking-widest">Built for a clear workflow</span>
+                <h2 class="text-3xl sm:text-4xl font-black mt-3 leading-tight">A dedicated space for LinkedIn links</h2>
+                <p class="text-slate-500 leading-8 mt-5">
+                    This standalone LinkedIn page is designed to be developed independently from the other PlentyHelp platform tools.
+                </p>
+
+                <ul class="space-y-4 mt-7 text-sm font-semibold text-slate-700">
+                    <li><i class="fa-solid fa-circle-check text-blue-600 mr-3"></i>Dedicated LinkedIn page</li>
+                    <li><i class="fa-solid fa-circle-check text-blue-600 mr-3"></i>LinkedIn domain validation</li>
+                    <li><i class="fa-solid fa-circle-check text-blue-600 mr-3"></i>Responsive interface</li>
+                    <li><i class="fa-solid fa-circle-check text-blue-600 mr-3"></i>Ready for backend integration</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="py-20 lg:py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+        <div class="max-w-2xl mb-12">
+            <span class="text-blue-700 font-extrabold text-sm uppercase tracking-widest">Why PlentyHelp</span>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Useful features for your workflow</h2>
+            <p class="text-slate-500 mt-4 leading-7">A dedicated interface designed to make LinkedIn link submission straightforward.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="feature-card rounded-2xl border border-blue-100 bg-white p-7">
+                <i class="fa-solid fa-paste text-2xl text-blue-700 mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">Easy link input</h3>
+                <p class="text-slate-500 text-sm leading-7">Paste LinkedIn post URLs directly into the submission form.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-blue-100 bg-white p-7">
+                <i class="fa-solid fa-circle-check text-2xl text-blue-700 mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">URL validation</h3>
+                <p class="text-slate-500 text-sm leading-7">Checks that the submitted link belongs to an accepted LinkedIn hostname.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-blue-100 bg-white p-7">
+                <i class="fa-solid fa-mobile-screen-button text-2xl text-blue-700 mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">Mobile friendly</h3>
+                <p class="text-slate-500 text-sm leading-7">A responsive interface for phones, tablets and desktop screens.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-blue-100 bg-white p-7">
+                <i class="fa-solid fa-shield-halved text-2xl text-blue-700 mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">Responsible use</h3>
+                <p class="text-slate-500 text-sm leading-7">Designed around content ownership and respect for platform restrictions.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-blue-100 bg-white p-7">
+                <i class="fa-solid fa-layer-group text-2xl text-blue-700 mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">PlentyHelp collection</h3>
+                <p class="text-slate-500 text-sm leading-7">Part of a collection of independent social media tools.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-blue-100 bg-white p-7">
+                <i class="fa-solid fa-code text-2xl text-blue-700 mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">Backend integration ready</h3>
+                <p class="text-slate-500 text-sm leading-7">A standalone frontend ready for connection to a Django extraction endpoint.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="bg-white py-20 lg:py-24">
+    <div class="max-w-3xl mx-auto px-5">
+        <div class="text-center mb-12">
+            <span class="text-blue-700 font-extrabold text-sm uppercase tracking-widest">Need answers?</span>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">LinkedIn FAQs</h2>
+        </div>
+
+        <div class="space-y-4">
+
+            <div class="faq-item border border-blue-100 rounded-xl overflow-hidden">
+                <button class="faq-question w-full flex justify-between items-center text-left p-5 font-bold">
+                    What is a LinkedIn post URL?
+                    <i class="fa-solid fa-chevron-down faq-chevron text-slate-400"></i>
+                </button>
+                <div class="faq-answer px-5 pb-5 text-sm text-slate-500 leading-7">
+                    It is the web address that points to an individual post on LinkedIn.
+                </div>
+            </div>
+
+            <div class="faq-item border border-blue-100 rounded-xl overflow-hidden">
+                <button class="faq-question w-full flex justify-between items-center text-left p-5 font-bold">
+                    Can I submit a LinkedIn video link?
+                    <i class="fa-solid fa-chevron-down faq-chevron text-slate-400"></i>
+                </button>
+                <div class="faq-answer px-5 pb-5 text-sm text-slate-500 leading-7">
+                    You can submit a LinkedIn post URL that contains a video. Whether its media can be extracted depends on the backend service and access permissions.
+                </div>
+            </div>
+
+            <div class="faq-item border border-blue-100 rounded-xl overflow-hidden">
+                <button class="faq-question w-full flex justify-between items-center text-left p-5 font-bold">
+                    Does it download media right now?
+                    <i class="fa-solid fa-chevron-down faq-chevron text-slate-400"></i>
+                </button>
+                <div class="faq-answer px-5 pb-5 text-sm text-slate-500 leading-7">
+                    Not yet. This page currently validates links in the browser. Actual media extraction requires a connected backend service.
+                </div>
+            </div>
+
+            <div class="faq-item border border-blue-100 rounded-xl overflow-hidden">
+                <button class="faq-question w-full flex justify-between items-center text-left p-5 font-bold">
+                    Can I use private LinkedIn posts?
+                    <i class="fa-solid fa-chevron-down faq-chevron text-slate-400"></i>
+                </button>
+                <div class="faq-answer px-5 pb-5 text-sm text-slate-500 leading-7">
+                    The tool is not designed to bypass private posts, account permissions or other access restrictions.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="bg-blue-800 text-white py-16">
+    <div class="max-w-5xl mx-auto px-5 text-center">
+        <div class="text-4xl mb-5"><i class="fa-brands fa-linkedin"></i></div>
+        <h2 class="text-3xl sm:text-4xl font-black mb-5">Discover more with PlentyHelp</h2>
+        <p class="text-blue-100 max-w-xl mx-auto leading-7 mb-8">Explore other social media tools available in the PlentyHelp collection.</p>
+        <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+           class="inline-flex items-center gap-3 bg-white text-blue-800 font-extrabold px-7 py-4 rounded-full hover:bg-blue-100 transition">
+            Explore all tools <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-indigo-950 text-white">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-12">
+        <div class="grid md:grid-cols-2 gap-10 items-center">
+
+            <div>
+                <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="inline-flex items-center gap-2">
+                    <img
+                        src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                        alt="PlentyHelp logo"
+                        class="w-10 h-10 object-contain"
+                    >
+                    <span class="brand-text text-2xl">
+                        <span class="text-white">Plenty</span><span class="text-[#00B4DB]">Help</span>
+                    </span>
+                </a>
+                <p class="text-slate-400 text-sm mt-4">Find. Learn. Grow.</p>
+                <p class="text-slate-400 text-sm mt-2 max-w-md leading-6">Useful digital tools designed to make everyday online tasks simpler.</p>
+            </div>
+
+            <div class="md:text-right">
+                <p class="font-bold mb-4">Explore</p>
+                <div class="flex flex-wrap md:justify-end gap-5 text-sm text-slate-400">
+                    <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="hover:text-white">Home</a>
+                    <a href="{% url 'social_media_file_extracter:extractor_home' %}" class="hover:text-white">Facebook</a>
+                    <a href="{% url 'social_media_file_extracter:instagram_extractor' %}" class="hover:text-white">Instagram</a>
+                    <a href="{% url 'social_media_file_extracter:tiktok_extractor' %}" class="hover:text-white">TikTok</a>
+                    <a href="{% url 'social_media_file_extracter:twitter_extractor' %}" class="hover:text-white">X / Twitter</a>
+                    <a href="{% url 'social_media_file_extracter:pinterest_extractor' %}" class="hover:text-white">Pinterest</a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-slate-500">
+            <p>&copy; <span id="current-year"></span> PlentyHelp. All rights reserved.</p>
+            <p>Use responsibly and respect content ownership.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Mobile navigation
+    const menuButton = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    menuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-question').forEach(button => {
+        button.addEventListener('click', () => {
+            const currentItem = button.closest('.faq-item');
+
+            document.querySelectorAll('.faq-item').forEach(item => {
+                if (item !== currentItem) item.classList.remove('active');
+            });
+
+            currentItem.classList.toggle('active');
+        });
+    });
+
+    // LinkedIn URL validation
+    function isValidLinkedInUrl(value) {
+        try {
+            const url = new URL(value);
+
+            const allowedHosts = [
+                'linkedin.com',
+                'www.linkedin.com',
+                'm.linkedin.com'
+            ];
+
+            if (!['https:', 'http:'].includes(url.protocol)) return false;
+            if (!allowedHosts.includes(url.hostname.toLowerCase())) return false;
+
+            const path = url.pathname.toLowerCase();
+
+            // Accept common LinkedIn post URL patterns.
+            return (
+                path.startsWith('/posts/') ||
+                path.startsWith('/feed/update/') ||
+                path.startsWith('/feed/share/') ||
+                path.startsWith('/pulse/') ||
+                path.startsWith('/video/')
+            );
+        } catch {
+            return false;
+        }
+    }
+
+    // Form submission
+    const extractForm = document.getElementById('extract-form');
+    const urlInput = document.getElementById('post-url');
+    const resultMessage = document.getElementById('result-message');
+
+    extractForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const value = urlInput.value.trim();
+
+        resultMessage.classList.remove(
+            'hidden',
+            'bg-red-50',
+            'text-red-700',
+            'bg-green-50',
+            'text-green-700'
+        );
+
+        if (!isValidLinkedInUrl(value)) {
+            resultMessage.classList.add('bg-red-50', 'text-red-700');
+            resultMessage.textContent =
+                'Please enter a valid LinkedIn post, feed update, share or video URL.';
+            return;
+        }
+
+        resultMessage.classList.add('bg-green-50', 'text-green-700');
+        resultMessage.textContent =
+            'Your LinkedIn link looks valid. The media extraction service has not been connected yet, so no media has been downloaded.';
+    });
+
+    // Footer year
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

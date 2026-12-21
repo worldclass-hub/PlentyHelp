@@ -1,0 +1,778 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#09090b">
+    <meta name="description" content="Download Threads videos and media with PlentyHelp. Paste a public Threads post link to get started.">
+    <title>Threads Downloader - Download Threads Videos | PlentyHelp</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        brand: '#0083B0',
+                        ink: '#09090b'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fafafa;
+        }
+
+        .hero-bg {
+            background:
+                radial-gradient(circle at 15% 20%, rgba(147, 51, 234, .18), transparent 32%),
+                radial-gradient(circle at 85% 70%, rgba(14, 165, 233, .13), transparent 30%),
+                #09090b;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #c084fc, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid rgba(255, 255, 255, .12);
+            backdrop-filter: blur(16px);
+        }
+
+        .download-card {
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .download-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, .07);
+        }
+
+        .loader {
+            width: 21px;
+            height: 21px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .faq-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows .25s ease;
+        }
+
+        .faq-item.active .faq-content {
+            grid-template-rows: 1fr;
+        }
+
+        .faq-content > div {
+            overflow: hidden;
+        }
+
+        .faq-item.active .faq-chevron {
+            transform: rotate(180deg);
+        }
+
+        .faq-chevron {
+            transition: transform .2s ease;
+        }
+
+        .toast {
+            animation: toastIn .25s ease;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="text-gray-900">
+
+    <!-- NAVIGATION -->
+    <header class="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur-lg">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+               class="flex items-center gap-2.5">
+                <img
+                    src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                    alt="PlentyHelp"
+                    class="h-10 w-10 object-contain">
+
+                <span class="text-[25px] font-extrabold tracking-[-1.5px]">
+                    <span class="text-indigo-950">Plenty</span><span class="text-[#0083B0]">Help</span>
+                </span>
+            </a>
+
+            <nav class="hidden items-center gap-8 md:flex">
+                <a href="#downloader" class="text-sm font-semibold text-gray-600 hover:text-purple-600">Downloader</a>
+                <a href="#features" class="text-sm font-semibold text-gray-600 hover:text-purple-600">Features</a>
+                <a href="#how-it-works" class="text-sm font-semibold text-gray-600 hover:text-purple-600">How it works</a>
+                <a href="#faq" class="text-sm font-semibold text-gray-600 hover:text-purple-600">FAQ</a>
+            </nav>
+
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+               class="rounded-full bg-gray-100 px-5 py-2.5 text-sm font-bold transition hover:bg-gray-200">
+                All tools <i class="fa-solid fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </header>
+
+
+    <!-- HERO / DOWNLOADER -->
+    <main>
+        <section class="hero-bg relative overflow-hidden px-5 pb-24 pt-20 text-white sm:pt-28">
+            <div class="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-purple-600/20 blur-[100px]"></div>
+            <div class="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-sky-500/20 blur-[100px]"></div>
+
+            <div class="relative mx-auto max-w-5xl text-center">
+
+                <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-gray-200">
+                    <i class="fa-brands fa-threads text-base"></i>
+                    THREADS MEDIA DOWNLOADER
+                    <span class="rounded-full bg-purple-500/20 px-2 py-1 text-purple-200">PlentyHelp</span>
+                </div>
+
+                <h1 class="text-4xl font-black leading-tight tracking-tight sm:text-6xl lg:text-7xl">
+                    Threads Video
+                    <br>
+                    <span class="gradient-text">Downloader</span>
+                </h1>
+
+                <p class="mx-auto mt-7 max-w-2xl text-base leading-8 text-gray-300 sm:text-lg">
+                    Save Threads videos and media with a simple link-based workflow.
+                    Paste your Threads post URL to get started.
+                </p>
+
+                <!-- DOWNLOADER PANEL -->
+                <div id="downloader" class="mx-auto mt-12 max-w-3xl scroll-mt-28">
+                    <div class="rounded-3xl border border-white/10 bg-white p-3 text-left shadow-2xl shadow-black/30 sm:p-4">
+
+                        <form id="threadsForm" novalidate>
+                            {% csrf_token %}
+
+                            <label for="threadsUrl" class="mb-3 block px-2 text-sm font-bold text-gray-800">
+                                Paste your Threads post link
+                            </label>
+
+                            <div class="flex flex-col gap-3 sm:flex-row">
+                                <div class="relative min-w-0 flex-1">
+                                    <i class="fa-solid fa-link absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+
+                                    <input
+                                        type="url"
+                                        id="threadsUrl"
+                                        name="url"
+                                        placeholder="https://www.threads.net/@username/post/..."
+                                        autocomplete="url"
+                                        required
+                                        class="h-16 w-full rounded-2xl border-2 border-gray-100 bg-gray-50 pl-12 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-purple-400 focus:bg-white">
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    id="extractButton"
+                                    class="flex h-16 items-center justify-center gap-3 rounded-2xl bg-purple-600 px-8 font-bold text-white shadow-lg shadow-purple-600/20 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-70">
+
+                                    <i class="fa-solid fa-magnifying-glass" id="buttonIcon"></i>
+                                    <span id="buttonText">Find media</span>
+                                </button>
+                            </div>
+
+                            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 px-2">
+                                <p class="text-xs text-gray-500">
+                                    <i class="fa-solid fa-shield-halved mr-1 text-green-600"></i>
+                                    Your link is checked before processing.
+                                </p>
+
+                                <button
+                                    type="button"
+                                    id="pasteButton"
+                                    class="text-xs font-bold text-purple-600 hover:text-purple-800">
+                                    <i class="fa-regular fa-clipboard mr-1"></i> Paste link
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- STATUS -->
+                    <div id="statusBox" class="mt-5 hidden rounded-2xl border p-5 text-left">
+                        <div class="flex items-start gap-3">
+                            <div id="statusIcon" class="mt-0.5 text-xl"></div>
+                            <div class="min-w-0">
+                                <h3 id="statusTitle" class="font-bold"></h3>
+                                <p id="statusText" class="mt-1 text-sm leading-6"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RESULT AREA -->
+                    <div id="resultBox" class="mt-5 hidden rounded-2xl border border-gray-200 bg-white p-5 text-left">
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+                                <i class="fa-brands fa-threads text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900">Threads post detected</h3>
+                                <p class="text-xs text-gray-500">Link validation completed</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 rounded-xl bg-gray-50 p-4">
+                            <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Submitted URL</p>
+                            <p id="resultUrl" class="mt-2 break-all text-sm text-gray-700"></p>
+                        </div>
+
+                        <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-plug-circle-exclamation mt-1 text-amber-600"></i>
+                                <div>
+                                    <p class="text-sm font-bold text-amber-900">Extraction service not connected</p>
+                                    <p class="mt-1 text-xs leading-6 text-amber-800">
+                                        The link is valid, but the media extraction backend has not been connected.
+                                        No media has been downloaded yet.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="mt-7 text-xs leading-6 text-gray-400">
+                        Please respect creators' rights. Only download and reuse content
+                        you own or have permission to use.
+                    </p>
+                </div>
+
+                <!-- QUICK TRUST POINTS -->
+                <div class="mx-auto mt-14 flex max-w-3xl flex-wrap justify-center gap-x-8 gap-y-4 text-xs font-medium text-gray-300">
+                    <span><i class="fa-solid fa-check-circle mr-2 text-green-400"></i>Easy to use</span>
+                    <span><i class="fa-solid fa-link mr-2 text-purple-300"></i>Link-based workflow</span>
+                    <span><i class="fa-solid fa-mobile-screen mr-2 text-sky-300"></i>Mobile friendly</span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- FEATURES -->
+        <section id="features" class="scroll-mt-24 px-5 py-24">
+            <div class="mx-auto max-w-7xl">
+
+                <div class="mx-auto mb-14 max-w-2xl text-center">
+                    <span class="text-xs font-extrabold uppercase tracking-[3px] text-purple-600">Built for simplicity</span>
+                    <h2 class="mt-4 text-3xl font-black tracking-tight sm:text-4xl">
+                        Your Threads media tool
+                    </h2>
+                    <p class="mt-4 leading-7 text-gray-500">
+                        A dedicated workspace for checking Threads post links and preparing media extraction.
+                    </p>
+                </div>
+
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+                    <div class="download-card rounded-3xl border border-gray-100 bg-white p-8">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-2xl text-purple-700">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+                        <h3 class="mt-6 text-lg font-extrabold">Video downloads</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Designed for a future workflow that extracts downloadable video files from supported Threads posts.
+                        </p>
+                    </div>
+
+                    <div class="download-card rounded-3xl border border-gray-100 bg-white p-8">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-100 text-2xl text-sky-700">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                        <h3 class="mt-6 text-lg font-extrabold">Image extraction</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            A dedicated interface for identifying supported image media in Threads posts.
+                        </p>
+                    </div>
+
+                    <div class="download-card rounded-3xl border border-gray-100 bg-white p-8">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-green-100 text-2xl text-green-700">
+                            <i class="fa-solid fa-link"></i>
+                        </div>
+                        <h3 class="mt-6 text-lg font-extrabold">Smart URL checking</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Checks the submitted address and verifies that it belongs to a supported Threads domain.
+                        </p>
+                    </div>
+
+                    <div class="download-card rounded-3xl border border-gray-100 bg-white p-8">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-100 text-2xl text-orange-700">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <h3 class="mt-6 text-lg font-extrabold">Simple workflow</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Paste a link, validate it, and prepare it for processing when the extraction service is connected.
+                        </p>
+                    </div>
+
+                    <div class="download-card rounded-3xl border border-gray-100 bg-white p-8">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-pink-100 text-2xl text-pink-700">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <h3 class="mt-6 text-lg font-extrabold">Responsive design</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            A clean interface designed to work across desktop, tablet, and mobile screens.
+                        </p>
+                    </div>
+
+                    <div class="download-card rounded-3xl border border-gray-100 bg-white p-8">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-2xl text-indigo-700">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3 class="mt-6 text-lg font-extrabold">Responsible access</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Built around authorized content and respect for creators' privacy and rights.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section id="how-it-works" class="scroll-mt-24 bg-gray-100 px-5 py-24">
+            <div class="mx-auto max-w-6xl">
+
+                <div class="mx-auto mb-16 max-w-2xl text-center">
+                    <span class="text-xs font-extrabold uppercase tracking-[3px] text-purple-600">Quick guide</span>
+                    <h2 class="mt-4 text-3xl font-black sm:text-4xl">How to use the downloader</h2>
+                    <p class="mt-4 text-gray-500">Three simple steps to check a Threads post.</p>
+                </div>
+
+                <div class="grid gap-10 md:grid-cols-3">
+
+                    <div class="text-center">
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-black text-2xl font-black text-white shadow-xl">
+                            01
+                        </div>
+                        <h3 class="mt-6 text-lg font-extrabold">Copy the post URL</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Open Threads and copy the link of the public post you want to access.
+                        </p>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-600 text-2xl font-black text-white shadow-xl">
+                            02
+                        </div>
+                        <h3 class="mt-6 text-lg font-extrabold">Paste the link</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Paste the copied link into the PlentyHelp Threads downloader.
+                        </p>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-600 text-2xl font-black text-white shadow-xl">
+                            03
+                        </div>
+                        <h3 class="mt-6 text-lg font-extrabold">Check the link</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            PlentyHelp validates the link. Media downloading will be available after backend integration.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- FAQ -->
+        <section id="faq" class="scroll-mt-24 px-5 py-24">
+            <div class="mx-auto max-w-3xl">
+
+                <div class="mb-12 text-center">
+                    <span class="text-xs font-extrabold uppercase tracking-[3px] text-purple-600">Need answers?</span>
+                    <h2 class="mt-4 text-3xl font-black sm:text-4xl">Frequently asked questions</h2>
+                </div>
+
+                <div class="space-y-4">
+
+                    <div class="faq-item rounded-2xl border border-gray-200 bg-white p-6">
+                        <button class="faq-question flex w-full items-center justify-between gap-4 text-left font-bold">
+                            <span>How do I download a Threads video?</span>
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-gray-400"></i>
+                        </button>
+                        <div class="faq-content">
+                            <div>
+                                <p class="pt-4 text-sm leading-7 text-gray-500">
+                                    Copy the Threads post URL and paste it into the downloader.
+                                    The current page checks the link; actual media downloading
+                                    will require the extraction backend to be connected.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item rounded-2xl border border-gray-200 bg-white p-6">
+                        <button class="faq-question flex w-full items-center justify-between gap-4 text-left font-bold">
+                            <span>Does this work with Threads images?</span>
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-gray-400"></i>
+                        </button>
+                        <div class="faq-content">
+                            <div>
+                                <p class="pt-4 text-sm leading-7 text-gray-500">
+                                    The interface is designed to support image extraction,
+                                    but image extraction has not been connected yet.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item rounded-2xl border border-gray-200 bg-white p-6">
+                        <button class="faq-question flex w-full items-center justify-between gap-4 text-left font-bold">
+                            <span>Can I download private Threads posts?</span>
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-gray-400"></i>
+                        </button>
+                        <div class="faq-content">
+                            <div>
+                                <p class="pt-4 text-sm leading-7 text-gray-500">
+                                    The tool should only be used for content you own or are
+                                    authorized to access. It does not bypass account privacy
+                                    or access restrictions.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item rounded-2xl border border-gray-200 bg-white p-6">
+                        <button class="faq-question flex w-full items-center justify-between gap-4 text-left font-bold">
+                            <span>Is the Threads downloader free?</span>
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-gray-400"></i>
+                        </button>
+                        <div class="faq-content">
+                            <div>
+                                <p class="pt-4 text-sm leading-7 text-gray-500">
+                                    This PlentyHelp page is available to use. Any future
+                                    extraction limits or service conditions will depend on
+                                    the backend service.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item rounded-2xl border border-gray-200 bg-white p-6">
+                        <button class="faq-question flex w-full items-center justify-between gap-4 text-left font-bold">
+                            <span>Why is my Threads link not accepted?</span>
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-gray-400"></i>
+                        </button>
+                        <div class="faq-content">
+                            <div>
+                                <p class="pt-4 text-sm leading-7 text-gray-500">
+                                    Make sure you copied the actual post URL from Threads.
+                                    A profile link or unrelated website address is not a
+                                    supported post URL.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- CTA -->
+        <section class="px-5 pb-24">
+            <div class="mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-black px-7 py-16 text-center text-white sm:px-16">
+                <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-3xl">
+                    <i class="fa-brands fa-threads"></i>
+                </div>
+
+                <h2 class="mt-7 text-3xl font-black sm:text-4xl">
+                    More tools. More possibilities.
+                </h2>
+
+                <p class="mx-auto mt-4 max-w-xl text-sm leading-7 text-gray-400">
+                    Explore the other social media tools available on PlentyHelp.
+                </p>
+
+                <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+                   class="mt-8 inline-flex items-center gap-3 rounded-full bg-white px-8 py-4 text-sm font-extrabold text-black transition hover:bg-purple-100">
+                    Explore all platforms
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-indigo-950 px-5 pb-8 pt-14 text-white">
+        <div class="mx-auto grid max-w-7xl gap-12 border-b border-white/10 pb-12 md:grid-cols-3">
+
+            <div>
+                <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+                   class="inline-flex items-center gap-2">
+                    <img
+                        src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                        alt="PlentyHelp logo"
+                        class="h-10 w-10 object-contain">
+
+                    <span class="text-2xl font-extrabold tracking-tight">
+                        <span class="text-white">Plenty</span><span class="text-[#00B4DB]">Help</span>
+                    </span>
+                </a>
+
+                <p class="mt-5 max-w-xs text-sm leading-7 text-indigo-200">
+                    Your simple destination for useful online tools.
+                    Find. Learn. Grow.
+                </p>
+            </div>
+
+            <div>
+                <h3 class="font-extrabold">Quick links</h3>
+                <div class="mt-5 flex flex-col gap-3 text-sm text-indigo-200">
+                    <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="hover:text-white">All platforms</a>
+                    <a href="#downloader" class="hover:text-white">Threads downloader</a>
+                    <a href="#features" class="hover:text-white">Features</a>
+                    <a href="#faq" class="hover:text-white">FAQs</a>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="font-extrabold">Our promise</h3>
+                <p class="mt-5 text-sm leading-7 text-indigo-200">
+                    We aim to make useful tools accessible through a clean,
+                    straightforward experience. Please respect content ownership
+                    and platform rules.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 pt-8 text-center text-xs text-indigo-300 sm:flex-row sm:text-left">
+            <p>© {% now "Y" %} PlentyHelp. All rights reserved.</p>
+            <p>Find. Learn. Grow.</p>
+        </div>
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("threadsForm");
+            const input = document.getElementById("threadsUrl");
+            const button = document.getElementById("extractButton");
+            const buttonText = document.getElementById("buttonText");
+            const buttonIcon = document.getElementById("buttonIcon");
+            const pasteButton = document.getElementById("pasteButton");
+
+            const statusBox = document.getElementById("statusBox");
+            const statusIcon = document.getElementById("statusIcon");
+            const statusTitle = document.getElementById("statusTitle");
+            const statusText = document.getElementById("statusText");
+
+            const resultBox = document.getElementById("resultBox");
+            const resultUrl = document.getElementById("resultUrl");
+
+            const allowedHosts = [
+                "threads.net",
+                "www.threads.net",
+                "threads.com",
+                "www.threads.com"
+            ];
+
+            function displayStatus(type, title, text) {
+                statusBox.classList.remove("hidden");
+
+                statusBox.className = "mt-5 rounded-2xl border p-5 text-left";
+
+                if (type === "error") {
+                    statusBox.classList.add("border-red-200", "bg-red-50");
+                    statusIcon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-red-600"></i>';
+                    statusTitle.className = "font-bold text-red-900";
+                    statusText.className = "mt-1 text-sm leading-6 text-red-800";
+                } else {
+                    statusBox.classList.add("border-green-200", "bg-green-50");
+                    statusIcon.innerHTML = '<i class="fa-solid fa-circle-check text-green-600"></i>';
+                    statusTitle.className = "font-bold text-green-900";
+                    statusText.className = "mt-1 text-sm leading-6 text-green-800";
+                }
+
+                statusTitle.textContent = title;
+                statusText.textContent = text;
+            }
+
+            function validateThreadsUrl(value) {
+                try {
+                    const parsed = new URL(value);
+
+                    if (!["https:", "http:"].includes(parsed.protocol)) {
+                        return false;
+                    }
+
+                    if (!allowedHosts.includes(parsed.hostname.toLowerCase())) {
+                        return false;
+                    }
+
+                    return /^\/@[^/]+\/post\/[^/]+\/?$/.test(parsed.pathname);
+
+                } catch (error) {
+                    return false;
+                }
+            }
+
+            function resetResults() {
+                statusBox.classList.add("hidden");
+                resultBox.classList.add("hidden");
+            }
+
+            input.addEventListener("input", resetResults);
+
+            pasteButton.addEventListener("click", async function () {
+                try {
+                    if (!navigator.clipboard || !navigator.clipboard.readText) {
+                        displayStatus(
+                            "error",
+                            "Clipboard unavailable",
+                            "Please paste your Threads link directly into the input field."
+                        );
+                        return;
+                    }
+
+                    const clipboardText = await navigator.clipboard.readText();
+
+                    if (!clipboardText.trim()) {
+                        displayStatus(
+                            "error",
+                            "Clipboard is empty",
+                            "Copy a Threads post link first."
+                        );
+                        return;
+                    }
+
+                    input.value = clipboardText.trim();
+                    resetResults();
+                    input.focus();
+
+                } catch (error) {
+                    displayStatus(
+                        "error",
+                        "Unable to access clipboard",
+                        "Please paste your link manually."
+                    );
+                }
+            });
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                resetResults();
+
+                const value = input.value.trim();
+
+                if (!value) {
+                    displayStatus(
+                        "error",
+                        "Link required",
+                        "Please paste a Threads post URL before continuing."
+                    );
+                    input.focus();
+                    return;
+                }
+
+                if (!validateThreadsUrl(value)) {
+                    displayStatus(
+                        "error",
+                        "Invalid Threads link",
+                        "Please enter a valid Threads post URL, such as https://www.threads.net/@username/post/..."
+                    );
+                    input.focus();
+                    return;
+                }
+
+                button.disabled = true;
+                buttonIcon.className = "loader";
+                buttonText.textContent = "Checking...";
+
+                window.setTimeout(function () {
+                    button.disabled = false;
+                    buttonIcon.className = "fa-solid fa-magnifying-glass";
+                    buttonText.textContent = "Find media";
+
+                    resultUrl.textContent = value;
+                    resultBox.classList.remove("hidden");
+
+                    displayStatus(
+                        "success",
+                        "Threads link validated",
+                        "The URL looks like a supported Threads post. The media extraction service still needs to be connected."
+                    );
+
+                    resultBox.scrollIntoView({
+                        behavior: "smooth",
+                        block: "nearest"
+                    });
+
+                }, 500);
+            });
+
+
+            // FAQ accordion
+            document.querySelectorAll(".faq-question").forEach(function (question) {
+                question.addEventListener("click", function () {
+                    const currentItem = question.closest(".faq-item");
+                    const wasActive = currentItem.classList.contains("active");
+
+                    document.querySelectorAll(".faq-item").forEach(function (item) {
+                        item.classList.remove("active");
+                    });
+
+                    if (!wasActive) {
+                        currentItem.classList.add("active");
+                    }
+                });
+            });
+
+        });
+    </script>
+
+</body>
+</html>

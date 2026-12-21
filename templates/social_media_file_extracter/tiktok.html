@@ -1,0 +1,968 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TikTok Video Downloader | PlentyHelp</title>
+    <meta name="description" content="PlentyHelp TikTok media tool. Submit TikTok video links through a modern, simple and responsive interface.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            navy: '#1e1b4b',
+                            blue: '#0083B0',
+                            cyan: '#00B4DB'
+                        },
+                        tiktok: {
+                            cyan: '#25F4EE',
+                            pink: '#FE2C55',
+                            dark: '#080808'
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif']
+                    },
+                    boxShadow: {
+                        premium: '0 25px 70px rgba(0,0,0,.10)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tiktok-hero {
+            background:
+                radial-gradient(circle at 10% 20%, rgba(37,244,238,.13), transparent 32%),
+                radial-gradient(circle at 90% 10%, rgba(254,44,85,.12), transparent 32%),
+                linear-gradient(180deg, #f8ffff 0%, #ffffff 100%);
+        }
+
+        .tiktok-gradient {
+            background: linear-gradient(110deg, #25F4EE 0%, #111111 48%, #FE2C55 100%);
+        }
+
+        .tiktok-button {
+            background: #080808;
+            box-shadow: 4px 4px 0 #25F4EE, -4px -4px 0 #FE2C55;
+            transition: all .25s ease;
+        }
+
+        .tiktok-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 6px 6px 0 #25F4EE, -6px -6px 0 #FE2C55;
+        }
+
+        .tiktok-text {
+            background: linear-gradient(90deg, #111111 0%, #FE2C55 50%, #00AFA9 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-card {
+            box-shadow: 0 25px 80px rgba(8,8,8,.10);
+        }
+
+        .feature-card {
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 45px rgba(8,8,8,.09);
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #00AFA9;
+            box-shadow: 0 0 0 4px rgba(37,244,238,.18);
+        }
+
+        .faq-answer {
+            display: none;
+        }
+
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+
+        .faq-icon {
+            transition: transform .2s ease;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .tiktok-glow {
+            box-shadow: 5px 5px 0 #25F4EE, -5px -5px 0 #FE2C55;
+        }
+
+        .music-bars span {
+            display: block;
+            width: 5px;
+            border-radius: 10px;
+            background: #25F4EE;
+            animation: music 1s ease-in-out infinite alternate;
+        }
+
+        .music-bars span:nth-child(1) { height: 14px; animation-delay: .1s; }
+        .music-bars span:nth-child(2) { height: 24px; animation-delay: .3s; }
+        .music-bars span:nth-child(3) { height: 18px; animation-delay: .5s; }
+        .music-bars span:nth-child(4) { height: 28px; animation-delay: .2s; }
+        .music-bars span:nth-child(5) { height: 13px; animation-delay: .4s; }
+
+        @keyframes music {
+            from { transform: scaleY(.5); }
+            to { transform: scaleY(1); }
+        }
+    </style>
+</head>
+
+<body class="bg-white text-slate-800">
+
+    <!-- NAVIGATION -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-100">
+
+        <nav class="max-w-7xl mx-auto px-5 lg:px-8 h-20 flex items-center justify-between">
+
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+               class="flex items-center gap-3">
+
+                <img
+                    src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                    alt="PlentyHelp Logo"
+                    class="w-11 h-11 object-contain"
+                >
+
+                <div>
+                    <div class="text-[25px] font-black tracking-tight leading-none">
+                        <span class="text-brand-navy">Plenty</span><span class="text-brand-blue">Help</span>
+                    </div>
+                    <p class="text-[9px] text-slate-500 font-semibold tracking-[2px] mt-1">
+                        FIND. LEARN. GROW.
+                    </p>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+                <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="hover:text-brand-blue transition">All Platforms</a>
+                <a href="#how-it-works" class="hover:text-brand-blue transition">How It Works</a>
+                <a href="#features" class="hover:text-brand-blue transition">Features</a>
+                <a href="#faq" class="hover:text-brand-blue transition">FAQ</a>
+            </div>
+
+            <a href="#downloader"
+               class="hidden sm:inline-flex items-center gap-2 bg-black text-white px-5 py-3 rounded-xl text-sm font-bold hover:bg-slate-800 transition">
+                <i class="fa-solid fa-download"></i>
+                Get Started
+            </a>
+
+            <button id="mobileMenuButton"
+                    class="md:hidden w-11 h-11 rounded-xl bg-slate-100 text-brand-navy"
+                    aria-label="Open navigation menu">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </nav>
+
+        <div id="mobileMenu" class="hidden md:hidden px-5 pb-5 border-t border-slate-100">
+            <div class="flex flex-col gap-4 pt-5 text-sm font-semibold">
+                <a href="{% url 'social_media_file_extracter:social_media_home' %}">All Platforms</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#features">Features</a>
+                <a href="#faq">FAQ</a>
+                <a href="#downloader" class="text-teal-600">Start Processing</a>
+            </div>
+        </div>
+    </header>
+
+
+    <main>
+
+        <!-- HERO -->
+        <section class="tiktok-hero relative overflow-hidden">
+
+            <div class="max-w-7xl mx-auto px-5 lg:px-8 pt-16 md:pt-24 pb-24">
+
+                <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+                    <div>
+
+                        <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full px-4 py-2 mb-7 shadow-sm">
+                            <i class="fa-brands fa-tiktok text-black"></i>
+                            <span class="text-xs font-bold text-slate-700 tracking-wide">TIKTOK VIDEO TOOL</span>
+                        </div>
+
+                        <h1 class="text-4xl sm:text-5xl lg:text-[60px] font-black text-brand-navy leading-[1.1] tracking-tight">
+                            TikTok Video
+                            <span class="tiktok-text block">Downloader</span>
+                            <span class="text-slate-500 text-3xl sm:text-4xl block mt-3">
+                                Videos Made Simple.
+                            </span>
+                        </h1>
+
+                        <p class="mt-7 text-slate-600 text-base md:text-lg leading-8 max-w-xl">
+                            Submit your TikTok video links through a clean, convenient and responsive PlentyHelp experience.
+                        </p>
+
+                        <div class="flex flex-wrap gap-x-6 gap-y-3 mt-8 text-sm font-semibold text-slate-600">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-teal-500"></i>
+                                Easy link submission
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-teal-500"></i>
+                                Mobile friendly
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-teal-500"></i>
+                                Dedicated page
+                            </div>
+                        </div>
+
+                        <a href="#downloader"
+                           class="inline-flex items-center gap-3 mt-9 text-brand-navy font-extrabold hover:gap-5 transition-all">
+                            Try the TikTok tool
+                            <i class="fa-solid fa-arrow-right text-teal-600"></i>
+                        </a>
+
+                    </div>
+
+
+                    <!-- HERO PREVIEW -->
+                    <div class="relative">
+
+                        <div class="absolute -top-12 -right-5 w-48 h-48 bg-cyan-200/50 blur-3xl rounded-full"></div>
+                        <div class="absolute -bottom-10 -left-5 w-48 h-48 bg-pink-200/50 blur-3xl rounded-full"></div>
+
+                        <div class="relative bg-white rounded-[30px] p-7 md:p-9 hero-card border border-slate-100">
+
+                            <div class="flex items-center justify-between mb-8">
+
+                                <div class="flex items-center gap-3">
+                                    <div class="w-14 h-14 rounded-2xl bg-black text-white flex items-center justify-center text-3xl tiktok-glow">
+                                        <i class="fa-brands fa-tiktok"></i>
+                                    </div>
+
+                                    <div>
+                                        <h3 class="font-extrabold text-brand-navy">TikTok Video</h3>
+                                        <p class="text-xs text-slate-500 mt-1">Video link processor</p>
+                                    </div>
+                                </div>
+
+                                <span class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 rounded-full">
+                                    TIKTOK
+                                </span>
+                            </div>
+
+                            <div class="rounded-2xl bg-slate-950 p-6 text-white relative overflow-hidden">
+
+                                <div class="absolute -right-10 -top-10 w-36 h-36 bg-cyan-400/20 blur-3xl rounded-full"></div>
+                                <div class="absolute -left-10 -bottom-10 w-36 h-36 bg-pink-500/20 blur-3xl rounded-full"></div>
+
+                                <div class="relative flex items-center justify-between">
+
+                                    <div>
+                                        <p class="text-xs text-slate-400 font-semibold tracking-widest">YOUR NEXT VIDEO</p>
+                                        <h4 class="text-2xl font-black mt-2">Ready to process?</h4>
+                                        <p class="text-xs text-slate-400 mt-2">Paste a TikTok video link below.</p>
+                                    </div>
+
+                                    <div class="music-bars flex items-center gap-1">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+
+                                </div>
+
+                                <div class="mt-7 flex items-center gap-3 bg-white/10 border border-white/10 rounded-xl p-4">
+                                    <i class="fa-solid fa-link text-cyan-300"></i>
+                                    <span class="text-xs text-slate-300">tiktok.com/@creator/video/...</span>
+                                </div>
+
+                                <div class="mt-4 bg-white text-black text-center py-4 rounded-xl font-extrabold text-sm">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>
+                                    Process TikTok Link
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3 mt-6">
+
+                                <div class="text-center p-3 rounded-xl bg-slate-50">
+                                    <i class="fa-solid fa-video text-teal-600 text-lg"></i>
+                                    <p class="text-xs font-bold text-slate-700 mt-2">Videos</p>
+                                </div>
+
+                                <div class="text-center p-3 rounded-xl bg-slate-50">
+                                    <i class="fa-solid fa-link text-pink-500 text-lg"></i>
+                                    <p class="text-xs font-bold text-slate-700 mt-2">Links</p>
+                                </div>
+
+                                <div class="text-center p-3 rounded-xl bg-slate-50">
+                                    <i class="fa-solid fa-mobile-screen text-slate-700 text-lg"></i>
+                                    <p class="text-xs font-bold text-slate-700 mt-2">Mobile</p>
+                                </div>
+
+                            </div>
+
+                            <p class="text-[10px] text-slate-400 mt-4 text-center">
+                                Media extraction requires a connected provider.
+                            </p>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- DOWNLOADER -->
+        <section id="downloader" class="py-20 px-5">
+
+            <div class="max-w-4xl mx-auto">
+
+                <div class="text-center mb-10">
+                    <span class="text-teal-600 font-bold text-xs tracking-[2px] uppercase">TikTok Link Processor</span>
+
+                    <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">
+                        Paste Your TikTok Link
+                    </h2>
+
+                    <p class="text-slate-500 mt-4 text-sm md:text-base">
+                        Submit a TikTok video URL to get started.
+                    </p>
+                </div>
+
+                <div class="bg-white border border-slate-100 rounded-[28px] p-6 md:p-10 hero-card">
+
+                    <div class="flex items-center gap-3 mb-7">
+
+                        <div class="w-12 h-12 rounded-2xl bg-black text-white flex items-center justify-center text-2xl">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </div>
+
+                        <div>
+                            <h3 class="font-extrabold text-brand-navy text-lg">TikTok Video Processor</h3>
+                            <p class="text-xs text-slate-500 mt-1">Enter your video URL below.</p>
+                        </div>
+
+                    </div>
+
+                    <form id="tiktokForm">
+
+                        <label for="tiktokUrl" class="block text-sm font-bold text-brand-navy mb-3">
+                            TikTok Video URL
+                        </label>
+
+                        <div class="relative">
+
+                            <i class="fa-solid fa-link absolute left-5 top-1/2 -translate-y-1/2 text-teal-600"></i>
+
+                            <input
+                                type="url"
+                                id="tiktokUrl"
+                                name="url"
+                                placeholder="https://www.tiktok.com/@username/video/..."
+                                required
+                                maxlength="2048"
+                                autocomplete="url"
+                                class="url-input w-full border-2 border-slate-200 rounded-2xl py-5 pl-12 pr-5 text-sm md:text-base text-slate-700 transition"
+                            >
+                        </div>
+
+                        <p class="text-xs text-slate-400 mt-3">
+                            <i class="fa-solid fa-circle-info mr-1"></i>
+                            Only submit content you own or have permission to save.
+                        </p>
+
+                        <button
+                            type="submit"
+                            class="tiktok-button w-full mt-7 py-5 rounded-2xl text-white font-extrabold text-base flex items-center justify-center gap-3">
+
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            Process TikTok Link
+
+                        </button>
+
+                    </form>
+
+                    <div id="resultBox"
+                         class="hidden mt-6 p-5 rounded-2xl text-sm leading-6 border"
+                         role="status"
+                         aria-live="polite">
+
+                        <div class="flex items-start gap-3">
+                            <i id="resultIcon" class="fa-solid fa-circle-info mt-1"></i>
+                            <div>
+                                <p id="resultTitle" class="font-extrabold mb-1"></p>
+                                <p id="resultMessage"></p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="flex items-center justify-center gap-2 mt-7 text-xs text-slate-400">
+                        <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+                        Respect content ownership and platform privacy settings.
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- CONTENT TYPES -->
+        <section class="py-20 bg-slate-50">
+
+            <div class="max-w-7xl mx-auto px-5 lg:px-8">
+
+                <div class="text-center mb-14">
+                    <span class="text-teal-600 font-bold text-xs tracking-[2px] uppercase">TikTok Content</span>
+
+                    <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">
+                        A Dedicated Video Experience
+                    </h2>
+
+                    <p class="text-slate-500 mt-4 max-w-2xl mx-auto leading-7">
+                        A dedicated space for submitting TikTok video links and working with supported media.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-7">
+
+                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                        <div class="w-16 h-16 rounded-2xl bg-cyan-50 text-teal-600 flex items-center justify-center text-3xl">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+                        <h3 class="font-extrabold text-brand-navy text-xl mt-6">TikTok Videos</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3">
+                            Submit supported TikTok video URLs through the dedicated processor.
+                        </p>
+                    </div>
+
+                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                        <div class="w-16 h-16 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-3xl">
+                            <i class="fa-solid fa-link"></i>
+                        </div>
+                        <h3 class="font-extrabold text-brand-navy text-xl mt-6">Shared Links</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3">
+                            A straightforward place to submit TikTok links copied from supported sharing options.
+                        </p>
+                    </div>
+
+                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center text-3xl">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <h3 class="font-extrabold text-brand-navy text-xl mt-6">Mobile Experience</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3">
+                            A responsive layout designed for people using phones, tablets and computers.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- FEATURES -->
+        <section id="features" class="py-20">
+
+            <div class="max-w-7xl mx-auto px-5 lg:px-8">
+
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-teal-600 font-bold text-xs tracking-[2px] uppercase">Why PlentyHelp</span>
+                    <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">
+                        Built for Convenience
+                    </h2>
+                    <p class="text-slate-500 mt-4 leading-7">
+                        A clean and intuitive interface that keeps the important actions within reach.
+                    </p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-50 text-teal-600 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Simple Workflow</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3">Submit your link through a clear and uncomplicated interface.</p>
+                    </div>
+
+                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                        <div class="w-14 h-14 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-mobile-screen"></i>
+                        </div>
+                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Responsive Design</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3">A layout that adapts to mobile phones, tablets and desktop screens.</p>
+                    </div>
+
+                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Privacy Conscious</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3">Designed to respect content ownership and platform privacy controls.</p>
+                    </div>
+
+                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-link"></i>
+                        </div>
+                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Direct Link Input</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3">A dedicated input field makes link submission easy to understand.</p>
+                    </div>
+
+                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                        <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">Independent Platform</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3">A dedicated page that can have its own backend and extraction provider.</p>
+                    </div>
+
+                    <div class="feature-card bg-white rounded-3xl p-8 border border-slate-100">
+                        <div class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                        <h3 class="font-extrabold text-brand-navy text-lg mt-6">User Friendly</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3">A modern interface with clear actions and helpful guidance.</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section id="how-it-works" class="py-20 bg-slate-50">
+
+            <div class="max-w-7xl mx-auto px-5 lg:px-8">
+
+                <div class="text-center mb-16">
+                    <span class="text-teal-600 font-bold text-xs tracking-[2px] uppercase">Three Simple Steps</span>
+                    <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">How It Works</h2>
+                    <p class="text-slate-500 mt-4">Getting started is straightforward.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-10">
+
+                    <div class="text-center">
+                        <div class="w-20 h-20 rounded-3xl bg-cyan-50 text-teal-600 flex items-center justify-center text-3xl mx-auto">
+                            <i class="fa-solid fa-copy"></i>
+                        </div>
+                        <div class="text-xs font-black text-teal-600 mt-6">STEP 01</div>
+                        <h3 class="text-xl font-extrabold text-brand-navy mt-3">Copy Your Link</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">
+                            Copy the TikTok video URL you have permission to save.
+                        </p>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="w-20 h-20 rounded-3xl bg-pink-50 text-pink-600 flex items-center justify-center text-3xl mx-auto">
+                            <i class="fa-solid fa-paste"></i>
+                        </div>
+                        <div class="text-xs font-black text-pink-600 mt-6">STEP 02</div>
+                        <h3 class="text-xl font-extrabold text-brand-navy mt-3">Paste Your Link</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">
+                            Paste the copied URL into the PlentyHelp TikTok processor.
+                        </p>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="w-20 h-20 rounded-3xl bg-slate-200 text-slate-800 flex items-center justify-center text-3xl mx-auto">
+                            <i class="fa-solid fa-download"></i>
+                        </div>
+                        <div class="text-xs font-black text-slate-700 mt-6">STEP 03</div>
+                        <h3 class="text-xl font-extrabold text-brand-navy mt-3">Get Your Media</h3>
+                        <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">
+                            Once a compatible extraction provider is connected, use its available media options.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- FAQ -->
+        <section id="faq" class="py-20">
+
+            <div class="max-w-3xl mx-auto px-5">
+
+                <div class="text-center mb-12">
+                    <span class="text-teal-600 font-bold text-xs tracking-[2px] uppercase">Have Questions?</span>
+                    <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">
+                        Frequently Asked Questions
+                    </h2>
+                </div>
+
+                <div class="space-y-4">
+
+                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                            <span class="font-bold text-brand-navy text-sm md:text-base">How do I use the TikTok downloader?</span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-teal-600"></i>
+                        </button>
+                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                            Copy a TikTok video URL, paste it into the input field and submit it. The extraction provider must be connected before media can be returned.
+                        </div>
+                    </div>
+
+                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                            <span class="font-bold text-brand-navy text-sm md:text-base">Does it support TikTok video links?</span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-teal-600"></i>
+                        </button>
+                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                            The interface is designed for TikTok video URLs. Actual extraction support depends on the provider you connect.
+                        </div>
+                    </div>
+
+                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                            <span class="font-bold text-brand-navy text-sm md:text-base">Can I use it on my phone?</span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-teal-600"></i>
+                        </button>
+                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                            Yes. The page is responsive and designed for mobile phones, tablets and desktop computers.
+                        </div>
+                    </div>
+
+                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                            <span class="font-bold text-brand-navy text-sm md:text-base">Why is my TikTok link not working?</span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-teal-600"></i>
+                        </button>
+                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                            Check that the URL is complete and points to TikTok. Private, deleted, restricted or unsupported content may not be accessible.
+                        </div>
+                    </div>
+
+                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                            <span class="font-bold text-brand-navy text-sm md:text-base">Is TikTok extraction already connected?</span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-teal-600"></i>
+                        </button>
+                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                            Not yet. This page currently provides the frontend interface and basic URL validation. A dedicated Django endpoint and extraction provider still need to be implemented.
+                        </div>
+                    </div>
+
+                    <div class="faq-item bg-white border border-slate-100 rounded-2xl p-6">
+                        <button class="faq-question w-full flex items-center justify-between text-left gap-5">
+                            <span class="font-bold text-brand-navy text-sm md:text-base">Can I download any TikTok video?</span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-teal-600"></i>
+                        </button>
+                        <div class="faq-answer pt-4 text-sm text-slate-500 leading-7">
+                            Only use the tool for content you own or have permission to save. Do not bypass privacy settings, access controls or applicable platform restrictions.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- CTA -->
+        <section class="py-20 px-5">
+
+            <div class="max-w-6xl mx-auto rounded-[32px] overflow-hidden relative bg-slate-950">
+
+                <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
+                <div class="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-pink-500/20 blur-3xl"></div>
+
+                <div class="relative z-10 text-center px-6 py-16 md:py-20">
+
+                    <div class="w-16 h-16 rounded-2xl bg-white text-black flex items-center justify-center text-3xl mx-auto mb-7 tiktok-glow">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </div>
+
+                    <h2 class="text-3xl md:text-5xl font-black text-white leading-tight">
+                        Your TikTok Links.
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-pink-400">
+                            One Simple Place.
+                        </span>
+                    </h2>
+
+                    <p class="text-slate-300 mt-5 max-w-xl mx-auto leading-7">
+                        Discover a cleaner way to submit TikTok video links with PlentyHelp.
+                    </p>
+
+                    <a href="#downloader"
+                       class="inline-flex items-center gap-3 bg-white text-brand-navy px-8 py-4 rounded-xl font-extrabold mt-9 hover:bg-cyan-50 transition">
+                        <i class="fa-solid fa-link"></i>
+                        Process Your Link
+                    </a>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-navy text-white pt-16 pb-8">
+
+        <div class="max-w-7xl mx-auto px-5 lg:px-8">
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 pb-14">
+
+                <div class="lg:col-span-2">
+
+                    <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+                       class="inline-flex items-center gap-3">
+
+                        <img
+                            src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                            alt="PlentyHelp Logo"
+                            class="w-12 h-12 object-contain"
+                        >
+
+                        <div>
+                            <div class="text-3xl font-black tracking-tight">
+                                <span class="text-white">Plenty</span><span class="text-brand-cyan">Help</span>
+                            </div>
+                            <p class="text-[9px] tracking-[2px] text-blue-200 font-semibold">
+                                FIND. LEARN. GROW.
+                            </p>
+                        </div>
+                    </a>
+
+                    <p class="text-blue-100/70 text-sm leading-7 mt-6 max-w-md">
+                        PlentyHelp brings useful digital tools and resources together to make everyday online tasks easier.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-extrabold text-white mb-6">Quick Links</h4>
+                    <div class="space-y-4 text-sm text-blue-100/70">
+                        <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="block hover:text-white transition">All Platforms</a>
+                        <a href="#how-it-works" class="block hover:text-white transition">How It Works</a>
+                        <a href="#features" class="block hover:text-white transition">Features</a>
+                        <a href="#faq" class="block hover:text-white transition">FAQs</a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-extrabold text-white mb-6">Social Media</h4>
+                    <div class="space-y-4 text-sm text-blue-100/70">
+                        <a href="{% url 'social_media_file_extracter:extractor_home' %}" class="block hover:text-white transition">Facebook</a>
+                        <a href="{% url 'social_media_file_extracter:instagram_extractor' %}" class="block hover:text-white transition">Instagram</a>
+                        <a href="{% url 'social_media_file_extracter:tiktok_extractor' %}" class="block hover:text-white transition">TikTok</a>
+                        <a href="{% url 'social_media_file_extracter:twitter_extractor' %}" class="block hover:text-white transition">X / Twitter</a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="border-t border-white/10 pt-7 flex flex-col md:flex-row items-center justify-between gap-4">
+
+                <p class="text-xs text-blue-100/60 text-center">
+                    © {% now "Y" %} PlentyHelp. All rights reserved.
+                </p>
+
+                <p class="text-xs text-blue-100/60 text-center">
+                    Use responsibly. Respect content ownership and platform rules.
+                </p>
+
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // Mobile navigation
+        const mobileMenuButton = document.getElementById('mobileMenuButton');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        mobileMenuButton.addEventListener('click', function () {
+
+            mobileMenu.classList.toggle('hidden');
+
+            const icon = mobileMenuButton.querySelector('i');
+
+            if (mobileMenu.classList.contains('hidden')) {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            }
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                mobileMenu.classList.add('hidden');
+
+                const icon = mobileMenuButton.querySelector('i');
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            });
+        });
+
+
+        // FAQ accordion
+        document.querySelectorAll('.faq-question').forEach(function (button) {
+
+            button.addEventListener('click', function () {
+
+                const currentItem = button.closest('.faq-item');
+
+                document.querySelectorAll('.faq-item').forEach(function (item) {
+                    if (item !== currentItem) {
+                        item.classList.remove('active');
+                    }
+                });
+
+                currentItem.classList.toggle('active');
+            });
+        });
+
+
+        // Result display
+        const tiktokForm = document.getElementById('tiktokForm');
+        const tiktokUrl = document.getElementById('tiktokUrl');
+
+        const resultBox = document.getElementById('resultBox');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultMessage = document.getElementById('resultMessage');
+        const resultIcon = document.getElementById('resultIcon');
+
+        function showResult(type, title, message) {
+
+            resultBox.classList.remove(
+                'hidden',
+                'bg-red-50',
+                'border-red-200',
+                'text-red-700',
+                'bg-green-50',
+                'border-green-200',
+                'text-green-700',
+                'bg-blue-50',
+                'border-blue-200',
+                'text-blue-700'
+            );
+
+            if (type === 'error') {
+
+                resultBox.classList.add('bg-red-50', 'border-red-200', 'text-red-700');
+                resultIcon.className = 'fa-solid fa-circle-exclamation mt-1';
+
+            } else if (type === 'success') {
+
+                resultBox.classList.add('bg-green-50', 'border-green-200', 'text-green-700');
+                resultIcon.className = 'fa-solid fa-circle-check mt-1';
+
+            } else {
+
+                resultBox.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-700');
+                resultIcon.className = 'fa-solid fa-circle-info mt-1';
+
+            }
+
+            resultTitle.textContent = title;
+            resultMessage.textContent = message;
+        }
+
+
+        // Validate TikTok URLs
+        function isValidTikTokUrl(value) {
+
+            try {
+
+                const parsed = new URL(value);
+
+                const allowedHosts = [
+                    'tiktok.com',
+                    'www.tiktok.com',
+                    'm.tiktok.com',
+                    'vm.tiktok.com',
+                    'vt.tiktok.com'
+                ];
+
+                return (
+                    ['http:', 'https:'].includes(parsed.protocol) &&
+                    allowedHosts.includes(parsed.hostname.toLowerCase())
+                );
+
+            } catch (error) {
+                return false;
+            }
+        }
+
+
+        // Form submission
+        tiktokForm.addEventListener('submit', function (event) {
+
+            event.preventDefault();
+
+            const url = tiktokUrl.value.trim();
+
+            if (!url) {
+
+                showResult(
+                    'error',
+                    'Missing TikTok URL',
+                    'Please paste a TikTok video URL.'
+                );
+
+                tiktokUrl.focus();
+                return;
+            }
+
+            if (!isValidTikTokUrl(url)) {
+
+                showResult(
+                    'error',
+                    'Invalid TikTok Link',
+                    'Please enter a valid URL from an approved TikTok domain.'
+                );
+
+                tiktokUrl.focus();
+                return;
+            }
+
+            showResult(
+                'info',
+                'TikTok Link Ready',
+                'Your link passed the basic URL check. The TikTok extraction service has not yet been connected, so media cannot be downloaded at this stage.'
+            );
+
+        });
+
+    </script>
+
+</body>
+</html>

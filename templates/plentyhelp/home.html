@@ -1,242 +1,622 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PlentyHelp · Launch Countdown</title>
-    <!-- Tailwind CSS (v3 via CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-    <!-- Google Font (Inter) -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        /* subtle glow animation for the launch date */
-        @keyframes softPulse {
-            0%, 100% { opacity: 1; text-shadow: 0 0 20px rgba(168, 85, 247, 0.4); }
-            50% { opacity: 0.9; text-shadow: 0 0 30px rgba(168, 85, 247, 0.7); }
-        }
-        .glow-date {
-            animation: softPulse 3s infinite ease-in-out;
-        }
-        /* gradient text for extra power */
-        .gradient-text {
-            background: linear-gradient(135deg, #a855f7 0%, #7e22ce 50%, #6b21a8 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        /* light glassmorphism */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-        }
-        /* soft shadow for cards */
-        .card-shadow {
-            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
-        }
-        /* decorative blurred circles */
-        .blob {
-            filter: blur(80px);
-            opacity: 0.35;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>PlentyHelp - Find. Learn. Grow.</title>
+  <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+    
+    /* ==================== ANTI-OVERSCROLL - iOS FIX ==================== */
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #ffffff;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      will-change: transform;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .scroll-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: none;
+      background: #ffffff;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+      will-change: scroll-position;
+    }
+    
+    .scroll-container::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+    }
+    
+    @supports (-webkit-touch-callout: none) {
+      .scroll-container {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: none;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+      }
+    }
+    
+    .scroll-boundary {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #0083B0, #00B4DB, #8B5CF6);
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .scroll-boundary.visible {
+      opacity: 1;
+    }
+
+    .gradient-blue { background: linear-gradient(135deg, #0083B0, #00B4DB); }
+    .gradient-green { background: linear-gradient(135deg, #00A859, #00C853); }
+    .gradient-purple { background: linear-gradient(135deg, #8B5CF6, #6D28D9); }
+    .gradient-orange { background: linear-gradient(135deg, #FF9800, #FFC107); }
+    .gradient-pink { background: linear-gradient(135deg, #EC4899, #BE185D); }
+    .gradient-teal { background: linear-gradient(135deg, #0D9488, #0F766E); }
+    .gradient-indigo { background: linear-gradient(135deg, #4F46E5, #4338CA); }
+
+    .hero-bg { background: linear-gradient(135deg, #f0f9ff, #ffffff, #f5f3ff); }
+    
+    html { scroll-behavior: smooth; }
+
+    .brand-text {
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      font-size: 26px;
+    }
+    .brand-black { color: #1e1b4b; }
+    .brand-blue { color: #0083B0; }
+    .brand-white { color: #ffffff; }
+    .footer-brand-blue { color: #00B4DB; }
+
+    .tagline {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3px; 
+      color: #94a3b8;
+      text-align: left;
+      margin-top: 5px;
+      margin-left: 5px;
+      line-height: 1;
+      width: 100%;
+    }
+    
+    .dot-blue { color: #0083B0; }
+    .dot-green { color: #00A859; }
+    .dot-purple { color: #8B5CF6; }
+
+    .header-logo { height: 48px; width: auto; }
+    .footer-logo { height: 40px; width: auto; }
+
+    #mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    #mobile-menu.open {
+      max-height: 500px;
+      opacity: 1;
+    }
+    .hamburger-line {
+      transition: all 0.3s ease;
+    }
+    .hamburger-active .line-1 { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger-active .line-2 { opacity: 0; }
+    .hamburger-active .line-3 { transform: rotate(-45deg) translate(5px, -5px); }
+
+    .testimonial-slider {
+      position: relative;
+      overflow: hidden;
+    }
+    .testimonial-track {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .testimonial-slide {
+      min-width: 100%;
+      padding: 0 15px;
+    }
+    .testimonial-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: white;
+      color: #1e1b4b;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .testimonial-nav-btn:hover {
+      background: #1e1b4b;
+      color: white;
+    }
+    .testimonial-prev { left: 10px; }
+    .testimonial-next { right: 10px; }
+    
+    .testimonial-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .testimonial-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d1d5db;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .testimonial-dot.active {
+      background: #0083B0;
+      width: 24px;
+      border-radius: 20px;
+    }
+  </style>
 </head>
-<body class="bg-gradient-to-br from-purple-50 via-indigo-50 to-pink-50 min-h-screen flex items-center justify-center p-4 antialiased relative overflow-x-hidden">
+<body>
 
-    <!-- decorative light blobs -->
-    <div class="blob absolute top-0 left-0 w-80 h-80 bg-purple-300 rounded-full"></div>
-    <div class="blob absolute bottom-0 right-0 w-96 h-96 bg-indigo-300 rounded-full"></div>
-    <div class="blob absolute top-1/2 left-1/3 w-72 h-72 bg-pink-200 rounded-full"></div>
+  <div id="scrollBoundary" class="scroll-boundary"></div>
 
-    <!-- main container -->
-    <main class="w-full max-w-4xl mx-auto relative z-10">
+  <div class="scroll-container" id="scrollContainer">
+    
+    <div class="main-wrapper">
 
-        <!-- MAIN CARD – light glass effect -->
-        <div class="glass-card rounded-3xl p-8 md:p-12 card-shadow border border-white/80 relative">
+      <!-- Header -->
+      <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+          
+          <a href="#" class="flex items-center gap-2.5">
+            <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp Logo" class="header-logo">
+            <div class="flex flex-col justify-center">
+              <span class="brand-text">
+                <span class="brand-black">Plenty</span><span class="brand-blue">Help</span>
+              </span>
+              <span class="tagline">Find<span class="dot-blue">.</span> Learn<span class="dot-green">.</span> Grow<span class="dot-purple">.</span></span>
+            </div>
+          </a>
+          
+          <nav class="hidden md:flex items-center gap-8 text-gray-700 font-medium text-sm">
+            <a href="#services" class="hover:text-blue-600 transition">Services</a>
+            <a href="#about" class="hover:text-blue-600 transition">About</a>
+            <a href="#blog" class="hover:text-blue-600 transition">Blogs</a>
+            <a href="#contact" class="hover:text-blue-600 transition">Contact</a>
+          </nav>
 
-            <!-- badge / announcement -->
-            <div class="flex justify-center mb-6">
-                <span class="inline-flex items-center gap-2 bg-purple-100 text-purple-700 text-sm font-semibold px-4 py-1.5 rounded-full border border-purple-200 shadow-sm">
-                    <i class="fas fa-bullhorn text-purple-500"></i>
-                    New Launch Date Announced
+          <div class="flex items-center gap-3">
+            <a href="#services" class="hidden md:inline-block gradient-blue text-white px-6 py-2.5 rounded-full font-bold text-sm shadow-lg shadow-blue-200 hover:shadow-xl hover:scale-105 transition">
+              Get Started Free
+            </a>
+
+            <button id="hamburger-btn" class="md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-lg hover:bg-gray-100 transition" aria-label="Menu">
+              <div class="hamburger-line line-1 w-6 h-0.5 bg-[#1e1b4b] mb-1.5 rounded"></div>
+              <div class="hamburger-line line-2 w-6 h-0.5 bg-[#1e1b4b] mb-1.5 rounded"></div>
+              <div class="hamburger-line line-3 w-6 h-0.5 bg-[#1e1b4b] rounded"></div>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-100 shadow-lg">
+          <div class="px-6 py-4 flex flex-col gap-1">
+            <a href="#services" class="py-3 text-gray-800 font-medium border-b border-gray-50 hover:text-blue-600 transition">Services</a>
+            <a href="#about" class="py-3 text-gray-800 font-medium border-b border-gray-50 hover:text-blue-600 transition">About</a>
+            <a href="#blog" class="py-3 text-gray-800 font-medium border-b border-gray-50 hover:text-blue-600 transition">Blogs</a>
+            <a href="#contact" class="py-3 text-gray-800 font-medium border-b border-gray-50 hover:text-blue-600 transition">Contact</a>
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="py-3 text-gray-800 font-medium border-b border-gray-50 hover:text-blue-600 transition">Downloader</a>
+            <a href="#services" class="mt-4 gradient-blue text-white px-6 py-3 rounded-xl font-bold text-center shadow-md">Get Started Free</a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Hero Section -->
+      <section class="hero-bg py-20 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center">
+          
+          <div class="inline-flex items-center gap-2 bg-white border border-green-200 text-green-700 px-4 py-1.5 rounded-full text-xs font-bold mb-6 shadow-sm">
+            <i class="fas fa-unlock"></i> 100% Free. No Sign-Up Required.
+          </div>
+
+          <h1 class="text-4xl md:text-6xl font-extrabold leading-tight text-[#1e1b4b]">
+            Your One-Stop Hub for <br>
+            <span class="text-transparent bg-clip-text gradient-blue">Education</span> & <span class="text-transparent bg-clip-text gradient-purple">Digital Growth</span>
+          </h1>
+          <p class="mt-6 text-lg text-gray-600 max-w-2xl mx-auto">
+            From BECE practice tests to organizational tools, PlentyHelp gives you the tools to <strong>Find. Learn. Grow.</strong>
+          </p>
+          
+          <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+            <a href="#services" class="gradient-blue text-white px-8 py-4 rounded-xl font-bold shadow-lg shadow-blue-200 hover:shadow-xl hover:scale-105 transition text-lg">
+              Start Learning Free
+            </a>
+            <a href="#services" class="bg-white border-2 border-gray-200 text-[#1e1b4b] px-8 py-4 rounded-xl font-bold hover:border-blue-500 hover:text-blue-600 transition text-lg">
+              Explore Tools
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Core Solutions Section -->
+      <section id="services" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+          <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-[#1e1b4b]">Our Core Solutions</h2>
+            <p class="text-gray-600 mt-3 text-lg">Supercharge your academics, business, and organization with these free tools.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <!-- Service 1: CBT BECE Tests — LIVE -->
+            <div class="bg-white rounded-3xl p-8 shadow-lg border border-gray-100 hover:-translate-y-2 transition duration-300">
+              <div class="w-14 h-14 rounded-2xl gradient-blue flex items-center justify-center text-white text-2xl mb-6">
+                <i class="fas fa-graduation-cap"></i>
+              </div>
+              <h3 class="text-xl font-extrabold text-[#1e1b4b] mb-3">Free CBT BECE Tests</h3>
+              <p class="text-gray-600 text-sm leading-relaxed mb-6">Practice real BECE questions with instant scoring. No account needed, just pure practice!</p>
+              <a href="{% url 'student_portal:bece_dashboard' %}" class="gradient-blue text-white px-4 py-2 rounded-lg text-sm font-bold block text-center">Take a Test Now</a>
+            </div>
+
+            <!-- Service 2: School Lesson Tools — FROZEN -->
+            <div class="bg-white rounded-3xl p-8 shadow-lg border-2 border-dashed border-gray-200 hover:-translate-y-2 transition duration-300 opacity-75">
+              <div class="w-14 h-14 rounded-2xl gradient-green flex items-center justify-center text-white text-2xl mb-6">
+                <i class="fas fa-chalkboard-teacher"></i>
+              </div>
+              <h3 class="text-xl font-extrabold text-[#1e1b4b] mb-3">School Lesson Tools</h3>
+              <p class="text-gray-600 text-sm leading-relaxed mb-6">Download curriculum notes and generate a professional class timetable in minutes.</p>
+              <span class="gradient-green text-white px-4 py-2 rounded-lg text-sm font-bold block text-center opacity-60 cursor-not-allowed">Coming Soon</span>
+            </div>
+
+            <!-- Service 3: School Management Suite — FROZEN -->
+            <div class="bg-white rounded-3xl p-8 shadow-lg border-2 border-dashed border-gray-200 hover:-translate-y-2 transition duration-300 opacity-75">
+              <div class="w-14 h-14 rounded-2xl gradient-teal flex items-center justify-center text-white text-2xl mb-6">
+                <i class="fas fa-school"></i>
+              </div>
+              <h3 class="text-xl font-extrabold text-[#1e1b4b] mb-3">School Management Suite</h3>
+              <p class="text-gray-600 text-sm leading-relaxed mb-6">Complete school management — student records, attendance, results, report cards, and fees tracking.</p>
+              <span class="gradient-teal text-white px-4 py-2 rounded-lg text-sm font-bold block text-center opacity-60 cursor-not-allowed">Coming Soon</span>
+            </div>
+
+            <!-- Service 4: Small Business Toolkit — FROZEN -->
+            <div class="bg-white rounded-3xl p-8 shadow-lg border-2 border-dashed border-gray-200 hover:-translate-y-2 transition duration-300 opacity-75">
+              <div class="w-14 h-14 rounded-2xl gradient-indigo flex items-center justify-center text-white text-2xl mb-6">
+                <i class="fas fa-briefcase"></i>
+              </div>
+              <h3 class="text-xl font-extrabold text-[#1e1b4b] mb-3">Small Business Toolkit</h3>
+              <p class="text-gray-600 text-sm leading-relaxed mb-6">Invoices, receipts, inventory, customer ledger, and POS — everything small businesses need to grow.</p>
+              <span class="gradient-indigo text-white px-4 py-2 rounded-lg text-sm font-bold block text-center opacity-60 cursor-not-allowed">Coming Soon</span>
+            </div>
+
+            <!-- Service 5: Church / NGO Management — FROZEN -->
+            <div class="bg-white rounded-3xl p-8 shadow-lg border-2 border-dashed border-gray-200 hover:-translate-y-2 transition duration-300 opacity-75">
+              <div class="w-14 h-14 rounded-2xl gradient-pink flex items-center justify-center text-white text-2xl mb-6">
+                <i class="fas fa-hands-helping"></i>
+              </div>
+              <h3 class="text-xl font-extrabold text-[#1e1b4b] mb-3">Church / NGO Manager</h3>
+              <p class="text-gray-600 text-sm leading-relaxed mb-6">Manage members, donations, attendance, events, and communications for churches and NGOs.</p>
+              <span class="gradient-pink text-white px-4 py-2 rounded-lg text-sm font-bold block text-center opacity-60 cursor-not-allowed">Coming Soon</span>
+            </div>
+
+            <!-- Service 6: Social Media File Downloader — LIVE -->
+            <div class="bg-white rounded-3xl p-8 shadow-lg border border-gray-100 hover:-translate-y-2 transition duration-300">
+              <div class="w-14 h-14 rounded-2xl gradient-purple flex items-center justify-center text-white text-2xl mb-6">
+                <i class="fas fa-download"></i>
+              </div>
+              <h3 class="text-xl font-extrabold text-[#1e1b4b] mb-3">Social Media File Downloader</h3>
+              <p class="text-gray-600 text-sm leading-relaxed mb-6">Download videos, images, and audio from your favorite social media platforms — fast, free, and no sign-up required.</p>
+              <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="gradient-purple text-white px-4 py-2 rounded-lg text-sm font-bold block text-center">Download Files</a>
+            </div>
+
+            <!-- Service 7: Placeholder -->
+            <div class="bg-white rounded-3xl p-8 shadow-lg border-2 border-dashed border-gray-200 hover:-translate-y-2 transition duration-300 opacity-75">
+              <div class="w-14 h-14 rounded-2xl gradient-orange flex items-center justify-center text-white text-2xl mb-6">
+                <i class="fas fa-rocket"></i>
+              </div>
+              <h3 class="text-xl font-extrabold text-[#1e1b4b] mb-3">More Tools Coming Soon</h3>
+              <p class="text-gray-600 text-sm leading-relaxed mb-6">We're building more tools to help you Find, Learn, and Grow. Check back soon!</p>
+              <span class="gradient-orange text-white px-4 py-2 rounded-lg text-sm font-bold block text-center opacity-60 cursor-not-allowed">Coming Soon</span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials Carousel -->
+      <section id="about" class="py-20 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+          <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-[#1e1b4b]">Why PlentyHelp is Your Digital Ally</h2>
+            <p class="text-gray-600 mt-3 text-lg">Hear from the people who use our platform every day.</p>
+          </div>
+
+          <div class="testimonial-slider">
+            
+            <button class="testimonial-nav-btn testimonial-prev" onclick="moveSlide(-1)">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            
+            <div class="testimonial-track" id="testimonialTrack">
+              
+              <div class="testimonial-slide">
+                <div class="p-8 border rounded-2xl bg-gray-50 text-center h-full">
+                  <div class="text-yellow-400 mb-3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                  <p class="text-gray-700 italic text-lg">"I passed my BECE with flying colors thanks to the free tests. And I didn't have to sign up for anything!"</p>
+                  <p class="mt-6 font-bold text-[#1e1b4b]">- Chidi, Student</p>
+                </div>
+              </div>
+
+              <div class="testimonial-slide">
+                <div class="p-8 border rounded-2xl bg-gray-50 text-center h-full">
+                  <div class="text-yellow-400 mb-3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                  <p class="text-gray-700 italic text-lg">"The school management suite saved us hours of paperwork every week. Our admin has never been this smooth."</p>
+                  <p class="mt-6 font-bold text-[#1e1b4b]">- Mrs. Okafor, School Principal</p>
+                </div>
+              </div>
+
+              <div class="testimonial-slide">
+                <div class="p-8 border rounded-2xl bg-gray-50 text-center h-full">
+                  <div class="text-yellow-400 mb-3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                  <p class="text-gray-700 italic text-lg">"My shop runs better with the toolkit. Invoices, receipts, and inventory all in one place. Lifesaver!"</p>
+                  <p class="mt-6 font-bold text-[#1e1b4b]">- Ibrahim, Shop Owner</p>
+                </div>
+              </div>
+
+              <div class="testimonial-slide">
+                <div class="p-8 border rounded-2xl bg-gray-50 text-center h-full">
+                  <div class="text-yellow-400 mb-3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                  <p class="text-gray-700 italic text-lg">"We track our church members, donations, and events easily now. A great blessing to our ministry."</p>
+                  <p class="mt-6 font-bold text-[#1e1b4b]">- Pastor David, Church Administrator</p>
+                </div>
+              </div>
+
+              <div class="testimonial-slide">
+                <div class="p-8 border rounded-2xl bg-gray-50 text-center h-full">
+                  <div class="text-yellow-400 mb-3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                  <p class="text-gray-700 italic text-lg">"Downloading lesson notes for my kids used to be a nightmare. PlentyHelp makes it so simple."</p>
+                  <p class="mt-6 font-bold text-[#1e1b4b]">- Mrs. Ngozi, Parent</p>
+                </div>
+              </div>
+
+              <div class="testimonial-slide">
+                <div class="p-8 border rounded-2xl bg-gray-50 text-center h-full">
+                  <div class="text-yellow-400 mb-3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                  <p class="text-gray-700 italic text-lg">"Our NGO finally has a simple way to track donors and volunteers. It's professional and free!"</p>
+                  <p class="mt-6 font-bold text-[#1e1b4b]">- Amina, NGO Coordinator</p>
+                </div>
+              </div>
+
+            </div>
+
+            <button class="testimonial-nav-btn testimonial-next" onclick="moveSlide(1)">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="testimonial-dots" id="testimonialDots">
+            <span class="testimonial-dot active" onclick="goToSlide(0)"></span>
+            <span class="testimonial-dot" onclick="goToSlide(1)"></span>
+            <span class="testimonial-dot" onclick="goToSlide(2)"></span>
+            <span class="testimonial-dot" onclick="goToSlide(3)"></span>
+            <span class="testimonial-dot" onclick="goToSlide(4)"></span>
+            <span class="testimonial-dot" onclick="goToSlide(5)"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Blog / Updates Section -->
+      <section id="blog" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+          <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-[#1e1b4b]">Latest Updates & Blogs</h2>
+            <p class="text-gray-600 mt-3 text-lg">Stay ahead with our latest guides, exam tips, and organizational strategies.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white rounded-3xl overflow-hidden shadow-lg border border-gray-100 hover:-translate-y-2 transition duration-300 flex flex-col">
+              <div class="h-48 gradient-blue flex items-center justify-center text-white text-4xl">
+                <i class="fas fa-book-open"></i>
+              </div>
+              <div class="p-6 flex flex-col flex-grow">
+                <span class="text-xs font-bold text-blue-600 uppercase tracking-wide mb-2">Education</span>
+                <h3 class="text-lg font-extrabold text-[#1e1b4b] mb-2">5 Secrets to Passing Your BECE Exam</h3>
+                <p class="text-gray-600 text-sm leading-relaxed mb-4 flex-grow">Discover the proven strategies and free study resources to top your next BECE exam.</p>
+                <a href="#" class="text-blue-600 font-bold text-sm hover:text-blue-800 transition">Read More <i class="fas fa-arrow-right ml-1"></i></a>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl overflow-hidden shadow-lg border border-gray-100 hover:-translate-y-2 transition duration-300 flex flex-col">
+              <div class="h-48 gradient-teal flex items-center justify-center text-white text-4xl">
+                <i class="fas fa-school"></i>
+              </div>
+              <div class="p-6 flex flex-col flex-grow">
+                <span class="text-xs font-bold text-teal-600 uppercase tracking-wide mb-2">Organizations</span>
+                <h3 class="text-lg font-extrabold text-[#1e1b4b] mb-2">How Schools Save 20 Hours a Week with Automation</h3>
+                <p class="text-gray-600 text-sm leading-relaxed mb-4 flex-grow">See how school administrators cut paperwork with our free management suite.</p>
+                <a href="#" class="text-teal-600 font-bold text-sm hover:text-teal-800 transition">Read More <i class="fas fa-arrow-right ml-1"></i></a>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl overflow-hidden shadow-lg border border-gray-100 hover:-translate-y-2 transition duration-300 flex flex-col">
+              <div class="h-48 gradient-indigo flex items-center justify-center text-white text-4xl">
+                <i class="fas fa-briefcase"></i>
+              </div>
+              <div class="p-6 flex flex-col flex-grow">
+                <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide mb-2">Business</span>
+                <h3 class="text-lg font-extrabold text-[#1e1b4b] mb-2">Simple Tools Every Small Business Needs</h3>
+                <p class="text-gray-600 text-sm leading-relaxed mb-4 flex-grow">From invoices to inventory — practical tools to grow your business without hiring staff.</p>
+                <a href="#" class="text-indigo-600 font-bold text-sm hover:text-indigo-800 transition">Read More <i class="fas fa-arrow-right ml-1"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-12">
+            <a href="#" class="inline-flex items-center gap-3 bg-white border-2 border-[#1e1b4b] text-[#1e1b4b] px-8 py-4 rounded-xl font-bold hover:bg-[#1e1b4b] hover:text-white transition text-lg">
+              View All Blogs <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="bg-[#1e1b4b] text-white py-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+          <div class="grid md:grid-cols-4 gap-8">
+            
+            <div class="md:col-span-2">
+              <div class="flex items-center gap-2 mb-4">
+                <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp" class="footer-logo">
+                <span class="brand-text text-2xl">
+                  <span class="brand-white">Plenty</span><span class="footer-brand-blue">Help</span>
                 </span>
+              </div>
+              <p class="text-gray-400 text-sm max-w-md leading-relaxed">
+                Dedicated to providing world-class educational resources and digital tools to help you Find, Learn, and Grow in every aspect of life.
+              </p>
+              <div class="flex gap-3 mt-6">
+                <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-blue-600 transition"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-blue-400 transition"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-pink-600 transition"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-yellow-500 transition"><i class="fab fa-youtube"></i></a>
+              </div>
             </div>
 
-            <!-- LOGO / brand -->
-            <div class="text-center">
-                <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight text-gray-800">
-                    Plenty<span class="gradient-text">Help</span>
-                </h1>
-                <p class="text-gray-500 text-lg mt-3 font-medium flex items-center justify-center gap-2">
-                    <i class="fas fa-rocket text-purple-500"></i>
-                    Something powerful is coming
-                    <i class="fas fa-rocket text-purple-500"></i>
-                </p>
+            <div>
+              <h4 class="text-lg font-bold mb-4">Quick Links</h4>
+              <ul class="space-y-3 text-sm text-gray-400">
+                <li><a href="#" class="hover:text-white transition">About Us</a></li>
+                <li><a href="#blog" class="hover:text-white transition">Blogs</a></li>
+                <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+              </ul>
             </div>
 
-            <!-- COUNTDOWN -->
-            <div class="mt-10">
-                <p class="text-center text-sm uppercase tracking-[0.3em] text-purple-600 font-semibold mb-4">
-                    Countdown to launch
-                </p>
-
-                <!-- timer grid -->
-                <div id="countdown" class="grid grid-cols-4 gap-3 md:gap-6 text-center">
-                    <!-- days -->
-                    <div class="bg-white/80 rounded-2xl p-3 md:p-5 border border-purple-100 card-shadow">
-                        <span id="days" class="block text-4xl md:text-6xl font-black text-gray-800">00</span>
-                        <span class="text-xs md:text-sm uppercase tracking-wider text-purple-500 font-medium">Days</span>
-                    </div>
-                    <!-- hours -->
-                    <div class="bg-white/80 rounded-2xl p-3 md:p-5 border border-purple-100 card-shadow">
-                        <span id="hours" class="block text-4xl md:text-6xl font-black text-gray-800">00</span>
-                        <span class="text-xs md:text-sm uppercase tracking-wider text-purple-500 font-medium">Hours</span>
-                    </div>
-                    <!-- minutes -->
-                    <div class="bg-white/80 rounded-2xl p-3 md:p-5 border border-purple-100 card-shadow">
-                        <span id="minutes" class="block text-4xl md:text-6xl font-black text-gray-800">00</span>
-                        <span class="text-xs md:text-sm uppercase tracking-wider text-purple-500 font-medium">Minutes</span>
-                    </div>
-                    <!-- seconds -->
-                    <div class="bg-white/80 rounded-2xl p-3 md:p-5 border border-purple-100 card-shadow">
-                        <span id="seconds" class="block text-4xl md:text-6xl font-black text-gray-800">00</span>
-                        <span class="text-xs md:text-sm uppercase tracking-wider text-purple-500 font-medium">Seconds</span>
-                    </div>
+            <div id="contact">
+              <h4 class="text-lg font-bold mb-4">Get Free Updates</h4>
+              <p class="text-sm text-gray-400 mb-4">Get notified when we add new BECE questions, tools, or updates.</p>
+              <form action="#" method="POST" class="flex flex-col gap-3">
+                <input type="email" placeholder="Enter your email address" class="bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-blue-400" required>
+                <button type="submit" class="gradient-blue text-white rounded-lg py-2 text-sm font-bold hover:shadow-lg transition">Subscribe</button>
+              </form>
+              <p class="text-xs text-gray-500 mt-3"><i class="fas fa-shield-alt"></i> No spam, ever. Unsubscribe anytime.</p>
+              
+              <div class="
+                <div class="mt-6 text-xs text-gray-400">
+                  <p>PlentyHelp — Find. Learn. Grow.</p>
                 </div>
+              </div>
             </div>
+          </div>
+          <div class="border-t border-white/10 mt-10 pt-6 text-center text-xs text-gray-500">
+            &copy; <span id="currentYear"></span> PlentyHelp. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
 
-            <!-- LAUNCH DATE BANNER (extended to Nov 30) -->
-            <div class="mt-10 text-center">
-                <div class="inline-block bg-gradient-to-r from-purple-100 via-indigo-100 to-purple-100 rounded-full px-8 py-4 border border-purple-200 shadow-md">
-                    <p class="text-sm uppercase tracking-widest text-purple-600 font-semibold">Extended Launch Date</p>
-                    <p class="text-3xl md:text-4xl font-extrabold glow-date text-gray-800 mt-1">
-                        <i class="fas fa-calendar-check text-purple-500 mr-2"></i>
-                        November 30, 2026
-                    </p>
-                </div>
-                <p class="text-gray-400 text-sm mt-3 italic">
-                    <i class="fas fa-hourglass-half mr-1 text-purple-400"></i> More time to make it extraordinary.
-                </p>
-            </div>
+  <script>
+    // Mobile navigation
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (hamburgerBtn && mobileMenu) {
+      hamburgerBtn.addEventListener('click', function () {
+        mobileMenu.classList.toggle('open');
+        hamburgerBtn.classList.toggle('hamburger-active');
+      });
+      mobileMenu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mobileMenu.classList.remove('open');
+          hamburgerBtn.classList.remove('hamburger-active');
+        });
+      });
+    }
 
-            <!-- CTA / NOTIFY ME -->
-            <div class="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
-                <div class="relative w-full sm:w-80">
-                    <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-purple-400"></i>
-                    <input type="email" placeholder="Your email address" 
-                           class="w-full bg-white/90 border border-purple-200 rounded-full py-3 pl-11 pr-4 text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition shadow-sm" />
-                </div>
-                <button id="notifyBtn" class="w-full sm:w-auto bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-purple-200 transition-all transform hover:scale-105 flex items-center justify-center gap-2">
-                    <i class="fas fa-bell"></i> Notify Me
-                </button>
-            </div>
+    // Testimonials carousel
+    let currentSlide = 0;
+    const testimonialTrack = document.getElementById('testimonialTrack');
+    const testimonialDots = document.querySelectorAll('.testimonial-dot');
+    const totalSlides = testimonialTrack ? testimonialTrack.children.length : 0;
 
-            <!-- small toast message (hidden initially) -->
-            <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-white text-gray-800 px-6 py-3 rounded-full border border-purple-200 shadow-2xl transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2">
-                <i class="fas fa-check-circle text-green-500"></i>
-                <span id="toastMessage">You'll be notified!</span>
-            </div>
+    function updateTestimonialSlide() {
+      if (!testimonialTrack || totalSlides === 0) return;
+      currentSlide = (currentSlide + totalSlides) % totalSlides;
+      testimonialTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+      testimonialDots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentSlide);
+      });
+    }
 
-            <!-- footer note -->
-            <div class="mt-12 text-center text-gray-400 text-xs">
-                <p>PlentyHelp — we're making help plentiful. Launching 11.30.2026</p>
-            </div>
+    function moveSlide(direction) {
+      currentSlide += direction;
+      updateTestimonialSlide();
+    }
 
-        </div> <!-- end card -->
-    </main>
+    function goToSlide(index) {
+      currentSlide = index;
+      updateTestimonialSlide();
+    }
 
-    <!-- JavaScript countdown + toast logic -->
-    <script>
-        (function() {
-            // ---- SET TARGET DATE: November 30, 2026 ----
-            const targetDate = new Date('2026-11-30T00:00:00').getTime();
+    // Keep the copyright year current
+    const yearElement = document.getElementById('currentYear');
+    if (yearElement) yearElement.textContent = new Date().getFullYear();
 
-            // DOM elements
-            const daysEl = document.getElementById('days');
-            const hoursEl = document.getElementById('hours');
-            const minutesEl = document.getElementById('minutes');
-            const secondsEl = document.getElementById('seconds');
-
-            // Format numbers to always have two digits
-            const pad = (num) => String(num).padStart(2, '0');
-
-            // Update countdown every second
-            function updateCountdown() {
-                const now = new Date().getTime();
-                const distance = targetDate - now;
-
-                if (distance < 0) {
-                    daysEl.textContent = '00';
-                    hoursEl.textContent = '00';
-                    minutesEl.textContent = '00';
-                    secondsEl.textContent = '00';
-                    return;
-                }
-
-                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-                daysEl.textContent = pad(days);
-                hoursEl.textContent = pad(hours);
-                minutesEl.textContent = pad(minutes);
-                secondsEl.textContent = pad(seconds);
-            }
-
-            updateCountdown();
-            const intervalId = setInterval(updateCountdown, 1000);
-
-            // ---- Notify button + toast ----
-            const notifyBtn = document.getElementById('notifyBtn');
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
-            const emailInput = document.querySelector('input[type="email"]');
-
-            function showToast(message, isSuccess = true) {
-                toastMessage.textContent = message;
-                const icon = toast.querySelector('i');
-                if (isSuccess) {
-                    icon.className = 'fas fa-check-circle text-green-500';
-                } else {
-                    icon.className = 'fas fa-exclamation-circle text-yellow-500';
-                }
-                toast.classList.remove('opacity-0', 'pointer-events-none');
-                toast.classList.add('opacity-100');
-                setTimeout(() => {
-                    toast.classList.add('opacity-0', 'pointer-events-none');
-                    toast.classList.remove('opacity-100');
-                }, 3000);
-            }
-
-            notifyBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                const email = emailInput.value.trim();
-                if (!email) {
-                    showToast('Please enter your email address.', false);
-                    return;
-                }
-                if (!email.includes('@') || !email.includes('.')) {
-                    showToast('Please enter a valid email address.', false);
-                    return;
-                }
-                showToast(`Thanks! We'll notify ${email} when PlentyHelp launches.`);
-                emailInput.value = '';
-            });
-
-            emailInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    notifyBtn.click();
-                }
-            });
-        })();
-    </script>
+    // Scroll boundary indicator
+    const scrollContainer = document.getElementById('scrollContainer');
+    const scrollBoundary = document.getElementById('scrollBoundary');
+    if (scrollContainer && scrollBoundary) {
+      scrollContainer.addEventListener('scroll', function () {
+        const atBottom = scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 4;
+        scrollBoundary.classList.toggle('visible', atBottom);
+      }, { passive: true });
+    }
+  </script>
 </body>
 </html>

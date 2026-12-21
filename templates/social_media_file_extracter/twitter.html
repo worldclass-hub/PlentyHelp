@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X (Twitter) Video Downloader | PlentyHelp</title>
+    <meta name="description" content="PlentyHelp X video downloader page. Paste an X or Twitter post link to get started.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background: #f8fafc; }
+        .brand-text { font-weight: 900; letter-spacing: -1.5px; }
+        .hero-bg {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(0,131,176,.16), transparent 28%),
+                radial-gradient(circle at 10% 85%, rgba(99,102,241,.13), transparent 30%),
+                linear-gradient(135deg, #09090b 0%, #18181b 55%, #27272a 100%);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #fff 10%, #67e8f9 90%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .tool-card { box-shadow: 0 20px 60px rgba(0,0,0,.18); }
+        .feature-card { transition: .25s ease; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 18px 35px rgba(15,23,42,.08); }
+        .faq-answer { display: none; }
+        .faq-item.active .faq-answer { display: block; }
+        .faq-item.active .faq-chevron { transform: rotate(180deg); }
+        .faq-chevron { transition: transform .2s ease; }
+        .x-icon {
+            width: 62px; height: 62px; display: grid; place-items: center;
+            border-radius: 20px; background: #fff; color: #09090b;
+            font-size: 30px; box-shadow: 0 12px 30px rgba(0,0,0,.2);
+        }
+        .primary-btn { background: #0083B0; transition: .2s ease; }
+        .primary-btn:hover { background: #006d94; transform: translateY(-1px); }
+    </style>
+</head>
+
+<body class="text-slate-800">
+
+<!-- NAVIGATION -->
+<nav class="bg-white border-b border-slate-100 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+        <div class="h-20 flex items-center justify-between">
+
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="flex items-center gap-2">
+                <img
+                    src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                    alt="PlentyHelp logo"
+                    class="w-11 h-11 object-contain"
+                >
+                <div>
+                    <div class="brand-text text-[25px] leading-none">
+                        <span class="text-indigo-950">Plenty</span><span class="text-[#0083B0]">Help</span>
+                    </div>
+                    <p class="text-[9px] font-semibold tracking-[2px] text-slate-400 mt-1">FIND. LEARN. GROW.</p>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+                <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="hover:text-[#0083B0]">Home</a>
+                <a href="#how-it-works" class="hover:text-[#0083B0]">How it works</a>
+                <a href="#features" class="hover:text-[#0083B0]">Features</a>
+                <a href="#faq" class="hover:text-[#0083B0]">FAQs</a>
+            </div>
+
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+               class="hidden md:inline-flex items-center gap-2 px-5 py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-sm font-bold">
+                <i class="fa-solid fa-layer-group"></i> All tools
+            </a>
+
+            <button id="mobile-menu-btn" class="md:hidden text-2xl text-slate-800" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden pb-5 space-y-4 text-sm font-semibold">
+            <a class="block" href="{% url 'social_media_file_extracter:social_media_home' %}">Home</a>
+            <a class="block" href="#how-it-works">How it works</a>
+            <a class="block" href="#features">Features</a>
+            <a class="block" href="#faq">FAQs</a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-bg text-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-20 lg:py-28">
+        <div class="grid lg:grid-cols-2 gap-14 items-center">
+
+            <div>
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-white/10 text-sm text-cyan-200 mb-7">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    X / Twitter media tool
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.08] tracking-tight mb-7">
+                    Get more from your
+                    <span class="gradient-text">X videos.</span>
+                </h1>
+
+                <p class="text-slate-300 text-lg leading-8 max-w-xl mb-9">
+                    Start with an X or Twitter post link. PlentyHelp makes it easy to submit a public post URL and prepare it for supported media extraction.
+                </p>
+
+                <div class="flex flex-wrap gap-4 text-sm text-slate-300">
+                    <span><i class="fa-solid fa-link text-cyan-400 mr-2"></i>Simple link input</span>
+                    <span><i class="fa-solid fa-mobile-screen text-cyan-400 mr-2"></i>Mobile friendly</span>
+                    <span><i class="fa-solid fa-shield-halved text-cyan-400 mr-2"></i>Privacy conscious</span>
+                </div>
+            </div>
+
+            <!-- LINK FORM -->
+            <div class="tool-card bg-white text-slate-900 rounded-3xl p-6 sm:p-9">
+                <div class="flex items-center gap-4 mb-7">
+                    <div class="x-icon"><i class="fa-brands fa-x-twitter"></i></div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold">X Video Downloader</h2>
+                        <p class="text-sm text-slate-500 mt-1">Paste your X or Twitter post link</p>
+                    </div>
+                </div>
+
+                <form id="extract-form">
+                    <label for="post-url" class="block text-sm font-bold mb-3">Post URL</label>
+
+                    <div class="relative">
+                        <i class="fa-solid fa-link absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input
+                            id="post-url"
+                            type="url"
+                            placeholder="https://x.com/username/status/..."
+                            class="w-full border border-slate-200 rounded-xl pl-11 pr-4 py-4 outline-none focus:ring-4 focus:ring-cyan-100 focus:border-cyan-500 text-sm"
+                            required
+                        >
+                    </div>
+
+                    <p class="text-xs text-slate-400 mt-3">
+                        Supported link formats include x.com and twitter.com post URLs.
+                    </p>
+
+                    <button type="submit" class="primary-btn w-full text-white font-bold py-4 rounded-xl mt-6 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Check post link
+                    </button>
+                </form>
+
+                <div id="result-message" class="hidden mt-5 rounded-xl p-4 text-sm leading-6" role="status" aria-live="polite"></div>
+
+                <div class="border-t border-slate-100 mt-7 pt-6 flex items-start gap-3 text-xs text-slate-500 leading-5">
+                    <i class="fa-solid fa-circle-info text-[#0083B0] mt-0.5"></i>
+                    <p>Only use this tool with content you own or have permission to save. Private posts and restricted content are not supported.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- TRUST STRIP -->
+<section class="bg-white border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-7 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div><i class="fa-solid fa-link text-[#0083B0] text-xl mb-2"></i><p class="font-bold text-sm">Easy link submission</p></div>
+        <div><i class="fa-solid fa-bolt text-[#0083B0] text-xl mb-2"></i><p class="font-bold text-sm">Simple workflow</p></div>
+        <div><i class="fa-solid fa-shield-halved text-[#0083B0] text-xl mb-2"></i><p class="font-bold text-sm">Privacy aware</p></div>
+        <div><i class="fa-solid fa-laptop-mobile text-[#0083B0] text-xl mb-2"></i><p class="font-bold text-sm">Responsive design</p></div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="py-20 lg:py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-[#0083B0] font-extrabold text-sm uppercase tracking-widest">Three simple steps</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-3">How to use the X tool</h2>
+            <p class="text-slate-500 mt-4 leading-7">Submitting a post link is straightforward.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-7">
+            <div class="bg-white rounded-2xl p-8 border border-slate-100">
+                <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl font-black mb-6">01</div>
+                <h3 class="font-extrabold text-xl mb-3">Find a post</h3>
+                <p class="text-slate-500 text-sm leading-7">Open the X post containing the video or media you have permission to save.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-8 border border-slate-100">
+                <div class="w-14 h-14 rounded-2xl bg-cyan-50 text-[#0083B0] flex items-center justify-center text-xl font-black mb-6">02</div>
+                <h3 class="font-extrabold text-xl mb-3">Copy the link</h3>
+                <p class="text-slate-500 text-sm leading-7">Use the post's share option to copy its URL, then paste it into the box above.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-8 border border-slate-100">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-xl font-black mb-6">03</div>
+                <h3 class="font-extrabold text-xl mb-3">Check the link</h3>
+                <p class="text-slate-500 text-sm leading-7">Submit the link for validation. Media extraction will be available once the backend service is connected.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="bg-white py-20 lg:py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+        <div class="max-w-2xl mb-12">
+            <span class="text-[#0083B0] font-extrabold text-sm uppercase tracking-widest">Why PlentyHelp</span>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">A cleaner way to work with post links</h2>
+            <p class="text-slate-500 mt-4 leading-7">A dedicated X page built as part of the PlentyHelp social media tools collection.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="feature-card rounded-2xl border border-slate-100 p-7">
+                <i class="fa-solid fa-paste text-2xl text-[#0083B0] mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">Quick link input</h3>
+                <p class="text-slate-500 text-sm leading-7">Paste a supported X or Twitter post URL directly into the form.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-slate-100 p-7">
+                <i class="fa-solid fa-mobile-screen-button text-2xl text-[#0083B0] mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">Responsive layout</h3>
+                <p class="text-slate-500 text-sm leading-7">Use the page comfortably on phones, tablets, laptops and desktops.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-slate-100 p-7">
+                <i class="fa-solid fa-circle-check text-2xl text-[#0083B0] mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">URL validation</h3>
+                <p class="text-slate-500 text-sm leading-7">The form checks the submitted URL format before proceeding.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-slate-100 p-7">
+                <i class="fa-solid fa-lock text-2xl text-[#0083B0] mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">Respect for privacy</h3>
+                <p class="text-slate-500 text-sm leading-7">The tool is intended for content that users own or are authorized to save.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-slate-100 p-7">
+                <i class="fa-solid fa-layer-group text-2xl text-[#0083B0] mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">Part of PlentyHelp</h3>
+                <p class="text-slate-500 text-sm leading-7">Access this dedicated tool alongside other social media tools.</p>
+            </div>
+
+            <div class="feature-card rounded-2xl border border-slate-100 p-7">
+                <i class="fa-solid fa-code text-2xl text-[#0083B0] mb-5"></i>
+                <h3 class="font-extrabold text-lg mb-3">Dedicated platform page</h3>
+                <p class="text-slate-500 text-sm leading-7">A separate page that can be developed and maintained independently.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="py-20 lg:py-24">
+    <div class="max-w-3xl mx-auto px-5">
+        <div class="text-center mb-12">
+            <span class="text-[#0083B0] font-extrabold text-sm uppercase tracking-widest">Need answers?</span>
+            <h2 class="text-3xl sm:text-4xl font-black mt-3">Frequently asked questions</h2>
+        </div>
+
+        <div class="space-y-4">
+            <div class="faq-item bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <button class="faq-question w-full flex justify-between items-center text-left p-5 font-bold">
+                    What is an X post URL?
+                    <i class="fa-solid fa-chevron-down faq-chevron text-slate-400"></i>
+                </button>
+                <div class="faq-answer px-5 pb-5 text-sm text-slate-500 leading-7">
+                    It is the web address of an individual post on X. It commonly contains the username and a status ID.
+                </div>
+            </div>
+
+            <div class="faq-item bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <button class="faq-question w-full flex justify-between items-center text-left p-5 font-bold">
+                    Can I submit a Twitter link?
+                    <i class="fa-solid fa-chevron-down faq-chevron text-slate-400"></i>
+                </button>
+                <div class="faq-answer px-5 pb-5 text-sm text-slate-500 leading-7">
+                    Yes. The page accepts links from both x.com and twitter.com domains.
+                </div>
+            </div>
+
+            <div class="faq-item bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <button class="faq-question w-full flex justify-between items-center text-left p-5 font-bold">
+                    Does the downloader currently save videos?
+                    <i class="fa-solid fa-chevron-down faq-chevron text-slate-400"></i>
+                </button>
+                <div class="faq-answer px-5 pb-5 text-sm text-slate-500 leading-7">
+                    Not yet. This page currently validates links in your browser. A compatible backend extraction service still needs to be connected.
+                </div>
+            </div>
+
+            <div class="faq-item bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <button class="faq-question w-full flex justify-between items-center text-left p-5 font-bold">
+                    Can I use private or restricted posts?
+                    <i class="fa-solid fa-chevron-down faq-chevron text-slate-400"></i>
+                </button>
+                <div class="faq-answer px-5 pb-5 text-sm text-slate-500 leading-7">
+                    No. Do not use the tool to bypass privacy settings, access restrictions or platform protections.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="bg-slate-950 text-white py-16">
+    <div class="max-w-5xl mx-auto px-5 text-center">
+        <div class="text-4xl mb-5"><i class="fa-brands fa-x-twitter"></i></div>
+        <h2 class="text-3xl sm:text-4xl font-black mb-5">Explore more with PlentyHelp</h2>
+        <p class="text-slate-400 max-w-xl mx-auto leading-7 mb-8">Discover the other social media tools available in the PlentyHelp collection.</p>
+        <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+           class="inline-flex items-center gap-3 bg-white text-slate-950 font-extrabold px-7 py-4 rounded-full hover:bg-cyan-100 transition">
+            Explore all tools <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-indigo-950 text-white">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-12">
+        <div class="grid md:grid-cols-2 gap-10 items-center">
+            <div>
+                <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="inline-flex items-center gap-2">
+                    <img
+                        src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                        alt="PlentyHelp logo"
+                        class="w-10 h-10 object-contain"
+                    >
+                    <span class="brand-text text-2xl">
+                        <span class="text-white">Plenty</span><span class="text-[#00B4DB]">Help</span>
+                    </span>
+                </a>
+                <p class="text-slate-400 text-sm mt-4">Find. Learn. Grow.</p>
+                <p class="text-slate-400 text-sm mt-2 max-w-md leading-6">Useful digital tools designed to make everyday online tasks simpler.</p>
+            </div>
+
+            <div class="md:text-right">
+                <p class="font-bold mb-4">Explore</p>
+                <div class="flex flex-wrap md:justify-end gap-5 text-sm text-slate-400">
+                    <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="hover:text-white">Home</a>
+                    <a href="{% url 'social_media_file_extracter:instagram_extractor' %}" class="hover:text-white">Instagram</a>
+                    <a href="{% url 'social_media_file_extracter:tiktok_extractor' %}" class="hover:text-white">TikTok</a>
+                    <a href="{% url 'social_media_file_extracter:extractor_home' %}" class="hover:text-white">Facebook</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-slate-500">
+            <p>&copy; <span id="current-year"></span> PlentyHelp. All rights reserved.</p>
+            <p>Use responsibly and respect content ownership.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Mobile navigation
+    const menuButton = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    menuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-question').forEach(button => {
+        button.addEventListener('click', () => {
+            const currentItem = button.closest('.faq-item');
+            document.querySelectorAll('.faq-item').forEach(item => {
+                if (item !== currentItem) item.classList.remove('active');
+            });
+            currentItem.classList.toggle('active');
+        });
+    });
+
+    // Supported X and Twitter hostnames
+    function isValidXUrl(value) {
+        try {
+            const url = new URL(value);
+            const allowedHosts = [
+                'x.com',
+                'www.x.com',
+                'mobile.x.com',
+                'twitter.com',
+                'www.twitter.com',
+                'mobile.twitter.com'
+            ];
+
+            if (!['https:', 'http:'].includes(url.protocol)) return false;
+            if (!allowedHosts.includes(url.hostname.toLowerCase())) return false;
+
+            // Accept individual post URLs with a status ID.
+            return /\/[^/]+\/status\/\d+/.test(url.pathname);
+        } catch {
+            return false;
+        }
+    }
+
+    // Link form
+    const extractForm = document.getElementById('extract-form');
+    const urlInput = document.getElementById('post-url');
+    const resultMessage = document.getElementById('result-message');
+
+    extractForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const value = urlInput.value.trim();
+
+        resultMessage.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'bg-green-50', 'text-green-700');
+
+        if (!isValidXUrl(value)) {
+            resultMessage.classList.add('bg-red-50', 'text-red-700');
+            resultMessage.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-2"></i>Please enter a valid X or Twitter post URL.';
+            return;
+        }
+
+        resultMessage.classList.add('bg-green-50', 'text-green-700');
+        resultMessage.innerHTML =
+            '<i class="fa-solid fa-circle-check mr-2"></i>' +
+            'Your X post link looks valid. The media extraction service has not been connected yet, so no video has been downloaded.';
+    });
+
+    // Footer year
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

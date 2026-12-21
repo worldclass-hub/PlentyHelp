@@ -1,0 +1,1107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Snapchat Downloader | PlentyHelp</title>
+    <meta name="description" content="Download supported Snapchat Spotlight videos and public media using PlentyHelp.">
+    <meta name="theme-color" content="#FFFC00">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        snap: '#FFFC00',
+                        brand: '#0083B0'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #ffffff;
+            color: #171717;
+        }
+
+        .hero-background {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(255,252,0,.25), transparent 25%),
+                radial-gradient(circle at 5% 90%, rgba(255,252,0,.15), transparent 30%),
+                #fffef2;
+        }
+
+        .snap-button {
+            background: #FFFC00;
+            color: #111111;
+            transition: all .25s ease;
+        }
+
+        .snap-button:hover {
+            background: #eee900;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(180, 175, 0, .18);
+        }
+
+        .input-shell:focus-within {
+            border-color: #d5d000;
+            box-shadow: 0 0 0 4px rgba(255,252,0,.17);
+        }
+
+        .feature-card {
+            transition: all .25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: #e8df00;
+            box-shadow: 0 15px 35px rgba(0,0,0,.06);
+        }
+
+        .loader {
+            height: 19px;
+            width: 19px;
+            border: 2px solid rgba(0,0,0,.2);
+            border-top-color: #111;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result-animation {
+            animation: appear .3s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        details summary {
+            list-style: none;
+        }
+
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .faq-chevron {
+            transition: transform .2s ease;
+        }
+
+        details[open] .faq-chevron {
+            transform: rotate(180deg);
+        }
+
+        .yellow-pattern {
+            background-image: radial-gradient(rgba(200,195,0,.18) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <!-- NAVIGATION -->
+    <header class="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur-xl">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+               class="flex items-center gap-2.5">
+
+                <img
+                    src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                    alt="PlentyHelp logo"
+                    class="h-10 w-10 object-contain">
+
+                <div>
+                    <div class="text-2xl font-black tracking-tight leading-none">
+                        <span class="text-indigo-950">Plenty</span><span class="text-[#0083B0]">Help</span>
+                    </div>
+                    <p class="mt-1 text-[9px] font-semibold tracking-[2px] text-gray-500">
+                        FIND. LEARN. GROW.
+                    </p>
+                </div>
+            </a>
+
+            <nav class="hidden items-center gap-8 text-sm font-semibold text-gray-600 md:flex">
+                <a href="#downloader" class="transition hover:text-black">Downloader</a>
+                <a href="#features" class="transition hover:text-black">Features</a>
+                <a href="#how-it-works" class="transition hover:text-black">How it works</a>
+                <a href="#faq" class="transition hover:text-black">FAQs</a>
+            </nav>
+
+            <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+               class="rounded-full border border-gray-200 px-4 py-2 text-xs font-bold transition hover:border-black hover:bg-black hover:text-white sm:px-5 sm:text-sm">
+                <i class="fa-solid fa-grid-2 mr-2"></i>
+                All tools
+            </a>
+
+        </div>
+    </header>
+
+
+    <!-- HERO -->
+    <main>
+
+        <section class="hero-background relative overflow-hidden px-5 pb-24 pt-20 sm:pt-28">
+
+            <div class="yellow-pattern pointer-events-none absolute inset-0 opacity-50"></div>
+
+            <div class="relative mx-auto max-w-5xl text-center">
+
+                <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-yellow-300 bg-yellow-100 px-4 py-2 text-xs font-bold text-gray-800">
+                    <i class="fa-brands fa-snapchat text-lg"></i>
+                    SNAPCHAT MEDIA DOWNLOADER
+                    <span class="rounded-full bg-yellow-300 px-2 py-1 text-[9px] uppercase tracking-wider">Beta</span>
+                </div>
+
+                <h1 class="text-4xl font-black leading-tight tracking-tight text-gray-950 sm:text-6xl lg:text-7xl">
+                    Snapchat Video
+                    <span class="text-[#d5cf00]">Downloader</span>
+                </h1>
+
+                <p class="mx-auto mt-6 max-w-2xl text-base leading-8 text-gray-600 sm:text-lg">
+                    Want to save a Snapchat Spotlight video or supported public media?
+                    Paste its link below and let PlentyHelp check it for you.
+                </p>
+
+
+                <!-- DOWNLOADER -->
+                <div id="downloader" class="mx-auto mt-12 max-w-3xl scroll-mt-28">
+
+                    <div class="rounded-3xl border border-gray-200 bg-white p-4 shadow-xl shadow-gray-200/60 sm:p-7">
+
+                        <div class="mb-5 flex items-center justify-between px-1">
+
+                            <div class="flex items-center gap-2 text-sm font-bold text-gray-900">
+                                <i class="fa-brands fa-snapchat text-xl"></i>
+                                Paste Snapchat URL
+                            </div>
+
+                            <span class="text-xs text-gray-500">
+                                <i class="fa-solid fa-shield-halved mr-1"></i>
+                                Link validation
+                            </span>
+
+                        </div>
+
+                        <form id="snapchatForm">
+
+                            {% csrf_token %}
+
+                            <div class="input-shell flex flex-col gap-2 rounded-2xl border border-gray-200 bg-gray-50 p-2 transition sm:flex-row">
+
+                                <div class="flex min-w-0 flex-1 items-center gap-3 px-3">
+
+                                    <i class="fa-brands fa-snapchat text-xl text-gray-500"></i>
+
+                                    <input
+                                        type="url"
+                                        id="snapchatUrl"
+                                        name="url"
+                                        placeholder="Paste your Snapchat Spotlight or public link..."
+                                        class="w-full min-w-0 bg-transparent py-4 text-sm text-gray-900 outline-none placeholder:text-gray-400"
+                                        autocomplete="url"
+                                        required>
+
+                                </div>
+
+                                <button
+                                    type="button"
+                                    id="pasteButton"
+                                    class="rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-bold text-gray-700 transition hover:bg-gray-100">
+
+                                    <i class="fa-regular fa-clipboard mr-2"></i>
+                                    Paste
+
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    id="extractButton"
+                                    class="snap-button flex items-center justify-center gap-2 rounded-xl px-7 py-4 text-sm font-extrabold">
+
+                                    <span id="buttonText">Get Media</span>
+                                    <i id="buttonIcon" class="fa-solid fa-arrow-right"></i>
+                                    <span id="buttonLoader" class="loader hidden"></span>
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                        <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-500">
+
+                            <span><i class="fa-solid fa-circle-check mr-1 text-green-500"></i> URL validation</span>
+                            <span><i class="fa-solid fa-video mr-1 text-gray-600"></i> Spotlight videos</span>
+                            <span><i class="fa-solid fa-image mr-1 text-gray-600"></i> Public media</span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- MESSAGE -->
+                    <div id="messageBox"
+                         class="mt-5 hidden rounded-2xl border p-4 text-left text-sm"
+                         role="status"
+                         aria-live="polite">
+                    </div>
+
+
+                    <!-- RESULT -->
+                    <div id="resultBox"
+                         class="result-animation mt-6 hidden rounded-3xl border border-gray-200 bg-white p-5 text-left shadow-lg sm:p-7">
+
+                        <div class="mb-6 flex items-center justify-between">
+
+                            <div>
+                                <h3 class="font-bold text-gray-900">Your media is ready</h3>
+                                <p class="mt-1 text-xs text-gray-500">Retrieved media from your Snapchat link</p>
+                            </div>
+
+                            <span class="rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700">
+                                <i class="fa-solid fa-check mr-1"></i>
+                                Ready
+                            </span>
+
+                        </div>
+
+                        <div class="grid gap-5 sm:grid-cols-[150px_1fr]">
+
+                            <div class="flex min-h-[140px] items-center justify-center overflow-hidden rounded-2xl bg-gray-100">
+
+                                <img id="mediaPreview"
+                                     src=""
+                                     alt="Snapchat media preview"
+                                     class="hidden h-full max-h-56 w-full object-contain">
+
+                                <video id="videoPreview"
+                                       controls
+                                       playsinline
+                                       class="hidden h-full max-h-56 w-full">
+                                </video>
+
+                                <i id="mediaPlaceholder"
+                                   class="fa-brands fa-snapchat text-5xl text-gray-400">
+                                </i>
+
+                            </div>
+
+                            <div class="flex flex-col justify-center">
+
+                                <p id="mediaTitle" class="font-bold text-gray-900">Snapchat media</p>
+
+                                <p id="mediaType" class="mt-2 text-xs text-gray-500">Media file</p>
+
+                                <a id="downloadButton"
+                                   href="#"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="mt-5 inline-flex w-fit items-center gap-2 rounded-xl bg-snap px-6 py-3 text-sm font-extrabold text-black transition hover:bg-yellow-300">
+
+                                    <i class="fa-solid fa-download"></i>
+                                    Download media
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="mt-8 text-xs leading-6 text-gray-500">
+                    Only retrieve media you own or have permission to download.
+                    Private Snaps and restricted content are not supported.
+                </p>
+
+            </div>
+        </section>
+
+
+        <!-- TRUST STRIP -->
+        <section class="border-y border-gray-100 bg-white px-5 py-9">
+
+            <div class="mx-auto grid max-w-5xl grid-cols-2 gap-7 text-center sm:grid-cols-4">
+
+                <div>
+                    <i class="fa-solid fa-link text-xl text-gray-800"></i>
+                    <p class="mt-2 text-xs font-semibold text-gray-600">Easy link input</p>
+                </div>
+
+                <div>
+                    <i class="fa-solid fa-bolt text-xl text-yellow-500"></i>
+                    <p class="mt-2 text-xs font-semibold text-gray-600">Simple workflow</p>
+                </div>
+
+                <div>
+                    <i class="fa-solid fa-video text-xl text-gray-800"></i>
+                    <p class="mt-2 text-xs font-semibold text-gray-600">Video support</p>
+                </div>
+
+                <div>
+                    <i class="fa-solid fa-shield-halved text-xl text-green-600"></i>
+                    <p class="mt-2 text-xs font-semibold text-gray-600">Responsible access</p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- FEATURES -->
+        <section id="features" class="scroll-mt-24 px-5 py-24">
+
+            <div class="mx-auto max-w-7xl">
+
+                <div class="mx-auto mb-14 max-w-2xl text-center">
+
+                    <p class="text-xs font-bold uppercase tracking-[3px] text-yellow-600">
+                        PLENTYHELP FEATURES
+                    </p>
+
+                    <h2 class="mt-4 text-3xl font-black text-gray-950 sm:text-5xl">
+                        Your Snapchat media,
+                        <span class="text-yellow-500">made accessible.</span>
+                    </h2>
+
+                    <p class="mt-5 leading-8 text-gray-500">
+                        A dedicated media interface built around Snapchat links
+                        and supported public content.
+                    </p>
+
+                </div>
+
+
+                <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+
+                    <div class="feature-card rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
+                        <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-100 text-2xl text-gray-900">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900">Spotlight videos</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Designed to retrieve supported Spotlight videos from eligible public links.
+                        </p>
+                    </div>
+
+                    <div class="feature-card rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
+                        <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-100 text-2xl text-gray-900">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900">Public images</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Designed to support publicly accessible image media where available.
+                        </p>
+                    </div>
+
+                    <div class="feature-card rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
+                        <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-100 text-2xl text-gray-900">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900">Media preview</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Preview retrieved videos or images before downloading.
+                        </p>
+                    </div>
+
+                    <div class="feature-card rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
+                        <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-100 text-2xl text-gray-900">
+                            <i class="fa-solid fa-link"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900">Smart URL validation</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            Checks whether your submitted link belongs to a supported Snapchat domain.
+                        </p>
+                    </div>
+
+                    <div class="feature-card rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
+                        <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-100 text-2xl text-gray-900">
+                            <i class="fa-solid fa-mobile-screen"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900">Mobile responsive</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            A smooth interface across mobile phones, tablets and desktop screens.
+                        </p>
+                    </div>
+
+                    <div class="feature-card rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
+                        <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-100 text-2xl text-gray-900">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900">Simple experience</h3>
+                        <p class="mt-3 text-sm leading-7 text-gray-500">
+                            A straightforward process with no unnecessary complications.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section id="how-it-works" class="scroll-mt-24 bg-gray-50 px-5 py-24">
+
+            <div class="mx-auto max-w-6xl">
+
+                <div class="mx-auto mb-16 max-w-xl text-center">
+
+                    <p class="text-xs font-bold uppercase tracking-[3px] text-yellow-600">
+                        GET STARTED
+                    </p>
+
+                    <h2 class="mt-4 text-3xl font-black text-gray-950 sm:text-5xl">
+                        How it works
+                    </h2>
+
+                    <p class="mt-4 text-gray-500">
+                        Get started in three simple steps.
+                    </p>
+
+                </div>
+
+
+                <div class="grid gap-12 md:grid-cols-3">
+
+                    <div class="text-center">
+
+                        <div class="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-yellow-100 text-3xl text-gray-900">
+                            <i class="fa-solid fa-copy"></i>
+                            <span class="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-snap text-xs font-black text-black">01</span>
+                        </div>
+
+                        <h3 class="mt-7 text-lg font-bold text-gray-900">Copy a Snapchat link</h3>
+
+                        <p class="mx-auto mt-3 max-w-xs text-sm leading-7 text-gray-500">
+                            Open an eligible public Snapchat post and copy its share link.
+                        </p>
+
+                    </div>
+
+
+                    <div class="text-center">
+
+                        <div class="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-yellow-100 text-3xl text-gray-900">
+                            <i class="fa-solid fa-paste"></i>
+                            <span class="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-snap text-xs font-black text-black">02</span>
+                        </div>
+
+                        <h3 class="mt-7 text-lg font-bold text-gray-900">Paste your URL</h3>
+
+                        <p class="mx-auto mt-3 max-w-xs text-sm leading-7 text-gray-500">
+                            Paste your Snapchat link into the PlentyHelp downloader.
+                        </p>
+
+                    </div>
+
+
+                    <div class="text-center">
+
+                        <div class="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-yellow-100 text-3xl text-gray-900">
+                            <i class="fa-solid fa-download"></i>
+                            <span class="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-snap text-xs font-black text-black">03</span>
+                        </div>
+
+                        <h3 class="mt-7 text-lg font-bold text-gray-900">Download your media</h3>
+
+                        <p class="mx-auto mt-3 max-w-xs text-sm leading-7 text-gray-500">
+                            Download the returned media when the extraction service is connected.
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- FAQ -->
+        <section id="faq" class="scroll-mt-24 px-5 py-24">
+
+            <div class="mx-auto max-w-3xl">
+
+                <div class="mb-12 text-center">
+
+                    <p class="text-xs font-bold uppercase tracking-[3px] text-yellow-600">
+                        NEED HELP?
+                    </p>
+
+                    <h2 class="mt-4 text-3xl font-black text-gray-950 sm:text-5xl">
+                        Frequently asked questions
+                    </h2>
+
+                </div>
+
+
+                <div class="space-y-4">
+
+                    <details class="rounded-2xl border border-gray-200 bg-white p-6">
+
+                        <summary class="flex cursor-pointer items-center justify-between gap-4 font-bold text-gray-900">
+                            What is the Snapchat downloader?
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-yellow-600"></i>
+                        </summary>
+
+                        <p class="mt-4 text-sm leading-7 text-gray-500">
+                            It is a PlentyHelp tool designed to retrieve supported
+                            media from eligible Snapchat public links.
+                        </p>
+
+                    </details>
+
+
+                    <details class="rounded-2xl border border-gray-200 bg-white p-6">
+
+                        <summary class="flex cursor-pointer items-center justify-between gap-4 font-bold text-gray-900">
+                            Can I download Snapchat Spotlight videos?
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-yellow-600"></i>
+                        </summary>
+
+                        <p class="mt-4 text-sm leading-7 text-gray-500">
+                            Spotlight video retrieval is an intended feature.
+                            Actual availability depends on the extraction backend
+                            and whether the post can be accessed.
+                        </p>
+
+                    </details>
+
+
+                    <details class="rounded-2xl border border-gray-200 bg-white p-6">
+
+                        <summary class="flex cursor-pointer items-center justify-between gap-4 font-bold text-gray-900">
+                            Can I download private Snapchat Stories or Snaps?
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-yellow-600"></i>
+                        </summary>
+
+                        <p class="mt-4 text-sm leading-7 text-gray-500">
+                            No. This tool is intended for authorized, publicly
+                            accessible content. It does not bypass privacy settings
+                            or retrieve private Snaps.
+                        </p>
+
+                    </details>
+
+
+                    <details class="rounded-2xl border border-gray-200 bg-white p-6">
+
+                        <summary class="flex cursor-pointer items-center justify-between gap-4 font-bold text-gray-900">
+                            Why is my Snapchat URL invalid?
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-yellow-600"></i>
+                        </summary>
+
+                        <p class="mt-4 text-sm leading-7 text-gray-500">
+                            Make sure you copied the complete share link from Snapchat.
+                            The link must use a supported Snapchat domain and format.
+                        </p>
+
+                    </details>
+
+
+                    <details class="rounded-2xl border border-gray-200 bg-white p-6">
+
+                        <summary class="flex cursor-pointer items-center justify-between gap-4 font-bold text-gray-900">
+                            Is the downloader fully operational?
+                            <i class="faq-chevron fa-solid fa-chevron-down text-sm text-yellow-600"></i>
+                        </summary>
+
+                        <p class="mt-4 text-sm leading-7 text-gray-500">
+                            The page interface and URL validation are implemented.
+                            Actual media extraction requires a connected Django backend
+                            and an authorized extraction service.
+                        </p>
+
+                    </details>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- FINAL CTA -->
+        <section class="px-5 pb-24">
+
+            <div class="mx-auto max-w-6xl overflow-hidden rounded-[32px] border border-yellow-200 bg-[#fffef0] px-7 py-16 text-center sm:px-16">
+
+                <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-snap text-3xl text-black shadow-sm">
+                    <i class="fa-brands fa-snapchat"></i>
+                </div>
+
+                <h2 class="mt-6 text-3xl font-black text-gray-950 sm:text-5xl">
+                    Discover more with PlentyHelp.
+                </h2>
+
+                <p class="mx-auto mt-5 max-w-xl leading-8 text-gray-600">
+                    Explore more social media tools and make your online
+                    experience easier.
+                </p>
+
+                <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+                   class="mt-9 inline-flex items-center gap-3 rounded-full bg-indigo-950 px-8 py-4 text-sm font-extrabold text-white transition hover:bg-indigo-900">
+
+                    Explore all platforms
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-indigo-950 px-5 py-12 text-white">
+
+        <div class="mx-auto max-w-7xl">
+
+            <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+
+                <div class="lg:col-span-2">
+
+                    <a href="{% url 'social_media_file_extracter:social_media_home' %}"
+                       class="inline-flex items-center gap-2.5">
+
+                        <img
+                            src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+                            alt="PlentyHelp logo"
+                            class="h-10 w-10 object-contain">
+
+                        <span class="text-2xl font-black">
+                            <span class="text-white">Plenty</span><span class="text-[#00B4DB]">Help</span>
+                        </span>
+
+                    </a>
+
+                    <p class="mt-5 max-w-sm text-sm leading-7 text-indigo-200/70">
+                        Your digital companion for discovering useful tools
+                        and making everyday online tasks easier.
+                    </p>
+
+                    <p class="mt-4 text-xs font-semibold tracking-[3px] text-indigo-200/50">
+                        FIND. LEARN. GROW.
+                    </p>
+
+                </div>
+
+
+                <div>
+                    <h4 class="font-bold text-white">Explore</h4>
+
+                    <div class="mt-5 space-y-3 text-sm text-indigo-200/70">
+                        <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="block transition hover:text-white">All platforms</a>
+                        <a href="#downloader" class="block transition hover:text-white">Snapchat downloader</a>
+                        <a href="#features" class="block transition hover:text-white">Features</a>
+                        <a href="#faq" class="block transition hover:text-white">FAQs</a>
+                    </div>
+                </div>
+
+
+                <div>
+                    <h4 class="font-bold text-white">Responsible use</h4>
+
+                    <div class="mt-5 space-y-3 text-sm text-indigo-200/70">
+                        <p>Respect content ownership.</p>
+                        <p>Use media responsibly.</p>
+                        <p>Respect privacy settings.</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="mt-12 flex flex-col justify-between gap-4 border-t border-white/10 pt-7 text-xs text-indigo-200/50 sm:flex-row">
+
+                <p>© {% now "Y" %} PlentyHelp. All rights reserved.</p>
+
+                <p>Made to help you find, learn and grow.</p>
+
+            </div>
+
+        </div>
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("snapchatForm");
+            const input = document.getElementById("snapchatUrl");
+
+            const pasteButton = document.getElementById("pasteButton");
+            const extractButton = document.getElementById("extractButton");
+
+            const buttonText = document.getElementById("buttonText");
+            const buttonIcon = document.getElementById("buttonIcon");
+            const buttonLoader = document.getElementById("buttonLoader");
+
+            const messageBox = document.getElementById("messageBox");
+            const resultBox = document.getElementById("resultBox");
+
+            const mediaPreview = document.getElementById("mediaPreview");
+            const videoPreview = document.getElementById("videoPreview");
+            const mediaPlaceholder = document.getElementById("mediaPlaceholder");
+
+            const mediaTitle = document.getElementById("mediaTitle");
+            const mediaType = document.getElementById("mediaType");
+            const downloadButton = document.getElementById("downloadButton");
+
+
+            // Django CSRF cookie helper
+            function getCookie(name) {
+
+                let cookieValue = null;
+
+                if (document.cookie && document.cookie !== "") {
+
+                    const cookies = document.cookie.split(";");
+
+                    for (let cookie of cookies) {
+
+                        cookie = cookie.trim();
+
+                        if (cookie.startsWith(name + "=")) {
+
+                            cookieValue = decodeURIComponent(
+                                cookie.substring(name.length + 1)
+                            );
+
+                            break;
+                        }
+                    }
+                }
+
+                return cookieValue;
+            }
+
+
+            // Status messages
+            function showMessage(message, type = "error") {
+
+                const styles = {
+                    success: "border-green-200 bg-green-50 text-green-700",
+                    error: "border-red-200 bg-red-50 text-red-700",
+                    info: "border-blue-200 bg-blue-50 text-blue-700"
+                };
+
+                messageBox.className =
+                    "mt-5 rounded-2xl border p-4 text-left text-sm " +
+                    (styles[type] || styles.error);
+
+                messageBox.textContent = message;
+            }
+
+
+            function hideMessage() {
+                messageBox.classList.add("hidden");
+            }
+
+
+            // Loading state
+            function setLoading(loading) {
+
+                extractButton.disabled = loading;
+                pasteButton.disabled = loading;
+
+                if (loading) {
+
+                    buttonText.textContent = "Processing...";
+                    buttonIcon.classList.add("hidden");
+                    buttonLoader.classList.remove("hidden");
+
+                    extractButton.classList.add("opacity-70", "cursor-not-allowed");
+
+                } else {
+
+                    buttonText.textContent = "Get Media";
+                    buttonIcon.classList.remove("hidden");
+                    buttonLoader.classList.add("hidden");
+
+                    extractButton.classList.remove("opacity-70", "cursor-not-allowed");
+                }
+            }
+
+
+            // Snapchat URL validation
+            function validateSnapchatUrl(value) {
+
+                try {
+
+                    const parsed = new URL(value);
+
+                    const allowedHosts = [
+                        "snapchat.com",
+                        "www.snapchat.com",
+                        "story.snapchat.com",
+                        "t.snapchat.com"
+                    ];
+
+                    if (!["https:", "http:"].includes(parsed.protocol)) {
+                        return false;
+                    }
+
+                    if (!allowedHosts.includes(parsed.hostname.toLowerCase())) {
+                        return false;
+                    }
+
+                    const path = parsed.pathname.toLowerCase();
+
+                    const validPaths = [
+                        /^\/spotlight\/[^/]+\/?$/,
+                        /^\/add\/[^/]+\/?$/,
+                        /^\/discover\/[^/]+\/?$/,
+                        /^\/t\/[^/]+\/?$/,
+                        /^\/share\/[^/]+\/?$/
+                    ];
+
+                    return validPaths.some(pattern => pattern.test(path));
+
+                } catch (error) {
+
+                    return false;
+                }
+            }
+
+
+            // Paste clipboard
+            pasteButton.addEventListener("click", async function () {
+
+                try {
+
+                    const clipboardText = await navigator.clipboard.readText();
+
+                    if (!clipboardText) {
+
+                        showMessage(
+                            "Your clipboard is empty. Copy a Snapchat link first.",
+                            "info"
+                        );
+
+                        return;
+                    }
+
+                    input.value = clipboardText.trim();
+                    input.focus();
+
+                    hideMessage();
+
+                } catch (error) {
+
+                    showMessage(
+                        "Clipboard access was blocked. Please paste your Snapchat URL manually.",
+                        "error"
+                    );
+                }
+            });
+
+
+            // Display retrieved media
+            function displayMedia(data) {
+
+                const mediaUrl = data.media_url || data.download_url;
+                const previewUrl = data.preview_url || mediaUrl;
+
+                if (!mediaUrl) {
+
+                    showMessage(
+                        "The extraction service did not return a downloadable media URL.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                resultBox.classList.remove("hidden");
+
+                mediaPreview.classList.add("hidden");
+                videoPreview.classList.add("hidden");
+                mediaPlaceholder.classList.remove("hidden");
+
+                const type = (
+                    data.media_type || data.type || "file"
+                ).toLowerCase();
+
+                mediaTitle.textContent = data.filename || "Snapchat media";
+                mediaType.textContent = type.toUpperCase() + " file";
+
+                if (type === "video") {
+
+                    videoPreview.src = previewUrl;
+                    videoPreview.classList.remove("hidden");
+
+                    mediaPlaceholder.classList.add("hidden");
+
+                } else if (type === "image" || type === "photo") {
+
+                    mediaPreview.src = previewUrl;
+                    mediaPreview.classList.remove("hidden");
+
+                    mediaPlaceholder.classList.add("hidden");
+                }
+
+                downloadButton.href = mediaUrl;
+
+                if (data.filename) {
+
+                    downloadButton.setAttribute(
+                        "download",
+                        data.filename
+                    );
+
+                } else {
+
+                    downloadButton.removeAttribute("download");
+                }
+
+                showMessage(
+                    "Media information retrieved successfully.",
+                    "success"
+                );
+
+                resultBox.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }
+
+
+            // Submit Snapchat URL
+            form.addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                hideMessage();
+                resultBox.classList.add("hidden");
+
+                const url = input.value.trim();
+
+                if (!url) {
+
+                    showMessage(
+                        "Please paste a Snapchat link first.",
+                        "error"
+                    );
+
+                    input.focus();
+                    return;
+                }
+
+                if (!validateSnapchatUrl(url)) {
+
+                    showMessage(
+                        "Invalid Snapchat link. Please use a supported public Snapchat Spotlight or share URL.",
+                        "error"
+                    );
+
+                    input.focus();
+                    return;
+                }
+
+                setLoading(true);
+
+                try {
+
+                    /*
+                     * Django endpoint expected:
+                     * /social-media/snapchat/fetch-media-info/
+                     *
+                     * Expected successful JSON:
+                     * {
+                     *   "success": true,
+                     *   "media_url": "https://example.com/video.mp4",
+                     *   "preview_url": "https://example.com/preview.jpg",
+                     *   "media_type": "video",
+                     *   "filename": "snapchat-video.mp4"
+                     * }
+                     */
+
+                    const response = await fetch(
+                        "{% url 'social_media_file_extracter:snapchat_extractor' %}fetch-media-info/",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/x-www-form-urlencoded",
+                                "X-CSRFToken": getCookie("csrftoken")
+                            },
+                            body: new URLSearchParams({
+                                url: url
+                            })
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+
+                        throw new Error(
+                            data.error || "Unable to retrieve media from this Snapchat link."
+                        );
+                    }
+
+                    displayMedia(data);
+
+                } catch (error) {
+
+                    if (error instanceof TypeError) {
+
+                        showMessage(
+                            "The Snapchat extraction endpoint could not be reached. Connect the Django backend to enable downloads.",
+                            "error"
+                        );
+
+                    } else {
+
+                        showMessage(error.message, "error");
+                    }
+
+                } finally {
+
+                    setLoading(false);
+                }
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>

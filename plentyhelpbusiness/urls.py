@@ -29,7 +29,7 @@ urlpatterns = [
     path('teacher/', include('teacher_dashboard.urls')),
     path('student/', include('student_portal.urls')),  # Add this
     path('school/', include('school_work.urls')),  # Add this
-    path('social/', include('social_media_file_extracter.urls')),  # Add this
+    path('social-media/', include('social_media_file_extracter.urls')),
     path('profit/', include('profit_betting.urls')),  # Add this
     path('toolkit/', include('small_business_toolkit.urls', namespace='small_business_toolkit')),
 

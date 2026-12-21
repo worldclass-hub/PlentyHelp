@@ -87,7 +87,8 @@
             box-shadow: 0 6px 18px rgba(239, 68, 68, 0.25);
         }
 
-        /* Mobile (< 640px): hide header text button, show only inline × icon button */
+        /* Hard guarantee: on mobile (< 640px), never show the text button in the header;
+           only show the compact × icon button inside the preview card. */
         @media (max-width: 639.98px) {
             #closeClearButton {
                 display: none !important;
@@ -101,70 +102,10 @@
                 display: none !important;
             }
         }
-
-        /* Toast notifications */
-        #toastContainer {
-            position: fixed;
-            top: 92px;
-            right: 16px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-width: 360px;
-            width: calc(100vw - 32px);
-            pointer-events: none;
-        }
-        .toast-item {
-            pointer-events: auto;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 14px 16px;
-            border-radius: 14px;
-            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.18);
-            border: 1px solid transparent;
-            font-size: 13px;
-            line-height: 1.45;
-            animation: toastIn .25s ease;
-            background: #ffffff;
-        }
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateY(-8px) scale(.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .toast-warn {
-            background: #fffbeb;
-            border-color: #fcd34d;
-            color: #92400e;
-        }
-        .toast-error {
-            background: #fef2f2;
-            border-color: #fca5a5;
-            color: #991b1b;
-        }
-        .toast-info {
-            background: #eff6ff;
-            border-color: #93c5fd;
-            color: #1e40af;
-        }
-        .toast-close {
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            opacity: .65;
-            font-size: 14px;
-            line-height: 1;
-            padding: 2px;
-        }
-        .toast-close:hover { opacity: 1; }
     </style>
 </head>
 
 <body class="bg-white text-slate-800 font-inter">
-
-    <!-- Toast Container -->
-    <div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-100">
         <nav class="max-w-7xl mx-auto px-5 lg:px-8 h-20 flex items-center justify-between">
@@ -344,8 +285,7 @@
                         </div>
                         <p class="text-xs text-slate-400 mt-3">
                             <i class="fa-solid fa-circle-info mr-1"></i>
-                            Only publicly visible Facebook videos, reels, and page posts can be downloaded.
-                            Private, friends-only, or login-restricted links will not work.
+                            Make sure the link is accessible and that you have permission to download its content.
                         </p>
                         <button
                             type="submit"
@@ -420,10 +360,6 @@
                                 <div class="flex flex-wrap justify-between gap-2 mt-2 text-xs text-slate-500">
                                     <span id="progressDetails">Waiting for server...</span>
                                     <span id="progressEta"></span>
-                                </div>
-                                <div id="progressNetworkWarning" class="hidden mt-2 text-xs font-bold text-amber-700 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-triangle-exclamation"></i>
-                                    <span>Network is slow — please check your connection.</span>
                                 </div>
                             </div>
                         </div>
@@ -669,58 +605,6 @@
             });
         });
 
-        // Toast system
-        const toastContainer = document.getElementById('toastContainer');
-
-        function showToast(type, title, message, durationMs = 6500) {
-            const toast = document.createElement('div');
-            toast.className = `toast-item toast-${type}`;
-
-            const icon = document.createElement('i');
-            icon.className = 'fa-solid mt-0.5';
-            if (type === 'warn') icon.classList.add('fa-triangle-exclamation');
-            else if (type === 'error') icon.classList.add('fa-circle-exclamation');
-            else icon.classList.add('fa-circle-info');
-
-            const body = document.createElement('div');
-            body.className = 'flex-1 min-w-0';
-            const titleEl = document.createElement('p');
-            titleEl.className = 'font-extrabold text-[13px] mb-0.5';
-            titleEl.textContent = title;
-            const msgEl = document.createElement('p');
-            msgEl.className = 'text-[12px] leading-snug opacity-95';
-            msgEl.textContent = message;
-            body.append(titleEl, msgEl);
-
-            const closeBtn = document.createElement('button');
-            closeBtn.type = 'button';
-            closeBtn.className = 'toast-close';
-            closeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-            closeBtn.setAttribute('aria-label', 'Dismiss notification');
-            closeBtn.addEventListener('click', () => removeToast(toast));
-
-            toast.append(icon, body, closeBtn);
-            toastContainer.appendChild(toast);
-
-            if (durationMs > 0) {
-                setTimeout(() => removeToast(toast), durationMs);
-            }
-        }
-
-        function removeToast(toast) {
-            if (!toast || !toast.parentNode) return;
-            toast.style.transition = 'opacity .2s ease, transform .2s ease';
-            toast.style.opacity = '0';
-            toast.style.transform = 'translateY(-6px)';
-            setTimeout(() => {
-                if (toast.parentNode) toast.parentNode.removeChild(toast);
-            }, 220);
-        }
-
-        function clearToasts() {
-            if (toastContainer) toastContainer.innerHTML = '';
-        }
-
         // Downloader
         const facebookForm = document.getElementById('facebookForm');
         const facebookUrl = document.getElementById('facebookUrl');
@@ -740,13 +624,15 @@
         const audioOnlySection = document.getElementById('audioOnlySection');
         const audioOnlyList = document.getElementById('audioOnlyList');
         const downloadProgress = document.getElementById('downloadProgress');
-        const progressNetworkWarning = document.getElementById('progressNetworkWarning');
         const closeClearButton = document.getElementById('closeClearButton');
         const closeClearButtonInline = document.getElementById('closeClearButtonInline');
         const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
 
         let activePollingToken = 0;
-        let slowToastShownForToken = null;
+
+        function isMobileViewport() {
+            return window.matchMedia('(max-width: 639.98px)').matches;
+        }
 
         function scrollToElement(el) {
             if (!el) return;
@@ -872,12 +758,10 @@
 
         function closeAndClearAll() {
             activePollingToken++;
-            clearToasts();
 
             resultBox.classList.add('hidden');
             mediaPreview.classList.add('hidden');
             downloadProgress.classList.add('hidden');
-            if (progressNetworkWarning) progressNetworkWarning.classList.add('hidden');
 
             formatList.innerHTML = '';
             silentVideoList.innerHTML = '';
@@ -916,21 +800,12 @@
             closeClearButtonInline.addEventListener('click', closeAndClearAll);
         }
 
-        window.addEventListener('offline', () => {
-            showToast('error', 'Network disconnected', 'Your network connection is offline. Please check your network.', 6000);
-        });
-
         let facebookDownloadInProgress = false;
 
         async function downloadFormat(format, button) {
             if (facebookDownloadInProgress) return;
-            if (navigator.onLine === false) {
-                showToast('error', 'Bad network', 'Your device appears to be offline. Please check your network and try again.');
-                return;
-            }
             facebookDownloadInProgress = true;
             const myPollToken = activePollingToken;
-            slowToastShownForToken = null;
 
             const original = button.textContent;
             const progressPanel = document.getElementById('downloadProgress');
@@ -940,8 +815,6 @@
             const progressDetails = document.getElementById('progressDetails');
             const progressEta = document.getElementById('progressEta');
             const buttons = document.querySelectorAll('.download-btn');
-
-            if (progressNetworkWarning) progressNetworkWarning.classList.add('hidden');
 
             buttons.forEach(b => b.disabled = true);
             button.textContent = 'Starting...';
@@ -998,16 +871,8 @@
                         pollFailures = 0;
                     } catch (pollError) {
                         pollFailures++;
-                        if (pollFailures >= 5) throw new Error('stalled: could not reach server');
+                        if (pollFailures >= 5) throw pollError;
                         continue;
-                    }
-
-                    if (statusData.network_slow) {
-                        if (progressNetworkWarning) progressNetworkWarning.classList.remove('hidden');
-                        if (slowToastShownForToken !== myPollToken) {
-                            slowToastShownForToken = myPollToken;
-                            showToast('warn', 'Network is slow', 'Your network is slow — please check your connection.', 7000);
-                        }
                     }
 
                     const percent = statusData.percent;
@@ -1034,9 +899,6 @@
                     }
 
                     if (statusData.status === 'failed') {
-                        if (statusData.network_error) {
-                            throw new Error('Download stopped as a result of bad network.');
-                        }
                         throw new Error(statusData.error || 'Download failed.');
                     }
                     if (statusData.status === 'completed') {
@@ -1088,24 +950,10 @@
 
             } catch (error) {
                 if (myPollToken !== activePollingToken) return;
-
-                const msg = (error && error.message) ? error.message : '';
-                const isBadNetwork = /bad network|stalled|failed to fetch|networkerror|load failed|timed out|timeout/i.test(msg);
-
-                if (isBadNetwork) {
-                    const friendly = 'Download stopped as a result of bad network.';
-                    progressStage.textContent = 'Download stopped — bad network';
-                    progressDetails.textContent = 'Please check your connection and try again.';
-                    progressEta.textContent = '';
-                    showResult('error', 'Bad Network', friendly);
-                    showToast('error', 'Bad network', friendly, 8000);
-                } else {
-                    progressStage.textContent = 'Download could not be completed';
-                    progressDetails.textContent = msg || 'Please try again.';
-                    progressEta.textContent = '';
-                    showResult('error', 'Download Failed', msg || 'Please try again.');
-                }
-
+                progressStage.textContent = 'Download could not be completed';
+                progressDetails.textContent = error.message || 'Please try again.';
+                progressEta.textContent = '';
+                showResult('error', 'Download Failed', error.message || 'Please try again.');
                 setTimeout(() => {
                     if (myPollToken !== activePollingToken) return;
                     progressPanel.classList.add('hidden');
@@ -1129,10 +977,6 @@
             if (!facebookUrl.checkValidity()) {
                 showResult('error', 'Invalid URL', 'Please enter a valid URL.');
                 facebookUrl.focus();
-                return;
-            }
-            if (navigator.onLine === false) {
-                showToast('error', 'Bad network', 'Your device appears to be offline. Please check your network.');
                 return;
             }
 
@@ -1181,13 +1025,7 @@
                     scrollToElement(resultBox);
                 }
             } catch (error) {
-                const isBadNetwork = /failed to fetch|networkerror|load failed|timed out|timeout/i.test(error?.message || '');
-                if (isBadNetwork) {
-                    showResult('error', 'Bad Network', 'Your network is slow or disconnected. Please check your network and try again.');
-                    showToast('error', 'Bad network', 'Please check your network connection and try again.');
-                } else {
-                    showResult('error', 'Connection Error', 'We could not communicate with the server. Please check your connection and try again.');
-                }
+                showResult('error', 'Connection Error', 'We could not communicate with the server. Please check your connection and try again.');
                 showCloseButton();
                 scrollToElement(resultBox);
             } finally {

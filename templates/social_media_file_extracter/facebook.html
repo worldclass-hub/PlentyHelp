@@ -539,7 +539,7 @@
                                         </div>
                                         <div id="progressNetworkWarning" class="hidden mt-2 text-xs font-bold text-amber-700 flex items-center gap-1.5">
                                             <i class="fa-solid fa-triangle-exclamation"></i>
-                                            <span>Network is slow — please check your connection.</span>
+                                            <span>Network is slow — still working on it, please wait.</span>
                                         </div>
                                     </div>
                                 </div>
@@ -979,14 +979,23 @@
                 .trim();
         }
 
-        // Make stage text friendlier — replace "Downloading media" with "Fetching media..."
+        // Plain-language stage names — even a non-technical user understands
         function friendlyStage(stage) {
             if (!stage) return 'Fetching media...';
-            return String(stage)
-                .replace(/^Downloading media$/i, 'Fetching media...')
-                .replace(/^Starting download$/i, 'Preparing your file...')
-                .replace(/^Queued$/i, 'Getting things ready...')
-                .replace(/^Starting server download\.\.\.$/i, 'Preparing your file...');
+            const s = String(stage).trim();
+            const map = {
+                'Downloading media': 'Fetching media...',
+                'Starting download': 'Preparing your file...',
+                'Queued': 'Getting things ready...',
+                'Download complete – preparing file...': 'Preparing your file...',
+                'Optimizing video for universal playback...': 'Finalizing your video — please wait...',
+                'Ready to download': 'Ready to save',
+                'Download failed': 'Could not finish — please try again',
+                'Download stopped due to bad network': 'Stopped — bad network',
+            };
+            if (map[s]) return map[s];
+            if (/network is slow/i.test(s)) return 'Network is slow — still fetching, please wait';
+            return s;
         }
 
         function renderRows(container, formats) {
@@ -1186,7 +1195,7 @@
                         pollFailures = 0;
                     } catch (pollError) {
                         pollFailures++;
-                        if (pollFailures >= 5) throw new Error('stalled: could not reach server');
+                        if (pollFailures >= 8) throw new Error('stalled: could not reach server');
                         continue;
                     }
 
@@ -1194,7 +1203,7 @@
                         if (progressNetworkWarning) progressNetworkWarning.classList.remove('hidden');
                         if (slowToastShownForToken !== myPollToken) {
                             slowToastShownForToken = myPollToken;
-                            showToast('warn', 'Network is slow', 'Your network is slow — please check your connection.', 7000);
+                            showToast('warn', 'Network is slow', 'Your network is slow — please keep the page open while we finish.', 8000);
                         }
                     }
 
@@ -1202,10 +1211,15 @@
                     progressStage.textContent = friendlyStage(statusData.stage);
 
                     if (statusData.status === 'processing') {
-                        progressBar.style.width = '100%';
-                        progressPercent.textContent = '...';
-                        progressDetails.textContent = statusData.stage || 'Optimizing video for universal playback...';
-                        progressEta.textContent = '';
+                        if (percent !== null && percent !== undefined) {
+                            const safePercent = Math.max(0, Math.min(99, Number(percent)));
+                            progressBar.style.width = `${safePercent}%`;
+                            progressPercent.textContent = `${Math.round(safePercent)}%`;
+                        } else {
+                            progressPercent.textContent = '...';
+                        }
+                        progressDetails.textContent = 'Almost done — please keep this page open.';
+                        progressEta.textContent = formatEta(statusData.eta);
                     } else {
                         if (percent !== null && percent !== undefined) {
                             const safePercent = Math.max(0, Math.min(100, Number(percent)));

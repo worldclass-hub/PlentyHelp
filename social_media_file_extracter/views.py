@@ -398,7 +398,6 @@ def is_ffmpeg_error_text(message):
 def facebook_error_message(error):
     message = str(error).lower()
 
-    # FFmpeg missing must be checked FIRST so it never shows as "Bad network"
     if is_ffmpeg_error_text(message):
         return "FFmpeg is not installed on the server, so video and audio cannot be merged. Only audio-only downloads work right now."
 
@@ -450,14 +449,24 @@ def facebook_error_message(error):
 
 
 def facebook_base_options():
+    """
+    More patient network settings so bad/slow connections retry and resume
+    fragments instead of giving up immediately.
+    """
     options = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
-        "socket_timeout": 25,
-        "retries": 2,
-        "extractor_retries": 2,
-        "fragment_retries": 2,
+        "socket_timeout": 40,
+        "retries": 10,
+        "extractor_retries": 5,
+        "fragment_retries": 10,
+        "retry_sleep_functions": {
+            "http": lambda n: min(2 ** n, 8),
+            "fragment": lambda n: min(1.5 * n, 6),
+            "extractor": lambda n: min(3 * n, 10),
+        },
+        "continuedl": True,
         "cachedir": False,
     }
     cookie_file = os.environ.get("FACEBOOK_COOKIES_FILE")
@@ -483,6 +492,19 @@ def _codec_preference(item):
     if acodec and not (acodec.startswith("mp4a") or "aac" in acodec):
         score += 2
     return score
+
+
+def _is_universal_h264_aac(vcodec, acodec):
+    """
+    True when the streams are already the universal combination:
+    H.264 (avc1) video + AAC (mp4a) audio.
+    In that case we can skip re-encoding and just remux fast with -c copy.
+    """
+    v = (vcodec or "").lower()
+    a = (acodec or "").lower()
+    v_ok = v.startswith("avc1") or "h264" in v
+    a_ok = a.startswith("mp4a") or "aac" in a
+    return v_ok and a_ok
 
 
 def classify_format(item):
@@ -777,8 +799,9 @@ MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
 JOB_TTL_SECONDS = 30 * 60
 
 SLOW_SPEED_BYTES_PER_SEC = 60 * 1024
-SLOW_SUSTAIN_SECONDS = 6
-STALL_SECONDS = 12
+SLOW_SUSTAIN_SECONDS = 8
+# Only abort when literally nothing moves for 2 full minutes (patient for bad network)
+STALL_SECONDS = 120
 
 
 def _job_update(job_id, **changes):
@@ -954,12 +977,17 @@ def _find_final_file(directory):
 
 
 def _universal_mp4_args(target_video_kbps=None):
+    """
+    Fast universal H.264 + AAC + faststart args.
+    Uses ultrafast preset for speed, with ABR targeting so file size matches.
+    """
     args = [
         "-c:v", "libx264",
         "-profile:v", "main",
         "-level", "4.1",
         "-pix_fmt", "yuv420p",
-        "-preset", "veryfast",
+        "-preset", "ultrafast",
+        "-threads", "0",
     ]
     if target_video_kbps and target_video_kbps > 0:
         bitrate = int(target_video_kbps)
@@ -971,7 +999,7 @@ def _universal_mp4_args(target_video_kbps=None):
             "-bufsize", f"{bufsize}k",
         ]
     else:
-        args += ["-crf", "23"]
+        args += ["-crf", "24"]
 
     args += [
         "-c:a", "aac",
@@ -981,6 +1009,81 @@ def _universal_mp4_args(target_video_kbps=None):
         "-movflags", "+faststart",
     ]
     return args
+
+
+def _remux_fast_args():
+    """
+    If the streams are already H.264 + AAC, simply copy them into an MP4
+    with the moov atom at the front — near-instant (no re-encode).
+    """
+    return [
+        "-c", "copy",
+        "-movflags", "+faststart",
+    ]
+
+
+def _parse_ffmpeg_progress_time(line):
+    """
+    Parse FFmpeg stderr line for 'time=HH:MM:SS.xx' and return seconds as float.
+    """
+    m = re.search(r"time=(\d+):(\d+):(\d+(?:\.\d+)?)", line or "")
+    if not m:
+        return None
+    h, mnt, s = m.groups()
+    return int(h) * 3600 + int(mnt) * 60 + float(s)
+
+
+def _run_ffmpeg_with_progress(job_id, ffmpeg_args, total_duration, stage_prefix):
+    """
+    Run FFmpeg and stream stderr lines to update job progress:
+      percent = current_time / total_duration * 100
+      eta     = total_duration - current_time
+    Stage text is human-friendly.
+    """
+    try:
+        proc = subprocess.Popen(
+            ffmpeg_args,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+    except FileNotFoundError:
+        raise yt_dlp.utils.DownloadError("FFmpeg is not installed on the server.")
+
+    last_emit = 0.0
+    try:
+        for raw_line in proc.stderr:
+            line = raw_line.strip()
+            if not line:
+                continue
+            t = _parse_ffmpeg_progress_time(line)
+            if t is None or not total_duration or total_duration <= 0:
+                continue
+
+            now = time.time()
+            if now - last_emit < 0.35:
+                continue
+            last_emit = now
+
+            pct = min(99.0, max(0.0, (t / float(total_duration)) * 100.0))
+            remaining = max(0.0, float(total_duration) - t)
+            _job_update(
+                job_id,
+                status="processing",
+                stage=stage_prefix,
+                percent=round(pct, 1),
+                eta=round(remaining, 1),
+                speed=None,
+                downloaded_bytes=int(t * 1024),
+                total_bytes=int(float(total_duration) * 1024),
+            )
+    finally:
+        proc.wait()
+
+    if proc.returncode != 0:
+        return False
+    return True
 
 
 def _run_facebook_download(job_id, owner, media_url, format_id, title, requested_type, requested_height):
@@ -1000,6 +1103,7 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
         with yt_dlp.YoutubeDL({**facebook_base_options(), "skip_download": True}) as ydl:
             info = ydl.extract_info(media_url, download=False)
 
+        duration = float(info.get("duration") or 0)
         raw_formats = info.get("formats") or []
         formats_by_id = {}
         serialized_formats = []
@@ -1125,9 +1229,9 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
                 elif total and total > 0:
                     percent = round(min(downloaded * 100 / total, 99.0), 1)
 
-                stage = "Downloading media"
+                stage = "Fetching media"
                 if net_state["slow_flagged"]:
-                    stage = "Network is slow — please check your connection"
+                    stage = "Network is slow — still fetching, please wait"
 
                 _job_update(
                     job_id,
@@ -1145,7 +1249,7 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
                 _job_update(
                     job_id,
                     status="processing",
-                    stage="Download complete – preparing file...",
+                    stage="Preparing your file...",
                     downloaded_bytes=downloaded,
                     total_bytes=display_total,
                     percent=None,
@@ -1217,8 +1321,8 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
             _job_update(
                 job_id,
                 status="processing",
-                stage="Optimizing video for universal playback...",
-                percent=None,
+                stage="Finalizing your video — please wait...",
+                percent=0,
                 speed=None,
                 eta=None,
             )
@@ -1234,36 +1338,64 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
             if not normalized_path.lower().endswith(".mp4"):
                 normalized_path += ".mp4"
 
-            if requested_type == "video_only_silent":
-                ffmpeg_args = [
-                    "ffmpeg", "-y", "-i", filepath,
-                    "-c:v", "libx264",
-                    "-profile:v", "main",
-                    "-level", "4.1",
-                    "-pix_fmt", "yuv420p",
-                    "-preset", "veryfast",
-                ]
-                if target_kbps:
-                    ffmpeg_args += [
-                        "-b:v", f"{target_kbps}k",
-                        "-maxrate", f"{int(target_kbps * 1.5)}k",
-                        "-bufsize", f"{int(target_kbps * 3)}k",
-                    ]
-                else:
-                    ffmpeg_args += ["-crf", "23"]
-                ffmpeg_args += ["-an", "-movflags", "+faststart", normalized_path]
-            else:
-                ffmpeg_args = ["ffmpeg", "-y", "-i", filepath] + _universal_mp4_args(target_kbps) + [normalized_path]
-
+            # Fast path: if the file is already H.264 + AAC, just remux with -c copy
+            # (near-instant, no re-encode) and add faststart.
+            already_universal = False
             try:
-                proc = subprocess.run(ffmpeg_args, capture_output=True, text=True, timeout=600)
-            except FileNotFoundError:
-                raise yt_dlp.utils.DownloadError("FFmpeg is not installed on the server.")
-            if proc.returncode != 0 or not os.path.isfile(normalized_path) or os.path.getsize(normalized_path) == 0:
-                logger.warning(
-                    "FFmpeg native normalization failed: %s",
-                    proc.stderr[-1000:] if proc.stderr else "no stderr",
-                )
+                with yt_dlp.YoutubeDL({**facebook_base_options(), "skip_download": True}) as ydl:
+                    probe_info = ydl.extract_info(media_url, download=False)
+                if probe_info:
+                    # Determine if selected stream or best combined is H.264 + AAC
+                    if selected:
+                        if selected.get("media_type") == "audio_video":
+                            already_universal = _is_universal_h264_aac(selected.get("vcodec"), selected.get("acodec"))
+                        elif selected.get("media_type") == "video_only":
+                            # video_only will be merged with AAC audio; if video is H.264,
+                            # the merged output is already H.264 + AAC after yt-dlp's merge.
+                            already_universal = (selected.get("vcodec") or "").lower().startswith("avc1") or "h264" in (selected.get("vcodec") or "").lower()
+                    elif format_id == "__best_combined__":
+                        best_v = max(
+                            (f for f in serialized_formats if f["has_video"]),
+                            key=lambda f: (f.get("displayed_height") or 0, f.get("tbr") or 0),
+                            default=None,
+                        )
+                        best_a = audio_pool[0] if audio_pool else None
+                        if best_v and best_a:
+                            already_universal = _is_universal_h264_aac(best_v.get("vcodec"), best_a.get("acodec"))
+            except Exception:
+                already_universal = False
+
+            if already_universal and requested_type != "video_only_silent":
+                # Remux only — no re-encode. Very fast.
+                ffmpeg_args = ["ffmpeg", "-y", "-i", filepath] + _remux_fast_args() + [normalized_path]
+                stage_text = "Finalizing your video — please wait..."
+            else:
+                if requested_type == "video_only_silent":
+                    ffmpeg_args = [
+                        "ffmpeg", "-y", "-i", filepath,
+                        "-c:v", "libx264",
+                        "-profile:v", "main",
+                        "-level", "4.1",
+                        "-pix_fmt", "yuv420p",
+                        "-preset", "ultrafast",
+                        "-threads", "0",
+                    ]
+                    if target_kbps:
+                        ffmpeg_args += [
+                            "-b:v", f"{target_kbps}k",
+                            "-maxrate", f"{int(target_kbps * 1.5)}k",
+                            "-bufsize", f"{int(target_kbps * 3)}k",
+                        ]
+                    else:
+                        ffmpeg_args += ["-crf", "24"]
+                    ffmpeg_args += ["-an", "-movflags", "+faststart", normalized_path]
+                else:
+                    ffmpeg_args = ["ffmpeg", "-y", "-i", filepath] + _universal_mp4_args(target_kbps) + [normalized_path]
+                stage_text = "Finalizing your video — please wait..."
+
+            ffmpeg_ok = _run_ffmpeg_with_progress(job_id, ffmpeg_args, duration, stage_text)
+            if not ffmpeg_ok or not os.path.isfile(normalized_path) or os.path.getsize(normalized_path) == 0:
+                logger.warning("FFmpeg native normalization failed for job %s", job_id)
             else:
                 try:
                     os.remove(filepath)
@@ -1387,8 +1519,6 @@ def download_facebook_media(request):
                 status=429,
             )
 
-    # Safely ensure the user has a valid session key without triggering
-    # django.contrib.sessions.models.Session.NotUpdated / UpdateError.
     try:
         if not request.session.session_key:
             request.session.create()

@@ -11,13 +11,14 @@
     <meta name="description" content="Use PlentyHelp to process Facebook video and post links through a simple, fast and easy-to-use interface.">
 
     <script src="https://cdn.tailwindcss.com"></script>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- ffmpeg.wasm for optional browser-side merge -->
+    <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+    <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
 
     <script>
         tailwind.config = {
@@ -31,12 +32,8 @@
                             light: '#F5F8FC'
                         }
                     },
-                    fontFamily: {
-                        inter: ['Inter', 'sans-serif']
-                    },
-                    boxShadow: {
-                        premium: '0 20px 60px rgba(30, 27, 75, 0.09)'
-                    }
+                    fontFamily: { inter: ['Inter', 'sans-serif'] },
+                    boxShadow: { premium: '0 20px 60px rgba(30, 27, 75, 0.09)' }
                 }
             }
         }
@@ -47,107 +44,56 @@
 
         /* ==================== ANTI-OVERSCROLL - iOS/ANDROID FIX ==================== */
         html, body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: #ffffff;
-            font-family: 'Inter', sans-serif;
+            width: 100%; height: 100%; margin: 0; padding: 0;
+            overflow: hidden; position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #ffffff; font-family: 'Inter', sans-serif;
             will-change: transform;
         }
 
         .scroll-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            width: 100%;
-            height: 100%;
-            overflow-y: auto;
-            overflow-x: hidden;
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow-y: auto; overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: none;
             background: #ffffff;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-            -webkit-transform: translateZ(0);
-            transform: translateZ(0);
-            will-change: scroll-position;
-            scroll-behavior: smooth;
+            scrollbar-width: none; -ms-overflow-style: none;
+            -webkit-transform: translateZ(0); transform: translateZ(0);
+            will-change: scroll-position; scroll-behavior: smooth;
         }
-
-        .scroll-container::-webkit-scrollbar {
-            display: none !important;
-            width: 0 !important;
-            height: 0 !important;
-            background: transparent !important;
-        }
+        .scroll-container::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; background: transparent !important; }
 
         @supports (-webkit-touch-callout: none) {
             .scroll-container {
                 -webkit-overflow-scrolling: touch;
                 overscroll-behavior: none;
-                height: 100%;
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
+                height: 100%; position: absolute;
+                top: 0; left: 0; right: 0; bottom: 0;
             }
         }
 
         .scroll-boundary {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 3px;
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 3px;
             background: linear-gradient(90deg, #0083B0, #00B4DB, #8B5CF6);
-            z-index: 9999;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
         }
-
-        .scroll-boundary.visible {
-            opacity: 1;
-        }
+        .scroll-boundary.visible { opacity: 1; }
 
         /* ==================== HOME.HTML EXACT BRANDING ==================== */
-        .brand-text {
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            line-height: 1;
-            font-size: 26px;
-        }
+        .brand-text { font-weight: 800; letter-spacing: -0.5px; line-height: 1; font-size: 26px; }
         .brand-black { color: #1e1b4b; }
         .brand-blue { color: #0083B0; }
         .brand-white { color: #ffffff; }
         .footer-brand-blue { color: #00B4DB; }
 
         .tagline {
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            color: #94a3b8;
-            text-align: left;
-            margin-top: 5px;
-            margin-left: 5px;
-            line-height: 1;
-            width: 100%;
+            font-size: 10px; font-weight: 600; letter-spacing: 0.3px; color: #94a3b8;
+            text-align: left; margin-top: 5px; margin-left: 5px; line-height: 1; width: 100%;
         }
-
         .dot-blue { color: #0083B0; }
         .dot-green { color: #00A859; }
         .dot-purple { color: #8B5CF6; }
-
         .header-logo { height: 48px; width: auto; }
         .footer-logo { height: 40px; width: auto; }
 
@@ -163,110 +109,90 @@
                 linear-gradient(180deg, #f7fbff 0%, #ffffff 100%);
         }
         .facebook-gradient { background: linear-gradient(135deg, #1877F2, #0866FF); }
-        .gradient-text {
-            background: linear-gradient(90deg, #0083B0, #1877F2);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
+        .gradient-text { background: linear-gradient(90deg, #0083B0, #1877F2); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .main-card { box-shadow: 0 25px 80px rgba(30, 27, 75, .10); }
         .feature-card { transition: transform .25s ease, box-shadow .25s ease; }
         .feature-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(30, 27, 75, .09); }
         .url-input:focus { outline: none; border-color: #0083B0; box-shadow: 0 0 0 4px rgba(0, 131, 176, .10); }
-        .loader {
-            width: 19px; height: 19px;
-            border: 2px solid rgba(255,255,255,.4);
-            border-top-color: white;
-            border-radius: 50%;
-            animation: spin .7s linear infinite;
-            display: inline-block;
-        }
+        .loader { width: 19px; height: 19px; border: 2px solid rgba(255,255,255,.4); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
         @keyframes spin { to { transform: rotate(360deg); } }
         .faq-answer { display: none; }
         .faq-item.active .faq-answer { display: block; }
         .faq-item.active .faq-icon { transform: rotate(180deg); }
         .faq-icon { transition: transform .2s ease; }
+        .scroll-anchor { scroll-margin-top: 100px; }
 
-        .scroll-anchor {
-            scroll-margin-top: 100px;
-        }
-
-        .close-btn {
-            transition: all .2s ease;
-        }
-        .close-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.25);
-        }
+        .close-btn { transition: all .2s ease; }
+        .close-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(239, 68, 68, 0.25); }
 
         @media (max-width: 639.98px) {
-            #closeClearButton {
-                display: none !important;
-            }
-            #closeClearButtonInline {
-                display: inline-flex !important;
-            }
+            #closeClearButton { display: none !important; }
+            #closeClearButtonInline { display: inline-flex !important; }
         }
         @media (min-width: 640px) {
-            #closeClearButtonInline {
-                display: none !important;
-            }
+            #closeClearButtonInline { display: none !important; }
         }
 
         #toastContainer {
-            position: fixed;
-            top: 92px;
-            right: 16px;
-            z-index: 9998;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-width: 360px;
-            width: calc(100vw - 32px);
-            pointer-events: none;
+            position: fixed; top: 92px; right: 16px; z-index: 9998;
+            display: flex; flex-direction: column; gap: 10px;
+            max-width: 360px; width: calc(100vw - 32px); pointer-events: none;
         }
         .toast-item {
-            pointer-events: auto;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 14px 16px;
-            border-radius: 14px;
+            pointer-events: auto; display: flex; align-items: flex-start; gap: 12px;
+            padding: 14px 16px; border-radius: 14px;
             box-shadow: 0 14px 40px rgba(15, 23, 42, 0.18);
-            border: 1px solid transparent;
-            font-size: 13px;
-            line-height: 1.45;
-            animation: toastIn .25s ease;
-            background: #ffffff;
+            border: 1px solid transparent; font-size: 13px; line-height: 1.45;
+            animation: toastIn .25s ease; background: #ffffff;
         }
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateY(-8px) scale(.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        /* Premium responsive redesign */
+        .share-grid { background-image: radial-gradient(rgba(0,131,176,.12) 1px, transparent 1px); background-size: 25px 25px; mask-image: linear-gradient(to bottom, black, transparent 88%); }
+        .share-scene { isolation: isolate; }
+        .share-orbit { position:absolute; border:1px dashed rgba(0,131,176,.23); border-radius:50%; }
+        .orbit-one { width:75%; aspect-ratio:1; transform:rotate(-18deg); }
+        .orbit-two { width:56%; aspect-ratio:1; transform:rotate(24deg); border-color:rgba(24,119,242,.22); }
+        .share-float { position:absolute; z-index:5; display:flex; align-items:center; gap:11px; background:rgba(255,255,255,.94); border:1px solid rgba(226,232,240,.9); border-radius:18px; padding:11px 13px; box-shadow:0 18px 45px rgba(30,27,75,.11); backdrop-filter:blur(12px); }
+        .share-person { min-width:205px; }
+        .person-one { top:8%; left:0; transform:rotate(-5deg); }
+        .person-two { bottom:17%; right:-1%; transform:rotate(4deg); }
+        .avatar { width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:white; }
+        .avatar-one { background:linear-gradient(135deg,#0ea5e9,#2563eb); }
+        .avatar-two { background:linear-gradient(135deg,#14b8a6,#0f766e); }
+        .share-mini-icon { margin-left:auto; width:27px;height:27px;border-radius:9px;background:#fff1f2;color:#e11d48;display:grid;place-items:center;font-size:11px; }
+        .blue-mini { background:#eff6ff;color:#2563eb; }
+        .share-media { width:190px; display:block; padding:8px; top:13%; right:1%; transform:rotate(5deg); }
+        .media-art { height:95px;border-radius:12px;background:linear-gradient(135deg,rgba(30,64,175,.1),rgba(6,182,212,.18)),linear-gradient(45deg,#0f3c76,#36a9c8);display:grid;place-items:center;color:white;font-size:25px; }
+        .share-file { bottom:12%;left:2%;transform:rotate(-4deg); }
+        .share-node { position:absolute; z-index:4; width:43px;height:43px;border-radius:15px;background:white;display:grid;place-items:center;box-shadow:0 12px 30px rgba(30,27,75,.12); }
+        .node-a { top:43%;left:8%;color:#e11d48; }.node-b { top:5%;right:34%;color:#0d9488; }.node-c { bottom:36%;right:7%;color:#2563eb; }
+        .guide-step { border:1px solid #e8eef5;background:white;border-radius:24px;padding:25px;box-shadow:0 12px 35px rgba(30,27,75,.045); }
+        .guide-number { display:inline-flex;width:43px;height:43px;border-radius:14px;align-items:center;justify-content:center;background:#eff6ff;color:#1d4ed8;font-size:13px;font-weight:900; }
+        .cyan-number { background:#ecfeff;color:#0e7490; }.green-number { background:#ecfdf5;color:#047857; }
+        .process-row { display:flex;align-items:center;gap:16px;padding:19px 20px;background:white;border:1px solid #e8eef5;border-radius:18px; }
+        .process-icon { width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex-shrink:0; }
+        .process-index { margin-left:auto;font-size:11px;font-weight:900;color:#94a3b8;letter-spacing:.08em; }
+        @media(max-width:639px) {
+            .share-scene { min-height:345px; transform:scale(.94); transform-origin:top center; margin-bottom:-12px; }
+            .person-one { top:2%;left:-3%; }.person-two { bottom:15%;right:-4%; }
+            .share-media { width:150px;top:11%;right:-2%; }.media-art { height:75px; }
+            .share-person { min-width:175px;padding:9px; }.share-file { bottom:7%;left:-2%; }
+            .share-core { width:112px;height:112px;border-radius:30px; }
+            .node-a { left:0; }.node-c { right:0; }
+            .guide-step { padding:21px; }
         }
-        .toast-warn {
-            background: #fffbeb;
-            border-color: #fcd34d;
-            color: #92400e;
+        @media(min-width:640px) and (max-width:1023px) {
+            .share-scene { max-width:620px;min-height:460px;margin:0 auto; }
+            .hero-background .max-w-7xl > .grid { gap:28px; }
         }
-        .toast-error {
-            background: #fef2f2;
-            border-color: #fca5a5;
-            color: #991b1b;
+        @media(min-width:1024px) {
+            .hero-background { background-attachment:scroll; }
         }
-        .toast-info {
-            background: #eff6ff;
-            border-color: #93c5fd;
-            color: #1e40af;
-        }
-        .toast-close {
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            opacity: .65;
-            font-size: 14px;
-            line-height: 1;
-            padding: 2px;
-        }
+
+        .toast-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+        .toast-error { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+        .toast-info { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+        .toast-close { background: transparent; border: none; cursor: pointer; opacity: .65; font-size: 14px; line-height: 1; padding: 2px; }
         .toast-close:hover { opacity: 1; }
     </style>
 </head>
@@ -300,7 +226,7 @@
 
                     <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
                         <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="hover:text-brand-blue transition">All Platforms</a>
-                        <a href="#how-it-works" class="hover:text-brand-blue transition">How It Works</a>
+                        <a href="#how-to-use" class="hover:text-brand-blue transition">How to Use</a>
                         <a href="#features" class="hover:text-brand-blue transition">Features</a>
                         <a href="#faq" class="hover:text-brand-blue transition">FAQ</a>
                     </div>
@@ -318,7 +244,7 @@
                 <div id="mobileMenu" class="hidden md:hidden px-5 pb-5 border-t border-slate-100">
                     <div class="flex flex-col gap-4 pt-5 text-sm font-semibold">
                         <a href="{% url 'social_media_file_extracter:social_media_home' %}">All Platforms</a>
-                        <a href="#how-it-works">How It Works</a>
+                        <a href="#how-to-use">How to Use</a>
                         <a href="#features">Features</a>
                         <a href="#faq">FAQ</a>
                         <a href="#downloader" class="text-brand-blue">Start Downloading</a>
@@ -327,84 +253,77 @@
             </header>
 
             <main>
-                <!-- HERO -->
+                <!-- HERO: SOCIAL SHARING STORY (NO DUPLICATE DOWNLOADER CARD) -->
                 <section class="hero-background relative overflow-hidden">
-                    <div class="max-w-7xl mx-auto px-5 lg:px-8 pt-16 md:pt-24 pb-24">
-                        <div class="grid lg:grid-cols-2 gap-16 items-center">
-                            <div>
-                                <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-full px-4 py-2 mb-7">
-                                    <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                                    <span class="text-xs font-bold text-blue-700 tracking-wide">FACEBOOK MEDIA TOOL</span>
+                    <div class="absolute inset-0 pointer-events-none opacity-70" aria-hidden="true">
+                        <div class="absolute -top-28 -right-20 w-96 h-96 rounded-full bg-sky-200/50 blur-3xl"></div>
+                        <div class="absolute bottom-0 -left-24 w-96 h-96 rounded-full bg-cyan-100/70 blur-3xl"></div>
+                        <div class="absolute inset-0 share-grid"></div>
+                    </div>
+                    <div class="max-w-7xl mx-auto px-5 lg:px-8 pt-14 sm:pt-20 lg:pt-24 pb-16 lg:pb-24 relative">
+                        <div class="grid lg:grid-cols-[1.02fr_.98fr] gap-12 xl:gap-20 items-center">
+                            <div class="max-w-2xl">
+                                <div class="inline-flex items-center gap-2.5 bg-white/90 border border-blue-100 rounded-full px-4 py-2.5 shadow-sm mb-7">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-blue-100"></span>
+                                    <span class="text-[10px] sm:text-xs font-extrabold text-blue-800 tracking-[.16em] uppercase">PlentyHelp · Facebook Media Tool</span>
                                 </div>
-                                <h1 class="text-4xl sm:text-5xl lg:text-[58px] font-black text-brand-navy leading-[1.12] tracking-tight">
-                                    Facebook Video
-                                    <span class="gradient-text block">Downloader</span>
-                                    <span class="text-slate-500 text-3xl sm:text-4xl lg:text-[42px] block mt-2">Made Simple.</span>
+                                <h1 class="text-[2.65rem] sm:text-6xl xl:text-[4.35rem] font-black text-brand-navy leading-[1.04] tracking-[-.055em]">
+                                    Good content
+                                    <span class="gradient-text block">is worth sharing.</span>
+                                    <span class="block text-slate-500 text-[1.8rem] sm:text-4xl xl:text-[2.8rem] tracking-[-.04em] mt-3">Save your Facebook media with ease.</span>
                                 </h1>
-                                <p class="mt-7 text-slate-600 text-base md:text-lg leading-8 max-w-xl">
-                                    Process Facebook video and post links with a clean, simple experience. Paste your link, submit it, and choose your preferred quality to download.
+                                <p class="mt-7 text-slate-600 text-base sm:text-lg leading-8 max-w-xl">
+                                    Have a Facebook video or public post you are allowed to save? PlentyHelp makes the process straightforward: understand the steps, paste your link, and choose an available download format.
                                 </p>
-                                <div class="flex flex-wrap gap-x-6 gap-y-3 mt-8 text-sm font-semibold text-slate-600">
-                                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Simple interface</div>
-                                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Mobile friendly</div>
-                                    <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> No account required</div>
+                                <div class="flex flex-col sm:flex-row gap-3 mt-9">
+                                    <a href="#how-to-use" class="inline-flex justify-center items-center gap-3 bg-brand-navy text-white px-7 py-4 rounded-2xl text-sm font-extrabold shadow-lg shadow-indigo-200/60 hover:bg-brand-blue transition">
+                                        <i class="fa-solid fa-compass"></i> See how it works <i class="fa-solid fa-arrow-down text-xs"></i>
+                                    </a>
+                                    <a href="#downloader" class="inline-flex justify-center items-center gap-3 bg-white text-brand-navy border border-slate-200 px-7 py-4 rounded-2xl text-sm font-extrabold hover:border-blue-300 hover:text-brand-blue transition">
+                                        <i class="fa-solid fa-link"></i> Go to downloader
+                                    </a>
                                 </div>
-                                <a href="#downloader" class="inline-flex items-center gap-3 mt-9 text-brand-blue font-bold hover:gap-5 transition-all">
-                                    Try the Facebook tool
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            </div>
-                            <div class="relative">
-                                <div class="absolute -top-10 -right-5 w-40 h-40 bg-blue-200/40 blur-3xl rounded-full"></div>
-                                <div class="absolute -bottom-10 -left-5 w-40 h-40 bg-cyan-200/40 blur-3xl rounded-full"></div>
-                                <div class="relative bg-white rounded-[30px] p-7 md:p-9 main-card border border-slate-100">
-                                    <div class="flex items-center justify-between mb-8">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-12 h-12 rounded-2xl facebook-gradient text-white flex items-center justify-center text-2xl">
-                                                <i class="fa-brands fa-facebook-f"></i>
-                                            </div>
-                                            <div>
-                                                <h3 class="font-extrabold text-brand-navy">Facebook Media</h3>
-                                                <p class="text-xs text-slate-500 mt-1">Link processing tool</p>
-                                            </div>
-                                        </div>
-                                        <span class="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-2 rounded-full">FACEBOOK</span>
-                                    </div>
-                                    <div class="rounded-2xl bg-slate-50 border border-slate-100 p-5">
-                                        <div class="flex items-center gap-3 mb-5">
-                                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
-                                                <i class="fa-solid fa-link"></i>
-                                            </div>
-                                            <div>
-                                                <p class="text-sm font-bold text-brand-navy">Paste your link</p>
-                                                <p class="text-xs text-slate-500 mt-1">Facebook video or post URL</p>
-                                            </div>
-                                        </div>
-                                        <div class="bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-400 flex items-center gap-3">
-                                            <i class="fa-solid fa-globe text-blue-500"></i>
-                                            https://facebook.com/your-video...
-                                        </div>
-                                        <div class="mt-4 facebook-gradient text-white text-center py-4 rounded-xl font-bold text-sm">
-                                            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>
-                                            Process Facebook Link
-                                        </div>
-                                    </div>
-                                    <div class="grid grid-cols-3 gap-3 mt-6">
-                                        <div class="text-center p-3 rounded-xl bg-blue-50">
-                                            <i class="fa-solid fa-link text-blue-600 text-lg"></i>
-                                            <p class="text-xs font-bold text-slate-700 mt-2">Paste</p>
-                                        </div>
-                                        <div class="text-center p-3 rounded-xl bg-cyan-50">
-                                            <i class="fa-solid fa-bolt text-cyan-600 text-lg"></i>
-                                            <p class="text-xs font-bold text-slate-700 mt-2">Process</p>
-                                        </div>
-                                        <div class="text-center p-3 rounded-xl bg-emerald-50">
-                                            <i class="fa-solid fa-download text-emerald-600 text-lg"></i>
-                                            <p class="text-xs font-bold text-slate-700 mt-2">Download</p>
-                                        </div>
-                                    </div>
+                                <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs sm:text-sm font-semibold text-slate-500">
+                                    <span class="inline-flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Simple steps</span>
+                                    <span class="inline-flex items-center gap-2"><i class="fa-solid fa-mobile-screen-button text-blue-500"></i> Works across devices</span>
+                                    <span class="inline-flex items-center gap-2"><i class="fa-solid fa-lock text-slate-400"></i> Public links only</span>
                                 </div>
                             </div>
+
+                            <!-- Editorial social-sharing artwork; deliberately not another input/download card. -->
+                            <div class="share-scene relative mx-auto w-full max-w-[590px] min-h-[390px] sm:min-h-[490px] flex items-center justify-center" aria-label="Illustration of people sharing photos, videos and links across a social network">
+                                <div class="share-orbit orbit-one"></div><div class="share-orbit orbit-two"></div>
+                                <div class="share-core relative z-10 w-32 h-32 sm:w-40 sm:h-40 rounded-[2.5rem] facebook-gradient text-white flex flex-col items-center justify-center shadow-2xl shadow-blue-300/50 rotate-[-7deg]">
+                                    <i class="fa-brands fa-facebook-f text-5xl sm:text-6xl"></i>
+                                    <span class="text-[9px] sm:text-[10px] font-black tracking-[.2em] mt-3">SHARE</span>
+                                </div>
+                                <div class="share-float share-person person-one"><div class="avatar avatar-one"><i class="fa-solid fa-user"></i></div><div><p class="text-xs font-extrabold text-slate-800">A moment</p><p class="text-[10px] text-slate-400">Shared with friends</p></div><span class="share-mini-icon"><i class="fa-solid fa-heart"></i></span></div>
+                                <div class="share-float share-media media-one"><div class="media-art"><i class="fa-solid fa-play"></i></div><div class="p-3"><p class="text-xs font-extrabold text-slate-800">Video memories</p><p class="text-[10px] text-slate-400 mt-1">A story worth keeping</p></div></div>
+                                <div class="share-float share-person person-two"><div class="avatar avatar-two"><i class="fa-solid fa-user"></i></div><div><p class="text-xs font-extrabold text-slate-800">New connection</p><p class="text-[10px] text-slate-400">Content travels</p></div><span class="share-mini-icon blue-mini"><i class="fa-solid fa-share-nodes"></i></span></div>
+                                <div class="share-float share-file"><div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center"><i class="fa-solid fa-photo-film"></i></div><div><p class="text-xs font-extrabold text-slate-800">Photos & videos</p><p class="text-[10px] text-slate-400">One simple workflow</p></div></div>
+                                <div class="share-node node-a"><i class="fa-solid fa-heart"></i></div><div class="share-node node-b"><i class="fa-solid fa-comment"></i></div><div class="share-node node-c"><i class="fa-solid fa-paper-plane"></i></div>
+                                <div class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] sm:text-xs font-bold tracking-wide text-slate-400 whitespace-nowrap">CONNECT · SHARE · KEEP WHAT YOU'RE ALLOWED TO SAVE</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- USAGE GUIDE FIRST: INSTRUCTIONS AND RESPONSIBLE-USE GUIDELINES -->
+                <section id="how-to-use" class="py-16 sm:py-20 px-5 bg-white">
+                    <div class="max-w-7xl mx-auto">
+                        <div class="max-w-2xl mx-auto text-center mb-11 sm:mb-14">
+                            <span class="text-blue-600 font-extrabold text-[10px] tracking-[.2em] uppercase">Before you paste a link</span>
+                            <h2 class="text-3xl sm:text-4xl font-black text-brand-navy mt-4 tracking-tight">A simple guide to getting started.</h2>
+                            <p class="text-slate-500 mt-4 text-sm sm:text-base leading-7">Follow these steps for a smoother experience. The downloader is just below this guide.</p>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-4 lg:gap-6">
+                            <article class="guide-step"><div class="flex items-center justify-between"><span class="guide-number">01</span><i class="fa-solid fa-copy text-blue-500 text-xl"></i></div><h3 class="text-lg font-extrabold text-brand-navy mt-6">Copy a Facebook link</h3><p class="text-sm text-slate-500 leading-7 mt-2">Open the Facebook video, reel or post and copy its link using Facebook's Share or Copy link option.</p></article>
+                            <article class="guide-step"><div class="flex items-center justify-between"><span class="guide-number cyan-number">02</span><i class="fa-solid fa-paste text-cyan-600 text-xl"></i></div><h3 class="text-lg font-extrabold text-brand-navy mt-6">Paste and process</h3><p class="text-sm text-slate-500 leading-7 mt-2">Paste the copied URL into the single PlentyHelp downloader below and select Process Facebook Link.</p></article>
+                            <article class="guide-step"><div class="flex items-center justify-between"><span class="guide-number green-number">03</span><i class="fa-solid fa-download text-emerald-600 text-xl"></i></div><h3 class="text-lg font-extrabold text-brand-navy mt-6">Choose your format</h3><p class="text-sm text-slate-500 leading-7 mt-2">When processing is complete, review the available options and choose the format or quality you need.</p></article>
+                        </div>
+                        <div class="mt-7 rounded-2xl border border-amber-200 bg-amber-50/80 p-5 sm:p-6 flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div><h3 class="text-sm font-extrabold text-amber-950">Important usage guidelines</h3><ul class="mt-2 grid sm:grid-cols-2 gap-x-8 gap-y-2 text-xs sm:text-sm text-amber-900/80 leading-6"><li>• Only public Facebook content can be processed.</li><li>• Private, friends-only or login-restricted links will not work.</li><li>• Download only content you own or have permission to save.</li><li>• Respect copyright, creators' rights and Facebook's terms.</li></ul></div>
                         </div>
                     </div>
                 </section>
@@ -597,31 +516,14 @@
                 </section>
 
                 <!-- HOW IT WORKS -->
-                <section id="how-it-works" class="py-20">
+                <section id="how-it-works" class="py-16 sm:py-20 bg-slate-50">
                     <div class="max-w-7xl mx-auto px-5 lg:px-8">
-                        <div class="text-center mb-16">
-                            <span class="text-blue-600 font-bold text-xs tracking-[2px] uppercase">Three Simple Steps</span>
-                            <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">How It Works</h2>
-                            <p class="text-slate-500 mt-4">Getting started is straightforward.</p>
-                        </div>
-                        <div class="grid md:grid-cols-3 gap-10 relative">
-                            <div class="text-center">
-                                <div class="w-20 h-20 rounded-3xl bg-blue-50 text-blue-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-copy"></i></div>
-                                <div class="text-xs font-black text-blue-600 mt-6">STEP 01</div>
-                                <h3 class="text-xl font-extrabold text-brand-navy mt-3">Copy Your Link</h3>
-                                <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">Copy the URL of the Facebook video or post you are permitted to download.</p>
-                            </div>
-                            <div class="text-center">
-                                <div class="w-20 h-20 rounded-3xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-paste"></i></div>
-                                <div class="text-xs font-black text-cyan-600 mt-6">STEP 02</div>
-                                <h3 class="text-xl font-extrabold text-brand-navy mt-3">Paste and Submit</h3>
-                                <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">Paste the link into the PlentyHelp Facebook tool and submit it.</p>
-                            </div>
-                            <div class="text-center">
-                                <div class="w-20 h-20 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-download"></i></div>
-                                <div class="text-xs font-black text-emerald-600 mt-6">STEP 03</div>
-                                <h3 class="text-xl font-extrabold text-brand-navy mt-3">Get Your Media</h3>
-                                <p class="text-sm text-slate-500 leading-7 mt-3 max-w-xs mx-auto">Choose a quality from the list and save the video to your device.</p>
+                        <div class="grid lg:grid-cols-[.8fr_1.2fr] gap-10 lg:gap-16 items-start">
+                            <div class="max-w-lg"><span class="text-blue-600 font-extrabold text-[10px] tracking-[.2em] uppercase">A clear process</span><h2 class="text-3xl sm:text-4xl font-black text-brand-navy mt-4 tracking-tight">From Facebook link to your selected media.</h2><p class="text-slate-500 text-sm leading-7 mt-5">No extra steps or duplicate forms. Use the one downloader on this page and follow the available results.</p><a href="#downloader" class="inline-flex items-center gap-2 mt-7 text-sm font-extrabold text-brand-blue hover:gap-3 transition-all">Open the downloader <i class="fa-solid fa-arrow-right"></i></a></div>
+                            <div class="space-y-3">
+                                <div class="process-row"><span class="process-icon bg-blue-100 text-blue-700"><i class="fa-solid fa-link"></i></span><div><p class="text-sm font-extrabold text-brand-navy">Copy the source URL</p><p class="text-xs text-slate-500 mt-1">Get the link to a public Facebook video, reel or post.</p></div><span class="process-index">01</span></div>
+                                <div class="process-row"><span class="process-icon bg-cyan-100 text-cyan-700"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><p class="text-sm font-extrabold text-brand-navy">Let PlentyHelp process it</p><p class="text-xs text-slate-500 mt-1">Submit the URL and wait for the available media options.</p></div><span class="process-index">02</span></div>
+                                <div class="process-row"><span class="process-icon bg-emerald-100 text-emerald-700"><i class="fa-solid fa-cloud-arrow-down"></i></span><div><p class="text-sm font-extrabold text-brand-navy">Select and save</p><p class="text-xs text-slate-500 mt-1">Choose an available video or audio option and save it.</p></div><span class="process-index">03</span></div>
                             </div>
                         </div>
                     </div>
@@ -890,7 +792,6 @@
         const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
 
         let activePollingToken = 0;
-        let slowToastShownForToken = null;
 
         function scrollToElement(el) {
             if (!el) return;
@@ -961,41 +862,12 @@
             return `${value.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`;
         }
 
-        function formatSpeed(bytesPerSecond) {
-            return bytesPerSecond ? `${formatBytes(bytesPerSecond)}/s` : 'Calculating speed...';
-        }
-
-        function formatEta(seconds) {
-            if (seconds === null || seconds === undefined || !Number.isFinite(Number(seconds))) return '';
-            const s = Math.max(0, Math.round(Number(seconds)));
-            return s < 60 ? `About ${s}s remaining` : `About ${Math.floor(s / 60)}m ${s % 60}s remaining`;
-        }
-
         function cleanMediaLabel(label) {
             if (!label) return '';
             return String(label)
                 .replace(/\s*\(merged\)\s*/gi, '')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
-        }
-
-        // Plain-language stage names — even a non-technical user understands
-        function friendlyStage(stage) {
-            if (!stage) return 'Fetching media...';
-            const s = String(stage).trim();
-            const map = {
-                'Downloading media': 'Fetching media...',
-                'Starting download': 'Preparing your file...',
-                'Queued': 'Getting things ready...',
-                'Download complete – preparing file...': 'Preparing your file...',
-                'Optimizing video for universal playback...': 'Finalizing your video — please wait...',
-                'Ready to download': 'Ready to save',
-                'Download failed': 'Could not finish — please try again',
-                'Download stopped due to bad network': 'Stopped — bad network',
-            };
-            if (map[s]) return map[s];
-            if (/network is slow/i.test(s)) return 'Network is slow — still fetching, please wait';
-            return s;
         }
 
         function renderRows(container, formats) {
@@ -1116,7 +988,100 @@
             showToast('error', 'Network disconnected', 'Your network connection is offline. Please check your network.', 6000);
         });
 
+        // ---- Browser-side direct download + ffmpeg.wasm merge + fast server merge fallback ----
         let facebookDownloadInProgress = false;
+        let ffmpegInstance = null;
+
+        function triggerSaveBlob(blob, filename) {
+            const objectUrl = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = objectUrl;
+            anchor.download = filename;
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+        }
+
+        async function fetchStreamBlob(stream, onProgress) {
+            const res = await fetch(stream.url, {
+                method: 'GET',
+                headers: stream.http_headers || {},
+                mode: 'cors',
+                credentials: 'omit',
+            });
+            if (!res.ok) throw new Error('Facebook refused the direct download (' + res.status + ').');
+            const total = Number(res.headers.get('content-length') || stream.filesize || 0);
+            const reader = res.body.getReader();
+            const chunks = [];
+            let received = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                chunks.push(value);
+                received += value.byteLength;
+                if (onProgress) onProgress(received, total);
+            }
+            return new Blob(chunks, { type: 'application/octet-stream' });
+        }
+
+        async function mergeWithFFmpegWasm(videoBlob, audioBlob, onProgress) {
+            if (!window.FFmpegWASM || !window.FFmpegUtil) {
+                throw new Error('FFmpeg browser library failed to load.');
+            }
+            if (!ffmpegInstance) {
+                ffmpegInstance = new FFmpegWASM.FFmpeg();
+                ffmpegInstance.on('progress', (e) => {
+                    if (onProgress && e && typeof e.progress === 'number') {
+                        onProgress(Math.max(0, Math.min(1, e.progress)));
+                    }
+                });
+                await ffmpegInstance.load();
+            }
+            const { fetchFile } = FFmpegUtil;
+            const ff = ffmpegInstance;
+            await ff.writeFile('video.mp4', await fetchFile(videoBlob));
+            await ff.writeFile('audio.m4a', await fetchFile(audioBlob));
+            await ff.exec([
+                '-i', 'video.mp4',
+                '-i', 'audio.m4a',
+                '-c', 'copy',
+                '-movflags', '+faststart',
+                'output.mp4',
+            ]);
+            const out = await ff.readFile('output.mp4');
+            return new Blob([out.buffer], { type: 'video/mp4' });
+        }
+
+        async function serverMergeFromUrls(videoStream, audioStream, title) {
+            const formData = new FormData();
+            formData.append('video_url', videoStream.url);
+            formData.append('audio_url', audioStream ? audioStream.url : '');
+            formData.append('title', title || 'facebook-video');
+            formData.append('csrfmiddlewaretoken', csrfToken);
+
+            const res = await fetch('{% url "social_media_file_extracter:merge_urls" %}', {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            if (!res.ok) {
+                let message = 'Server merge failed.';
+                try {
+                    const ct = (res.headers.get('content-type') || '').toLowerCase();
+                    if (ct.includes('application/json')) {
+                        const err = await res.json();
+                        message = err.error || message;
+                    }
+                } catch (_) {}
+                if (res.status === 429) {
+                    throw new Error(message || 'PlentyHelp is busy merging other files. Please try again in a moment.');
+                }
+                throw new Error(message);
+            }
+            return await res.blob();
+        }
 
         async function downloadFormat(format, button) {
             if (facebookDownloadInProgress) return;
@@ -1126,7 +1091,6 @@
             }
             facebookDownloadInProgress = true;
             const myPollToken = activePollingToken;
-            slowToastShownForToken = null;
 
             const original = button.textContent;
             const progressPanel = document.getElementById('downloadProgress');
@@ -1144,157 +1108,141 @@
             progressPanel.classList.remove('hidden');
             progressBar.style.width = '0%';
             progressPercent.textContent = '0%';
-            progressStage.textContent = 'Preparing your file...';
-            progressDetails.textContent = 'Connecting to Facebook...';
+            progressStage.textContent = 'Getting your file ready...';
+            progressDetails.textContent = 'Contacting Facebook...';
             progressEta.textContent = '';
-
             scrollToElement(progressPanel);
-
-            let jobId = null;
 
             try {
                 const formData = new FormData();
                 formData.append('url', facebookUrl.value.trim());
                 formData.append('format_id', format.format_id);
-                formData.append('media_type', format.media_type || 'audio_video');
                 formData.append('displayed_height', format.displayed_height || '');
-                formData.append('title', mediaTitle.textContent || 'Facebook media');
                 formData.append('csrfmiddlewaretoken', csrfToken);
 
-                const startResponse = await fetch('{% url "social_media_file_extracter:download_facebook_media" %}', {
+                const urlResponse = await fetch('{% url "social_media_file_extracter:get_download_url" %}', {
                     method: 'POST',
                     body: formData,
                     credentials: 'same-origin',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 });
-                const startData = await readJsonSafe(startResponse, 'Could not start download.');
-                if (!startResponse.ok || !startData.success) {
-                    throw new Error(startData.error || 'Could not start download.');
-                }
-                jobId = startData.job_id;
-
-                let finished = false;
-                let pollFailures = 0;
-                while (!finished) {
-                    if (myPollToken !== activePollingToken) return;
-
-                    await new Promise(resolve => setTimeout(resolve, 700));
-
-                    if (myPollToken !== activePollingToken) return;
-
-                    let statusData;
-                    try {
-                        const statusResponse = await fetch(
-                            '{% url "social_media_file_extracter:facebook_download_progress" "JOB_ID" %}'.replace('JOB_ID', encodeURIComponent(jobId)),
-                            { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } }
-                        );
-                        statusData = await readJsonSafe(statusResponse, 'Could not read download progress.');
-                        if (!statusResponse.ok || !statusData.success) {
-                            throw new Error(statusData.error || 'Could not read download progress.');
-                        }
-                        pollFailures = 0;
-                    } catch (pollError) {
-                        pollFailures++;
-                        if (pollFailures >= 8) throw new Error('stalled: could not reach server');
-                        continue;
-                    }
-
-                    if (statusData.network_slow) {
-                        if (progressNetworkWarning) progressNetworkWarning.classList.remove('hidden');
-                        if (slowToastShownForToken !== myPollToken) {
-                            slowToastShownForToken = myPollToken;
-                            showToast('warn', 'Network is slow', 'Your network is slow — please keep the page open while we finish.', 8000);
-                        }
-                    }
-
-                    const percent = statusData.percent;
-                    progressStage.textContent = friendlyStage(statusData.stage);
-
-                    if (statusData.status === 'processing') {
-                        if (percent !== null && percent !== undefined) {
-                            const safePercent = Math.max(0, Math.min(99, Number(percent)));
-                            progressBar.style.width = `${safePercent}%`;
-                            progressPercent.textContent = `${Math.round(safePercent)}%`;
-                        } else {
-                            progressPercent.textContent = '...';
-                        }
-                        progressDetails.textContent = 'Almost done — please keep this page open.';
-                        progressEta.textContent = formatEta(statusData.eta);
-                    } else {
-                        if (percent !== null && percent !== undefined) {
-                            const safePercent = Math.max(0, Math.min(100, Number(percent)));
-                            progressBar.style.width = `${safePercent}%`;
-                            progressPercent.textContent = `${Math.round(safePercent)}%`;
-                        } else {
-                            progressPercent.textContent = '...';
-                        }
-
-                        const downloaded = formatBytes(statusData.downloaded_bytes || 0);
-                        const total = statusData.total_bytes ? ` of ${formatBytes(statusData.total_bytes)}` : '';
-                        progressDetails.textContent = `${downloaded}${total} · ${formatSpeed(statusData.speed)}`;
-                        progressEta.textContent = formatEta(statusData.eta);
-                    }
-
-                    if (statusData.status === 'failed') {
-                        if (statusData.network_error) {
-                            throw new Error('Download stopped as a result of bad network.');
-                        }
-                        throw new Error(statusData.error || 'Download failed.');
-                    }
-                    if (statusData.status === 'completed') {
-                        finished = true;
-                    }
+                const urlData = await readJsonSafe(urlResponse, 'Could not get the file links.');
+                if (!urlResponse.ok || !urlData.success) {
+                    throw new Error(urlData.error || 'Could not get the file links.');
                 }
 
-                if (myPollToken !== activePollingToken) return;
-
-                progressBar.style.width = '100%';
-                progressPercent.textContent = '100%';
-                progressStage.textContent = 'Ready to save';
-                progressDetails.textContent = 'Your file is ready. Starting download...';
-
-                const fileResponse = await fetch(
-                    '{% url "social_media_file_extracter:facebook_download_file" "JOB_ID" %}'.replace('JOB_ID', encodeURIComponent(jobId)),
-                    { credentials: 'same-origin' }
-                );
-                if (!fileResponse.ok) {
-                    let message = 'The server could not send the completed file.';
-                    try {
-                        const ct = (fileResponse.headers.get('content-type') || '').toLowerCase();
-                        if (ct.includes('application/json')) {
-                            const err = await fileResponse.json();
-                            message = err.error || message;
-                        }
-                    } catch (_) {}
-                    throw new Error(message);
-                }
-
-                const blob = await fileResponse.blob();
-                const disposition = fileResponse.headers.get('Content-Disposition') || '';
-                let filename = 'facebook-media';
-                const match = disposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
-                if (match) filename = decodeURIComponent(match[1] || match[2]);
-
-                const objectUrl = URL.createObjectURL(blob);
-                const anchor = document.createElement('a');
-                anchor.href = objectUrl;
-                anchor.download = filename;
-                document.body.appendChild(anchor);
-                anchor.click();
-                anchor.remove();
-                setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
-
-                progressStage.textContent = 'Saved';
-                progressDetails.textContent = `Saved ${filename}`;
-                progressEta.textContent = '';
                 const cleanLabel = cleanMediaLabel(format.media_label).toLowerCase();
-                showResult('success', 'Download Complete', `Your ${cleanLabel} file is ready.`);
+                const baseName = (mediaTitle.textContent || 'facebook-video')
+                    .replace(/[^A-Za-z0-9._-]+/g, '-')
+                    .replace(/^-+|-+$/g, '')
+                    .slice(0, 60) || 'facebook-video';
 
-                setTimeout(() => {
-                    if (myPollToken !== activePollingToken) return;
-                    progressPanel.classList.add('hidden');
-                    scrollToElement(resultBox);
-                }, 1800);
+                // Single direct stream (progressive or audio-only)
+                if (urlData.mode === 'single') {
+                    progressStage.textContent = 'Downloading directly to your device...';
+                    progressDetails.textContent = 'Fetching from Facebook...';
+
+                    const blob = await fetchStreamBlob(urlData.stream, (received, total) => {
+                        if (total > 0) {
+                            const pct = Math.min(99, (received / total) * 100);
+                            progressBar.style.width = pct + '%';
+                            progressPercent.textContent = Math.round(pct) + '%';
+                            progressDetails.textContent = `${formatBytes(received)} of ${formatBytes(total)}`;
+                        } else {
+                            progressDetails.textContent = `${formatBytes(received)} downloaded`;
+                        }
+                    });
+
+                    progressBar.style.width = '100%';
+                    progressPercent.textContent = '100%';
+                    progressStage.textContent = 'Saving to your device...';
+                    const ext = urlData.stream.ext || 'mp4';
+                    const filename = `${baseName}.${ext}`;
+                    triggerSaveBlob(blob, filename);
+                    progressDetails.textContent = `Saved ${filename}`;
+                    showResult('success', 'Download Complete', `Your ${cleanLabel} file was saved directly to your device.`);
+                    return;
+                }
+
+                // Two-stream: video-only + audio-only → merge
+                if (urlData.mode === 'merge') {
+                    progressStage.textContent = 'Downloading video...';
+                    const vBlob = await fetchStreamBlob(urlData.video, (received, total) => {
+                        if (total > 0) {
+                            const pct = Math.min(45, (received / total) * 45);
+                            progressBar.style.width = pct + '%';
+                            progressPercent.textContent = Math.round(pct) + '%';
+                            progressDetails.textContent = `Video: ${formatBytes(received)} of ${formatBytes(total)}`;
+                        } else {
+                            progressDetails.textContent = `Video: ${formatBytes(received)} downloaded`;
+                        }
+                    });
+
+                    if (!urlData.audio) {
+                        progressBar.style.width = '100%';
+                        progressPercent.textContent = '100%';
+                        triggerSaveBlob(vBlob, `${baseName}.mp4`);
+                        showResult('success', 'Download Complete', 'Video saved (no audio stream was available).');
+                        return;
+                    }
+
+                    progressStage.textContent = 'Downloading audio...';
+                    progressBar.style.width = '45%';
+                    progressPercent.textContent = '45%';
+                    const aBlob = await fetchStreamBlob(urlData.audio, (received, total) => {
+                        if (total > 0) {
+                            const pct = 45 + Math.min(25, (received / total) * 25);
+                            progressBar.style.width = pct + '%';
+                            progressPercent.textContent = Math.round(pct) + '%';
+                            progressDetails.textContent = `Audio: ${formatBytes(received)} of ${formatBytes(total)}`;
+                        } else {
+                            progressDetails.textContent = `Audio: ${formatBytes(received)} downloaded`;
+                        }
+                    });
+
+                    // Device-aware browser-merge threshold:
+                    // Desktop: up to 120 MB in-browser (WASM merge)
+                    // Mobile:  up to 40 MB in-browser; larger files use the fast server merge-from-URLs
+                    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+                    const browserMergeLimitMB = isMobileDevice ? 40 : 120;
+                    const totalBytes = (vBlob.size || 0) + (aBlob.size || 0);
+                    const useBrowserMerge = totalBytes < browserMergeLimitMB * 1024 * 1024;
+
+                    let finalBlob;
+                    if (useBrowserMerge) {
+                        progressStage.textContent = 'Combining audio and video...';
+                        progressBar.style.width = '70%';
+                        progressPercent.textContent = '70%';
+                        progressDetails.textContent = 'Merging on your device — please wait...';
+                        try {
+                            finalBlob = await mergeWithFFmpegWasm(vBlob, aBlob, (p) => {
+                                const pct = 70 + Math.min(29, p * 29);
+                                progressBar.style.width = pct + '%';
+                                progressPercent.textContent = Math.round(pct) + '%';
+                            });
+                        } catch (mergeErr) {
+                            console.warn('Browser merge failed, switching to fast server merge:', mergeErr);
+                            progressStage.textContent = 'Combining on the server...';
+                            progressDetails.textContent = 'Server is merging your streams — just a moment...';
+                            finalBlob = await serverMergeFromUrls(urlData.video, urlData.audio, baseName);
+                        }
+                    } else {
+                        // Large file: use fast server merge-from-URLs directly (no server download)
+                        progressStage.textContent = 'Combining on the server...';
+                        progressBar.style.width = '70%';
+                        progressPercent.textContent = '70%';
+                        progressDetails.textContent = 'Server is merging your streams — just a moment...';
+                        finalBlob = await serverMergeFromUrls(urlData.video, urlData.audio, baseName);
+                    }
+
+                    progressBar.style.width = '100%';
+                    progressPercent.textContent = '100%';
+                    progressStage.textContent = 'Saving to your device...';
+                    const filename = `${baseName}.mp4`;
+                    triggerSaveBlob(finalBlob, filename);
+                    progressDetails.textContent = `Saved ${filename}`;
+                    showResult('success', 'Download Complete', `Your single ${cleanLabel} file is ready.`);
+                }
 
             } catch (error) {
                 if (myPollToken !== activePollingToken) return;
@@ -1303,28 +1251,25 @@
                 const isBadNetwork = /bad network|stalled|failed to fetch|networkerror|load failed|timed out|timeout/i.test(msg);
 
                 if (isBadNetwork) {
-                    const friendly = 'Download stopped as a result of bad network.';
                     progressStage.textContent = 'Stopped — bad network';
                     progressDetails.textContent = 'Please check your connection and try again.';
                     progressEta.textContent = '';
-                    showResult('error', 'Bad Network', friendly);
-                    showToast('error', 'Bad network', friendly, 8000);
+                    showResult('error', 'Bad Network', 'Download stopped as a result of bad network.');
+                    showToast('error', 'Bad network', 'Download stopped as a result of bad network.', 8000);
                 } else {
                     progressStage.textContent = 'Download could not be completed';
                     progressDetails.textContent = msg || 'Please try again.';
                     progressEta.textContent = '';
                     showResult('error', 'Download Failed', msg || 'Please try again.');
                 }
-
-                setTimeout(() => {
-                    if (myPollToken !== activePollingToken) return;
-                    progressPanel.classList.add('hidden');
-                    scrollToElement(resultBox);
-                }, 4000);
             } finally {
                 buttons.forEach(b => b.disabled = false);
                 button.textContent = original;
                 facebookDownloadInProgress = false;
+                setTimeout(() => {
+                    progressPanel.classList.add('hidden');
+                    scrollToElement(resultBox);
+                }, 2500);
             }
         }
 
@@ -1384,7 +1329,6 @@
                     mediaPreview.classList.remove('hidden');
                     showResult('success', 'Link Processed', 'Choose a quality below to download.');
                     showCloseButton();
-
                     scrollToElement(mediaPreview);
                 } else {
                     showResult('error', 'Unable to Process Link', data.error || 'Something went wrong. Please try again.');
@@ -1412,3 +1356,8 @@
 
 </body>
 </html>
+
+
+and write the code in full
+
+so that my investors will love it and recommend it for other investors

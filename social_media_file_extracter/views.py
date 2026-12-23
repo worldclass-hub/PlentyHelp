@@ -37,6 +37,25 @@ def _apply_security_headers(response):
 
 
 # ==========================================
+# HEALTH CHECK (for UptimeRobot / Cloudflare)
+# ==========================================
+
+@require_GET
+def health(request):
+    return JsonResponse({
+        "ok": True,
+        "time": time.time(),
+        "active_downloads": sum(
+            1 for j in DOWNLOAD_JOBS.values()
+            if j.get("status") in ("queued", "downloading", "processing")
+        ),
+        "active_merges": sum(ACTIVE_MERGES.values()),
+        "metadata_cache_size": len(MEDIA_INFO_CACHE),
+        "url_cache_size": len(URL_CACHE),
+    })
+
+
+# ==========================================
 # SOCIAL MEDIA HOME PAGE
 # ==========================================
 
@@ -359,28 +378,48 @@ def resolve_facebook_share_url(url, max_hops=6):
 
 
 # ==========================================
+# IN-MEMORY CACHES (bounded)
+# ==========================================
+
+MEDIA_INFO_CACHE = {}
+URL_CACHE = {}
+CACHE_LOCK = threading.Lock()
+MEDIA_INFO_TTL = 300      # 5 minutes — metadata
+URL_CACHE_TTL = 120       # 2 minutes — direct CDN URLs (Facebook expires them ~1–2h)
+MAX_CACHE_ENTRIES = 500
+
+
+def _cache_get(cache, key, ttl):
+    now = time.time()
+    with CACHE_LOCK:
+        entry = cache.get(key)
+        if entry and now - entry["at"] < ttl:
+            return entry["data"]
+        if entry:
+            cache.pop(key, None)
+    return None
+
+
+def _cache_set(cache, key, data):
+    with CACHE_LOCK:
+        cache[key] = {"at": time.time(), "data": data}
+        if len(cache) > MAX_CACHE_ENTRIES:
+            oldest_key = min(cache.items(), key=lambda kv: kv[1]["at"])[0]
+            cache.pop(oldest_key, None)
+
+
+# ==========================================
 # FACEBOOK EXTRACTION AND FORMAT HELPERS
 # ==========================================
 
 def is_network_error_text(message):
     msg = (message or "").lower()
     network_signals = (
-        "timed out",
-        "timeout",
-        "connection reset",
-        "connection refused",
-        "connection aborted",
-        "remote end closed",
-        "network is unreachable",
-        "temporary failure in name resolution",
-        "nodename nor servname",
-        "getaddrinfo failed",
-        "ssl",
-        "unable to download",
-        "read error",
-        "incompleteread",
-        "stalled",
-        "bad network",
+        "timed out", "timeout", "connection reset", "connection refused",
+        "connection aborted", "remote end closed", "network is unreachable",
+        "temporary failure in name resolution", "nodename nor servname",
+        "getaddrinfo failed", "ssl", "unable to download", "read error",
+        "incompleteread", "stalled", "bad network",
     )
     return any(sig in msg for sig in network_signals)
 
@@ -388,10 +427,8 @@ def is_network_error_text(message):
 def is_ffmpeg_error_text(message):
     msg = (message or "").lower()
     return "ffmpeg" in msg and (
-        "not installed" in msg
-        or "not found" in msg
-        or "missing" in msg
-        or "not available" in msg
+        "not installed" in msg or "not found" in msg
+        or "missing" in msg or "not available" in msg
     )
 
 
@@ -399,7 +436,7 @@ def facebook_error_message(error):
     message = str(error).lower()
 
     if is_ffmpeg_error_text(message):
-        return "FFmpeg is not installed on the server, so video and audio cannot be merged. Only audio-only downloads work right now."
+        return "FFmpeg is not installed on the server, so video and audio cannot be merged."
 
     if (
         "no video found" in message
@@ -411,7 +448,6 @@ def facebook_error_message(error):
     ):
         return (
             "This Facebook link is private or restricted. "
-            "It may be from a friends-only post, a private group, or an account that requires login. "
             "Only publicly visible Facebook videos, reels, and page posts can be downloaded."
         )
 
@@ -442,17 +478,10 @@ def facebook_error_message(error):
     if "merge" in message or "merging" in message:
         return "The audio and video streams could not be merged. Please try another quality."
 
-    if "selected quality could not be matched" in message:
-        return "That exact quality could not be matched on Facebook right now. Please process the link again."
-
     return "We couldn't process this Facebook link. Check that it is accessible and try again."
 
 
 def facebook_base_options():
-    """
-    More patient network settings so bad/slow connections retry and resume
-    fragments instead of giving up immediately.
-    """
     options = {
         "quiet": True,
         "no_warnings": True,
@@ -495,11 +524,6 @@ def _codec_preference(item):
 
 
 def _is_universal_h264_aac(vcodec, acodec):
-    """
-    True when the streams are already the universal combination:
-    H.264 (avc1) video + AAC (mp4a) audio.
-    In that case we can skip re-encoding and just remux fast with -c copy.
-    """
     v = (vcodec or "").lower()
     a = (acodec or "").lower()
     v_ok = v.startswith("avc1") or "h264" in v
@@ -604,6 +628,10 @@ def fetch_media_info(request):
         return JsonResponse({"success": False, "error": "Please enter a valid Facebook URL."}, status=400)
 
     media_url = resolve_facebook_share_url(media_url)
+
+    cached = _cache_get(MEDIA_INFO_CACHE, media_url, MEDIA_INFO_TTL)
+    if cached is not None:
+        return JsonResponse(cached)
 
     try:
         with yt_dlp.YoutubeDL({**facebook_base_options(), "skip_download": True}) as ydl:
@@ -766,7 +794,7 @@ def fetch_media_info(request):
         video_only_list = video_only_list[:20]
         audio_only_list = audio_only_list[:10]
 
-        return JsonResponse({
+        payload = {
             "success": True,
             "media": {
                 "title": info.get("title") or "Facebook media",
@@ -778,7 +806,10 @@ def fetch_media_info(request):
                 "video_only_formats": video_only_list,
                 "audio_only_formats": audio_only_list,
             },
-        })
+        }
+
+        _cache_set(MEDIA_INFO_CACHE, media_url, payload)
+        return JsonResponse(payload)
 
     except yt_dlp.utils.DownloadError as error:
         logger.warning("Facebook extraction failed: %s", str(error)[:500])
@@ -800,7 +831,6 @@ JOB_TTL_SECONDS = 30 * 60
 
 SLOW_SPEED_BYTES_PER_SEC = 60 * 1024
 SLOW_SUSTAIN_SECONDS = 8
-# Only abort when literally nothing moves for 2 full minutes (patient for bad network)
 STALL_SECONDS = 120
 
 
@@ -977,10 +1007,6 @@ def _find_final_file(directory):
 
 
 def _universal_mp4_args(target_video_kbps=None):
-    """
-    Fast universal H.264 + AAC + faststart args.
-    Uses ultrafast preset for speed, with ABR targeting so file size matches.
-    """
     args = [
         "-c:v", "libx264",
         "-profile:v", "main",
@@ -1012,20 +1038,10 @@ def _universal_mp4_args(target_video_kbps=None):
 
 
 def _remux_fast_args():
-    """
-    If the streams are already H.264 + AAC, simply copy them into an MP4
-    with the moov atom at the front — near-instant (no re-encode).
-    """
-    return [
-        "-c", "copy",
-        "-movflags", "+faststart",
-    ]
+    return ["-c", "copy", "-movflags", "+faststart"]
 
 
 def _parse_ffmpeg_progress_time(line):
-    """
-    Parse FFmpeg stderr line for 'time=HH:MM:SS.xx' and return seconds as float.
-    """
     m = re.search(r"time=(\d+):(\d+):(\d+(?:\.\d+)?)", line or "")
     if not m:
         return None
@@ -1034,12 +1050,6 @@ def _parse_ffmpeg_progress_time(line):
 
 
 def _run_ffmpeg_with_progress(job_id, ffmpeg_args, total_duration, stage_prefix):
-    """
-    Run FFmpeg and stream stderr lines to update job progress:
-      percent = current_time / total_duration * 100
-      eta     = total_duration - current_time
-    Stage text is human-friendly.
-    """
     try:
         proc = subprocess.Popen(
             ffmpeg_args,
@@ -1060,12 +1070,10 @@ def _run_ffmpeg_with_progress(job_id, ffmpeg_args, total_duration, stage_prefix)
             t = _parse_ffmpeg_progress_time(line)
             if t is None or not total_duration or total_duration <= 0:
                 continue
-
             now = time.time()
             if now - last_emit < 0.35:
                 continue
             last_emit = now
-
             pct = min(99.0, max(0.0, (t / float(total_duration)) * 100.0))
             remaining = max(0.0, float(total_duration) - t)
             _job_update(
@@ -1081,9 +1089,7 @@ def _run_ffmpeg_with_progress(job_id, ffmpeg_args, total_duration, stage_prefix)
     finally:
         proc.wait()
 
-    if proc.returncode != 0:
-        return False
-    return True
+    return proc.returncode == 0
 
 
 def _run_facebook_download(job_id, owner, media_url, format_id, title, requested_type, requested_height):
@@ -1128,17 +1134,13 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
         else:
             if not any(f["has_video"] for f in serialized_formats):
                 raise yt_dlp.utils.DownloadError("No video stream is available for this video.")
-            if format_id == "__best_combined__" and not any(
-                f["has_audio"] for f in serialized_formats
-            ):
+            if format_id == "__best_combined__" and not any(f["has_audio"] for f in serialized_formats):
                 raise yt_dlp.utils.DownloadError("No audio stream is available to merge with the video.")
 
         if not requested_height and selected and selected.get("displayed_height"):
             requested_height = selected["displayed_height"]
 
-        format_selector, fallback_selector = _build_selector(
-            info, format_id, requested_type, requested_height
-        )
+        format_selector, fallback_selector = _build_selector(info, format_id, requested_type, requested_height)
 
         logger.info(
             "Facebook job %s selector=%s type=%s height=%s",
@@ -1338,20 +1340,15 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
             if not normalized_path.lower().endswith(".mp4"):
                 normalized_path += ".mp4"
 
-            # Fast path: if the file is already H.264 + AAC, just remux with -c copy
-            # (near-instant, no re-encode) and add faststart.
             already_universal = False
             try:
                 with yt_dlp.YoutubeDL({**facebook_base_options(), "skip_download": True}) as ydl:
                     probe_info = ydl.extract_info(media_url, download=False)
                 if probe_info:
-                    # Determine if selected stream or best combined is H.264 + AAC
                     if selected:
                         if selected.get("media_type") == "audio_video":
                             already_universal = _is_universal_h264_aac(selected.get("vcodec"), selected.get("acodec"))
                         elif selected.get("media_type") == "video_only":
-                            # video_only will be merged with AAC audio; if video is H.264,
-                            # the merged output is already H.264 + AAC after yt-dlp's merge.
                             already_universal = (selected.get("vcodec") or "").lower().startswith("avc1") or "h264" in (selected.get("vcodec") or "").lower()
                     elif format_id == "__best_combined__":
                         best_v = max(
@@ -1366,7 +1363,6 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
                 already_universal = False
 
             if already_universal and requested_type != "video_only_silent":
-                # Remux only — no re-encode. Very fast.
                 ffmpeg_args = ["ffmpeg", "-y", "-i", filepath] + _remux_fast_args() + [normalized_path]
                 stage_text = "Finalizing your video — please wait..."
             else:
@@ -1406,21 +1402,6 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
         size = os.path.getsize(filepath)
         if not size or size > MAX_DOWNLOAD_BYTES:
             raise yt_dlp.utils.DownloadError("The downloaded file is empty or exceeds the 100 MB limit.")
-
-        if (
-            expected_total
-            and requested_type in ("audio_video", "video_only", "video_only_silent")
-            and requested_height
-        ):
-            ratio = size / float(expected_total)
-            if ratio > 3.5:
-                logger.error(
-                    "Facebook job %s size mismatch: expected ~%d bytes, got %d bytes (ratio %.2f)",
-                    job_id, expected_total, size, ratio,
-                )
-                raise yt_dlp.utils.DownloadError(
-                    "Selected quality could not be matched on Facebook — please process the link again."
-                )
 
         ext = os.path.splitext(filepath)[1].lower()
         allowed_ext = {".mp4", ".m4a", ".mp3", ".webm", ".mkv", ".mov", ".opus", ".ogg"}
@@ -1485,6 +1466,257 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
             speed=None,
             eta=None,
         )
+
+
+# ==========================================
+# HYBRID: BROWSER DIRECT DOWNLOAD + SERVER MERGE-FROM-URLS FALLBACK
+# ==========================================
+
+ACTIVE_MERGES = {}
+ACTIVE_MERGES_LOCK = threading.Lock()
+MAX_CONCURRENT_SERVER_MERGES = 2
+MAX_MERGES_PER_SESSION = 1
+
+
+@require_POST
+def get_download_url(request):
+    media_url = request.POST.get("url", "").strip()
+    format_id = request.POST.get("format_id", "").strip()
+    requested_height_raw = request.POST.get("displayed_height", "").strip()
+    requested_height = int(requested_height_raw) if requested_height_raw.isdigit() else None
+
+    if not media_url or len(media_url) > 2048 or not is_valid_facebook_url(media_url):
+        return JsonResponse({"success": False, "error": "Please provide a valid Facebook URL."}, status=400)
+
+    media_url = resolve_facebook_share_url(media_url)
+    cache_key = f"{media_url}::{format_id}::{requested_height or ''}"
+
+    cached = _cache_get(URL_CACHE, cache_key, URL_CACHE_TTL)
+    if cached is not None:
+        return JsonResponse(cached)
+
+    try:
+        opts = {**facebook_base_options(), "skip_download": True}
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(media_url, download=False)
+
+        if not info:
+            return JsonResponse({"success": False, "error": "Facebook returned no media information."}, status=422)
+
+        raw_formats = info.get("formats") or []
+        by_id = {}
+        for f in raw_formats:
+            fid = str(f.get("format_id") or "")
+            if fid:
+                by_id[fid] = f
+
+        def _stream_payload(fmt):
+            if not fmt:
+                return None
+            url = fmt.get("url")
+            headers = fmt.get("http_headers") or {}
+            if not url and fmt.get("fragments"):
+                url = fmt["fragments"][0].get("url")
+            if not url:
+                return None
+            return {
+                "url": url,
+                "http_headers": headers,
+                "ext": fmt.get("ext") or "mp4",
+                "vcodec": fmt.get("vcodec"),
+                "acodec": fmt.get("acodec"),
+                "filesize": fmt.get("filesize") or fmt.get("filesize_approx"),
+            }
+
+        best_audio = None
+        for f in raw_formats:
+            if _has_audio(f) and not _has_video(f):
+                if not best_audio or (f.get("abr") or f.get("tbr") or 0) > (best_audio.get("abr") or best_audio.get("tbr") or 0):
+                    best_audio = f
+
+        def _find_video_for_height(target_h):
+            candidates = []
+            for f in raw_formats:
+                if not _has_video(f):
+                    continue
+                dh = displayed_video_height(f)
+                if dh is None:
+                    continue
+                candidates.append((abs(dh - target_h), _codec_preference(f), f))
+            if not candidates:
+                return None
+            exact = [c for c in candidates if c[0] == 0]
+            if exact:
+                exact.sort(key=lambda c: (c[1], -(c[2].get("tbr") or 0)))
+                return exact[0][2]
+            lower = [c for c in candidates if (displayed_video_height(c[2]) or 0) <= target_h]
+            if lower:
+                lower.sort(key=lambda c: (c[0], c[1], -(c[2].get("tbr") or 0)))
+                return lower[0][2]
+            candidates.sort(key=lambda c: (c[0], c[1], -(c[2].get("tbr") or 0)))
+            return candidates[0][2]
+
+        payload = None
+
+        if format_id == "__best_combined__":
+            progressive = [f for f in raw_formats if _has_video(f) and _has_audio(f)]
+            progressive.sort(key=lambda f: (displayed_video_height(f) or 0, f.get("tbr") or 0), reverse=True)
+            if progressive:
+                chosen = progressive[0]
+                stream = _stream_payload(chosen)
+                if stream:
+                    payload = {"success": True, "mode": "single", "stream": stream, "needs_merge": False}
+            if payload is None:
+                best_video = None
+                for f in raw_formats:
+                    if _has_video(f):
+                        if not best_video or (
+                            (displayed_video_height(f) or 0, f.get("tbr") or 0)
+                            > (displayed_video_height(best_video) or 0, best_video.get("tbr") or 0)
+                        ):
+                            best_video = f
+                v_stream = _stream_payload(best_video) if best_video else None
+                a_stream = _stream_payload(best_audio) if best_audio else None
+                if not v_stream:
+                    return JsonResponse({"success": False, "error": "No downloadable video stream found."}, status=422)
+                payload = {"success": True, "mode": "merge", "video": v_stream, "audio": a_stream, "needs_merge": bool(a_stream)}
+        else:
+            fmt = by_id.get(format_id)
+            if not fmt and requested_height:
+                fmt = _find_video_for_height(requested_height)
+            if not fmt:
+                return JsonResponse({"success": False, "error": "Selected format is no longer available. Please process the link again."}, status=422)
+
+            kind = classify_format(fmt)[0]
+            stream = _stream_payload(fmt)
+            if not stream:
+                return JsonResponse({"success": False, "error": "Could not find a direct URL for this format."}, status=422)
+
+            if kind == "video_only":
+                a_stream = _stream_payload(best_audio) if best_audio else None
+                payload = {"success": True, "mode": "merge", "video": stream, "audio": a_stream, "needs_merge": bool(a_stream)}
+            elif kind == "audio_only":
+                payload = {"success": True, "mode": "single", "stream": stream, "needs_merge": False}
+            else:
+                payload = {"success": True, "mode": "single", "stream": stream, "needs_merge": False}
+
+        _cache_set(URL_CACHE, cache_key, payload)
+        return JsonResponse(payload)
+
+    except yt_dlp.utils.DownloadError as error:
+        logger.warning("Facebook URL extraction failed: %s", str(error)[:500])
+        return JsonResponse({"success": False, "error": facebook_error_message(error)}, status=422)
+    except Exception:
+        logger.exception("Unexpected Facebook URL extraction error")
+        return JsonResponse({"success": False, "error": "Something went wrong while getting the file links."}, status=500)
+
+
+@require_POST
+def merge_urls(request):
+    """
+    Fast server-side fallback: FFmpeg merges direct CDN URLs with -c copy.
+    Guarded by:
+      - max 1 concurrent merge per session
+      - max 2 concurrent merges globally
+    """
+    video_url = request.POST.get("video_url", "").strip()
+    audio_url = request.POST.get("audio_url", "").strip()
+    title = request.POST.get("title", "facebook-media").strip()
+
+    if not video_url or not video_url.startswith(("http://", "https://")):
+        return JsonResponse({"success": False, "error": "Missing or invalid video URL."}, status=400)
+    if audio_url and not audio_url.startswith(("http://", "https://")):
+        return JsonResponse({"success": False, "error": "Invalid audio URL."}, status=400)
+
+    try:
+        if not request.session.session_key:
+            request.session.create()
+        sess = request.session.session_key
+    except Exception:
+        sess = None
+
+    # Concurrency guards
+    acquired = False
+    if sess:
+        with ACTIVE_MERGES_LOCK:
+            total_active = sum(ACTIVE_MERGES.values())
+            if total_active >= MAX_CONCURRENT_SERVER_MERGES:
+                return JsonResponse(
+                    {"success": False, "error": "PlentyHelp is merging other files right now. Please try again in a few seconds."},
+                    status=429,
+                )
+            if ACTIVE_MERGES.get(sess, 0) >= MAX_MERGES_PER_SESSION:
+                return JsonResponse(
+                    {"success": False, "error": "You already have a merge in progress. Please wait."},
+                    status=429,
+                )
+            ACTIVE_MERGES[sess] = ACTIVE_MERGES.get(sess, 0) + 1
+            acquired = True
+
+    safe_title = re.sub(r"[^A-Za-z0-9._-]+", "-", title or "facebook-media").strip("-._")[:80] or "facebook-media"
+    directory = tempfile.mkdtemp(prefix="plentyhelp-merge-")
+    output_path = os.path.join(directory, "_merged.mp4")
+
+    try:
+        ffmpeg_args = ["ffmpeg", "-y", "-nostdin", "-loglevel", "error", "-i", video_url]
+        if audio_url:
+            ffmpeg_args += [
+                "-i", audio_url,
+                "-map", "0:v:0",
+                "-map", "1:a:0",
+                "-c", "copy",
+                "-movflags", "+faststart",
+                output_path,
+            ]
+        else:
+            ffmpeg_args += ["-c", "copy", "-movflags", "+faststart", output_path]
+
+        try:
+            proc = subprocess.run(ffmpeg_args, capture_output=True, text=True, timeout=90)
+        except FileNotFoundError:
+            shutil.rmtree(directory, ignore_errors=True)
+            return JsonResponse({"success": False, "error": "FFmpeg is not installed on the server."}, status=500)
+        except subprocess.TimeoutExpired:
+            shutil.rmtree(directory, ignore_errors=True)
+            return JsonResponse({"success": False, "error": "Merge timed out. Please try again."}, status=504)
+
+        if proc.returncode != 0 or not os.path.isfile(output_path) or os.path.getsize(output_path) == 0:
+            logger.warning("FFmpeg merge-urls failed: %s", (proc.stderr or "")[-1000:])
+            shutil.rmtree(directory, ignore_errors=True)
+            return JsonResponse({"success": False, "error": "Could not merge the streams on the server."}, status=422)
+
+        size = os.path.getsize(output_path)
+        response = FileResponse(
+            open(output_path, "rb"),
+            as_attachment=True,
+            filename=f"{safe_title}.mp4",
+            content_type="video/mp4",
+        )
+
+        def cleanup():
+            try:
+                if os.path.isfile(output_path):
+                    os.remove(output_path)
+                if os.path.isdir(directory):
+                    shutil.rmtree(directory, ignore_errors=True)
+            except OSError:
+                pass
+
+        response._resource_closers.append(cleanup)
+        response["Content-Length"] = str(size)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+    except Exception:
+        logger.exception("Unexpected merge-urls error")
+        shutil.rmtree(directory, ignore_errors=True)
+        return JsonResponse({"success": False, "error": "Something went wrong while merging the file."}, status=500)
+    finally:
+        if acquired and sess:
+            with ACTIVE_MERGES_LOCK:
+                ACTIVE_MERGES[sess] = max(0, ACTIVE_MERGES.get(sess, 0) - 1)
+                if ACTIVE_MERGES[sess] == 0:
+                    ACTIVE_MERGES.pop(sess, None)
 
 
 @require_POST

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 
     <title>Facebook Video Downloader | PlentyHelp</title>
     <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png">
@@ -102,6 +102,58 @@
             .header-logo { height: 43px; }
         }
 
+        /* ==================== MOBILE KEYBOARD: KEEP CARD SIZE STABLE ==================== */
+        /* iOS Safari zooms any input with font-size < 16px on focus.
+           Setting 16px minimum on mobile prevents zoom and card swelling.
+           Also prevents the card from changing height when the keyboard opens. */
+        .url-input {
+            font-size: 16px;              /* critical — prevents iOS auto-zoom */
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+        @media (min-width: 768px) {
+            .url-input { font-size: inherit; } /* desktop uses design size */
+        }
+
+        /* Lock the downloader card so its height doesn't change when input focuses */
+        .downloader-card {
+            contain: layout paint;
+            transition: none !important;
+        }
+        .downloader-card * {
+            transition-property: color, background-color, border-color, box-shadow, opacity !important;
+        }
+
+        /* Keep the input row visually fixed regardless of keyboard */
+        .url-input-wrap {
+            min-height: 4.1rem;
+            contain: layout;
+        }
+
+        /* When keyboard is open on mobile, prevent body/layout shift */
+        @media (max-width: 767px) {
+            body.keyboard-open .downloader-card {
+                min-height: 100%; /* keep original height from natural flow */
+            }
+            body.keyboard-open .scroll-container {
+                scroll-padding-bottom: 320px; /* enough room for keyboard */
+            }
+            /* Prevent focus-related browser scrolling from expanding the card */
+            .url-input { scroll-margin-bottom: 320px; }
+        }
+
+        /* Prevent Chrome Android tab-focus from highlighting the whole card */
+        .url-input:focus {
+            outline: none;
+            border-color: #0083B0;
+            box-shadow: 0 0 0 4px rgba(0, 131, 176, .10);
+        }
+        /* Don't change surrounding padding/margin on focus */
+        .url-input:focus + p,
+        .url-input:focus ~ p {
+            margin-top: 0.75rem;
+        }
+
         .hero-background {
             background:
                 radial-gradient(circle at 10% 20%, rgba(0, 180, 219, .14), transparent 28%),
@@ -113,7 +165,6 @@
         .main-card { box-shadow: 0 25px 80px rgba(30, 27, 75, .10); }
         .feature-card { transition: transform .25s ease, box-shadow .25s ease; }
         .feature-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(30, 27, 75, .09); }
-        .url-input:focus { outline: none; border-color: #0083B0; box-shadow: 0 0 0 4px rgba(0, 131, 176, .10); }
         .loader { width: 19px; height: 19px; border: 2px solid rgba(255,255,255,.4); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
         @keyframes spin { to { transform: rotate(360deg); } }
         .faq-answer { display: none; }
@@ -146,6 +197,7 @@
             animation: toastIn .25s ease; background: #ffffff;
         }
         @keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
         /* Premium responsive redesign */
         .share-grid { background-image: radial-gradient(rgba(0,131,176,.12) 1px, transparent 1px); background-size: 25px 25px; mask-image: linear-gradient(to bottom, black, transparent 88%); }
         .share-scene { isolation: isolate; }
@@ -253,7 +305,7 @@
             </header>
 
             <main>
-                <!-- HERO: SOCIAL SHARING STORY (NO DUPLICATE DOWNLOADER CARD) -->
+                <!-- HERO: SOCIAL SHARING STORY -->
                 <section class="hero-background relative overflow-hidden">
                     <div class="absolute inset-0 pointer-events-none opacity-70" aria-hidden="true">
                         <div class="absolute -top-28 -right-20 w-96 h-96 rounded-full bg-sky-200/50 blur-3xl"></div>
@@ -290,7 +342,6 @@
                                 </div>
                             </div>
 
-                            <!-- Editorial social-sharing artwork; deliberately not another input/download card. -->
                             <div class="share-scene relative mx-auto w-full max-w-[590px] min-h-[390px] sm:min-h-[490px] flex items-center justify-center" aria-label="Illustration of people sharing photos, videos and links across a social network">
                                 <div class="share-orbit orbit-one"></div><div class="share-orbit orbit-two"></div>
                                 <div class="share-core relative z-10 w-32 h-32 sm:w-40 sm:h-40 rounded-[2.5rem] facebook-gradient text-white flex flex-col items-center justify-center shadow-2xl shadow-blue-300/50 rotate-[-7deg]">
@@ -308,7 +359,7 @@
                     </div>
                 </section>
 
-                <!-- USAGE GUIDE FIRST: INSTRUCTIONS AND RESPONSIBLE-USE GUIDELINES -->
+                <!-- USAGE GUIDE -->
                 <section id="how-to-use" class="py-16 sm:py-20 px-5 bg-white">
                     <div class="max-w-7xl mx-auto">
                         <div class="max-w-2xl mx-auto text-center mb-11 sm:mb-14">
@@ -336,7 +387,7 @@
                             <h2 class="text-3xl md:text-4xl font-black text-brand-navy mt-4">Paste Your Facebook Link</h2>
                             <p class="text-slate-500 mt-4 text-sm md:text-base">Enter a Facebook video or post URL to begin.</p>
                         </div>
-                        <div class="bg-white border border-slate-100 rounded-[28px] p-6 md:p-10 main-card">
+                        <div class="downloader-card bg-white border border-slate-100 rounded-[28px] p-6 md:p-10 main-card">
                             <div class="flex items-center justify-between gap-3 mb-7">
                                 <div class="flex items-center gap-3">
                                     <div class="w-12 h-12 rounded-2xl facebook-gradient text-white flex items-center justify-center text-2xl shrink-0">
@@ -365,7 +416,7 @@
                                 <label for="facebookUrl" class="block text-sm font-bold text-brand-navy mb-3">
                                     Facebook Video or Post URL
                                 </label>
-                                <div class="relative">
+                                <div class="relative url-input-wrap">
                                     <i class="fa-solid fa-link absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
                                     <input
                                         type="url"
@@ -375,6 +426,10 @@
                                         required
                                         maxlength="2048"
                                         autocomplete="url"
+                                        inputmode="url"
+                                        autocapitalize="none"
+                                        autocorrect="off"
+                                        spellcheck="false"
                                         class="url-input w-full border-2 border-slate-200 rounded-2xl py-5 pl-12 pr-5 text-sm md:text-base text-slate-700 transition"
                                     >
                                 </div>
@@ -660,6 +715,33 @@
     </div>
 
     <script>
+        // ==================== MOBILE KEYBOARD: KEEP CARD SIZE STABLE ====================
+        // Track keyboard opening on mobile so layout doesn't grow.
+        (function () {
+            const input = document.getElementById('facebookUrl');
+            const card = document.querySelector('.downloader-card');
+            if (!input || !card) return;
+
+            let originalHeight = null;
+
+            input.addEventListener('focus', function () {
+                // Lock the card's current height so the keyboard doesn't push it open.
+                if (window.innerWidth < 768) {
+                    originalHeight = card.getBoundingClientRect().height;
+                    card.style.minHeight = originalHeight + 'px';
+                    document.body.classList.add('keyboard-open');
+                }
+            });
+
+            input.addEventListener('blur', function () {
+                // Release the lock when keyboard closes.
+                card.style.minHeight = '';
+                document.body.classList.remove('keyboard-open');
+                originalHeight = null;
+            });
+        })();
+
+        // ==================== MOBILE MENU ====================
         const mobileMenuButton = document.getElementById('mobileMenuButton');
         const mobileMenu = document.getElementById('mobileMenu');
         mobileMenuButton.addEventListener('click', function () {
@@ -682,6 +764,7 @@
             });
         });
 
+        // ==================== FAQ ACCORDION ====================
         document.querySelectorAll('.faq-question').forEach(function (button) {
             button.addEventListener('click', function () {
                 const currentItem = button.closest('.faq-item');
@@ -692,6 +775,7 @@
             });
         });
 
+        // ==================== SCROLL BOUNDARY INDICATOR ====================
         const scrollContainer = document.getElementById('scrollContainer');
         const scrollBoundary = document.getElementById('scrollBoundary');
         if (scrollContainer && scrollBoundary) {
@@ -701,6 +785,7 @@
             }, { passive: true });
         }
 
+        // ==================== SMOOTH IN-CONTAINER ANCHOR SCROLL ====================
         document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
             anchor.addEventListener('click', function (e) {
                 const targetId = this.getAttribute('href');
@@ -717,6 +802,7 @@
             });
         });
 
+        // ==================== TOASTS ====================
         const toastContainer = document.getElementById('toastContainer');
 
         function showToast(type, title, message, durationMs = 6500) {
@@ -768,6 +854,7 @@
             if (toastContainer) toastContainer.innerHTML = '';
         }
 
+        // ==================== DOWNLOADER ELEMENTS ====================
         const facebookForm = document.getElementById('facebookForm');
         const facebookUrl = document.getElementById('facebookUrl');
         const submitButton = document.getElementById('submitButton');
@@ -846,6 +933,34 @@
             return response.json();
         }
 
+        // ==================== RETRY-FOREVER FETCH ====================
+        /**
+         * Fetch a URL with infinite retries. Retries on any network error.
+         * The caller's own logic still runs when `res.ok`.
+         */
+        async function fetchWithRetryForever(url, options, onReconnect, myToken) {
+            let attempt = 0;
+            while (true) {
+                if (myToken !== undefined && myToken !== activePollingToken) {
+                    throw new Error('cancelled');
+                }
+                attempt++;
+                try {
+                    const res = await fetch(url, options);
+                    // 4xx/5xx that are JSON errors — return to caller; don't retry forever
+                    if (res.status >= 400 && res.status < 600) {
+                        return res;
+                    }
+                    return res;
+                } catch (err) {
+                    if (onReconnect) onReconnect(attempt);
+                    const waitMs = Math.min(2000 + attempt * 1000, 12000);
+                    await new Promise(r => setTimeout(r, waitMs));
+                }
+            }
+        }
+
+        // ==================== FORMAT LIST ====================
         function formatDuration(seconds) {
             if (!seconds) return '';
             const s = Math.round(seconds);
@@ -984,11 +1099,9 @@
             closeClearButtonInline.addEventListener('click', closeAndClearAll);
         }
 
-        window.addEventListener('offline', () => {
-            showToast('error', 'Network disconnected', 'Your network connection is offline. Please check your network.', 6000);
-        });
+        // No more offline bail-out — the app retries forever.
 
-        // ---- Browser-side direct download + ffmpeg.wasm merge + fast server merge fallback ----
+        // ==================== BROWSER DIRECT DOWNLOAD + RESUME ====================
         let facebookDownloadInProgress = false;
         let ffmpegInstance = null;
 
@@ -1003,26 +1116,74 @@
             setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
         }
 
-        async function fetchStreamBlob(stream, onProgress) {
-            const res = await fetch(stream.url, {
-                method: 'GET',
-                headers: stream.http_headers || {},
-                mode: 'cors',
-                credentials: 'omit',
-            });
-            if (!res.ok) throw new Error('Facebook refused the direct download (' + res.status + ').');
-            const total = Number(res.headers.get('content-length') || stream.filesize || 0);
-            const reader = res.body.getReader();
-            const chunks = [];
+        /**
+         * Fetch a Facebook CDN stream with infinite resume.
+         * Uses HTTP Range header to resume from the last byte received if the
+         * connection breaks mid-download. Never gives up on bad network.
+         */
+        async function fetchStreamBlob(stream, onProgress, myPollToken) {
+            const totalFromServer = Number(stream.filesize || 0);
             let received = 0;
+            const chunks = [];
+            let attempt = 0;
+
             while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                chunks.push(value);
-                received += value.byteLength;
-                if (onProgress) onProgress(received, total);
+                attempt++;
+                if (myPollToken !== undefined && myPollToken !== activePollingToken) {
+                    throw new Error('cancelled');
+                }
+
+                try {
+                    const headers = Object.assign({}, stream.http_headers || {});
+                    if (received > 0) {
+                        headers['Range'] = `bytes=${received}-`;
+                    }
+                    const res = await fetch(stream.url, {
+                        method: 'GET',
+                        headers,
+                        mode: 'cors',
+                        credentials: 'omit',
+                    });
+
+                    if (!res.ok && res.status !== 206) {
+                        throw new Error('Facebook returned ' + res.status);
+                    }
+
+                    let total = totalFromServer;
+                    const contentRange = res.headers.get('content-range');
+                    if (contentRange) {
+                        const m = contentRange.match(/bytes\s+\d+-\d+\/(\d+)/i);
+                        if (m) total = Number(m[1]);
+                    } else if (res.status === 200) {
+                        // Fresh full response — reset counter
+                        total = Number(res.headers.get('content-length') || 0) || totalFromServer;
+                        received = 0;
+                        chunks.length = 0;
+                    } else {
+                        total = received + (Number(res.headers.get('content-length') || 0) || 0);
+                    }
+
+                    const reader = res.body.getReader();
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        chunks.push(value);
+                        received += value.byteLength;
+                        if (onProgress) onProgress(received, total);
+                    }
+
+                    return new Blob(chunks, { type: 'application/octet-stream' });
+
+                } catch (err) {
+                    if (err.message === 'cancelled') throw err;
+                    // Show reconnecting state — never throw
+                    if (progressNetworkWarning) progressNetworkWarning.classList.remove('hidden');
+                    progressStage.textContent = 'Network is weak — still trying…';
+                    progressDetails.textContent = `Reconnecting… (attempt ${attempt})`;
+                    const waitMs = Math.min(2000 + attempt * 1500, 15000);
+                    await new Promise(r => setTimeout(r, waitMs));
+                }
             }
-            return new Blob(chunks, { type: 'application/octet-stream' });
         }
 
         async function mergeWithFFmpegWasm(videoBlob, audioBlob, onProgress) {
@@ -1053,42 +1214,67 @@
             return new Blob([out.buffer], { type: 'video/mp4' });
         }
 
-        async function serverMergeFromUrls(videoStream, audioStream, title) {
+        /**
+         * Server merge-from-URLs with infinite retries.
+         * Never gives up on network — keeps asking the server to merge until
+         * the server returns the merged blob.
+         */
+        async function serverMergeFromUrls(videoStream, audioStream, title, myPollToken) {
             const formData = new FormData();
             formData.append('video_url', videoStream.url);
             formData.append('audio_url', audioStream ? audioStream.url : '');
             formData.append('title', title || 'facebook-video');
             formData.append('csrfmiddlewaretoken', csrfToken);
 
-            const res = await fetch('{% url "social_media_file_extracter:merge_urls" %}', {
-                method: 'POST',
-                body: formData,
-                credentials: 'same-origin',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-            });
-            if (!res.ok) {
-                let message = 'Server merge failed.';
-                try {
-                    const ct = (res.headers.get('content-type') || '').toLowerCase();
-                    if (ct.includes('application/json')) {
-                        const err = await res.json();
-                        message = err.error || message;
-                    }
-                } catch (_) {}
-                if (res.status === 429) {
-                    throw new Error(message || 'PlentyHelp is busy merging other files. Please try again in a moment.');
+            let attempt = 0;
+            while (true) {
+                attempt++;
+                if (myPollToken !== undefined && myPollToken !== activePollingToken) {
+                    throw new Error('cancelled');
                 }
-                throw new Error(message);
+                try {
+                    const res = await fetch('{% url "social_media_file_extracter:merge_urls" %}', {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'same-origin',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+
+                    // 429 = server busy, retry forever
+                    if (res.status === 429) {
+                        progressStage.textContent = 'Server is busy — retrying…';
+                        progressDetails.textContent = `Attempt ${attempt}`;
+                        if (progressNetworkWarning) progressNetworkWarning.classList.remove('hidden');
+                        await new Promise(r => setTimeout(r, Math.min(3000 + attempt * 1000, 15000)));
+                        continue;
+                    }
+                    if (!res.ok) {
+                        let message = 'Server merge failed.';
+                        try {
+                            const ct = (res.headers.get('content-type') || '').toLowerCase();
+                            if (ct.includes('application/json')) {
+                                const err = await res.json();
+                                message = err.error || message;
+                            }
+                        } catch (_) {}
+                        // Treat as fatal — server returned a real error (e.g. FFmpeg missing)
+                        throw new Error(message);
+                    }
+                    return await res.blob();
+                } catch (err) {
+                    if (err.message === 'cancelled') throw err;
+                    // Network error → retry forever
+                    if (progressNetworkWarning) progressNetworkWarning.classList.remove('hidden');
+                    progressStage.textContent = 'Network is weak — still trying…';
+                    progressDetails.textContent = `Reconnecting… (attempt ${attempt})`;
+                    await new Promise(r => setTimeout(r, Math.min(2000 + attempt * 1000, 12000)));
+                }
             }
-            return await res.blob();
         }
 
         async function downloadFormat(format, button) {
             if (facebookDownloadInProgress) return;
-            if (navigator.onLine === false) {
-                showToast('error', 'Bad network', 'Your device appears to be offline. Please check your network and try again.');
-                return;
-            }
+            // NOTE: NO navigator.onLine bailout. The app retries forever on bad network.
             facebookDownloadInProgress = true;
             const myPollToken = activePollingToken;
 
@@ -1120,12 +1306,28 @@
                 formData.append('displayed_height', format.displayed_height || '');
                 formData.append('csrfmiddlewaretoken', csrfToken);
 
-                const urlResponse = await fetch('{% url "social_media_file_extracter:get_download_url" %}', {
-                    method: 'POST',
-                    body: formData,
-                    credentials: 'same-origin',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                });
+                // Retry forever on network errors
+                let urlResponse;
+                let urlAttempt = 0;
+                while (true) {
+                    urlAttempt++;
+                    if (myPollToken !== activePollingToken) return;
+                    try {
+                        urlResponse = await fetch('{% url "social_media_file_extracter:get_download_url" %}', {
+                            method: 'POST',
+                            body: formData,
+                            credentials: 'same-origin',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        });
+                        break;
+                    } catch (networkErr) {
+                        if (progressNetworkWarning) progressNetworkWarning.classList.remove('hidden');
+                        progressStage.textContent = 'Network is weak — still trying…';
+                        progressDetails.textContent = `Reconnecting… (attempt ${urlAttempt})`;
+                        await new Promise(r => setTimeout(r, Math.min(2000 + urlAttempt * 1000, 10000)));
+                        continue;
+                    }
+                }
                 const urlData = await readJsonSafe(urlResponse, 'Could not get the file links.');
                 if (!urlResponse.ok || !urlData.success) {
                     throw new Error(urlData.error || 'Could not get the file links.');
@@ -1137,11 +1339,10 @@
                     .replace(/^-+|-+$/g, '')
                     .slice(0, 60) || 'facebook-video';
 
-                // Single direct stream (progressive or audio-only)
+                // ---- Single direct stream ----
                 if (urlData.mode === 'single') {
                     progressStage.textContent = 'Downloading directly to your device...';
                     progressDetails.textContent = 'Fetching from Facebook...';
-
                     const blob = await fetchStreamBlob(urlData.stream, (received, total) => {
                         if (total > 0) {
                             const pct = Math.min(99, (received / total) * 100);
@@ -1151,8 +1352,7 @@
                         } else {
                             progressDetails.textContent = `${formatBytes(received)} downloaded`;
                         }
-                    });
-
+                    }, myPollToken);
                     progressBar.style.width = '100%';
                     progressPercent.textContent = '100%';
                     progressStage.textContent = 'Saving to your device...';
@@ -1164,7 +1364,7 @@
                     return;
                 }
 
-                // Two-stream: video-only + audio-only → merge
+                // ---- Two-stream: video-only + audio-only ----
                 if (urlData.mode === 'merge') {
                     progressStage.textContent = 'Downloading video...';
                     const vBlob = await fetchStreamBlob(urlData.video, (received, total) => {
@@ -1176,7 +1376,7 @@
                         } else {
                             progressDetails.textContent = `Video: ${formatBytes(received)} downloaded`;
                         }
-                    });
+                    }, myPollToken);
 
                     if (!urlData.audio) {
                         progressBar.style.width = '100%';
@@ -1198,11 +1398,9 @@
                         } else {
                             progressDetails.textContent = `Audio: ${formatBytes(received)} downloaded`;
                         }
-                    });
+                    }, myPollToken);
 
-                    // Device-aware browser-merge threshold:
-                    // Desktop: up to 120 MB in-browser (WASM merge)
-                    // Mobile:  up to 40 MB in-browser; larger files use the fast server merge-from-URLs
+                    // Device-aware browser merge threshold
                     const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
                     const browserMergeLimitMB = isMobileDevice ? 40 : 120;
                     const totalBytes = (vBlob.size || 0) + (aBlob.size || 0);
@@ -1224,15 +1422,14 @@
                             console.warn('Browser merge failed, switching to fast server merge:', mergeErr);
                             progressStage.textContent = 'Combining on the server...';
                             progressDetails.textContent = 'Server is merging your streams — just a moment...';
-                            finalBlob = await serverMergeFromUrls(urlData.video, urlData.audio, baseName);
+                            finalBlob = await serverMergeFromUrls(urlData.video, urlData.audio, baseName, myPollToken);
                         }
                     } else {
-                        // Large file: use fast server merge-from-URLs directly (no server download)
                         progressStage.textContent = 'Combining on the server...';
                         progressBar.style.width = '70%';
                         progressPercent.textContent = '70%';
                         progressDetails.textContent = 'Server is merging your streams — just a moment...';
-                        finalBlob = await serverMergeFromUrls(urlData.video, urlData.audio, baseName);
+                        finalBlob = await serverMergeFromUrls(urlData.video, urlData.audio, baseName, myPollToken);
                     }
 
                     progressBar.style.width = '100%';
@@ -1246,22 +1443,17 @@
 
             } catch (error) {
                 if (myPollToken !== activePollingToken) return;
+                if (error.message === 'cancelled') return;
 
                 const msg = (error && error.message) ? error.message : '';
-                const isBadNetwork = /bad network|stalled|failed to fetch|networkerror|load failed|timed out|timeout/i.test(msg);
 
-                if (isBadNetwork) {
-                    progressStage.textContent = 'Stopped — bad network';
-                    progressDetails.textContent = 'Please check your connection and try again.';
-                    progressEta.textContent = '';
-                    showResult('error', 'Bad Network', 'Download stopped as a result of bad network.');
-                    showToast('error', 'Bad network', 'Download stopped as a result of bad network.', 8000);
-                } else {
-                    progressStage.textContent = 'Download could not be completed';
-                    progressDetails.textContent = msg || 'Please try again.';
-                    progressEta.textContent = '';
-                    showResult('error', 'Download Failed', msg || 'Please try again.');
-                }
+                // Do NOT treat network errors as failures — they are retried forever inside
+                // fetchStreamBlob/serverMergeFromUrls/get_download_url loop. Only genuine
+                // fatal errors (private link, FFmpeg missing, etc.) reach here.
+                progressStage.textContent = 'Download could not be completed';
+                progressDetails.textContent = msg || 'Please try again.';
+                progressEta.textContent = '';
+                showResult('error', 'Download Failed', msg || 'Please try again.');
             } finally {
                 buttons.forEach(b => b.disabled = false);
                 button.textContent = original;
@@ -1273,6 +1465,7 @@
             }
         }
 
+        // ==================== FORM SUBMIT ====================
         facebookForm.addEventListener('submit', async function (event) {
             event.preventDefault();
             const url = facebookUrl.value.trim();
@@ -1286,10 +1479,6 @@
                 facebookUrl.focus();
                 return;
             }
-            if (navigator.onLine === false) {
-                showToast('error', 'Bad network', 'Your device appears to be offline. Please check your network.');
-                return;
-            }
 
             submitButton.disabled = true;
             submitButton.classList.add('opacity-70', 'cursor-not-allowed');
@@ -1301,12 +1490,27 @@
 
             try {
                 const formData = new FormData(facebookForm);
-                const response = await fetch(facebookForm.action, {
-                    method: 'POST',
-                    body: formData,
-                    credentials: 'same-origin',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                });
+
+                // Retry forever on network errors
+                let response;
+                let attempt = 0;
+                while (true) {
+                    attempt++;
+                    try {
+                        response = await fetch(facebookForm.action, {
+                            method: 'POST',
+                            body: formData,
+                            credentials: 'same-origin',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+                        break;
+                    } catch (networkErr) {
+                        buttonText.textContent = `Retrying… (${attempt})`;
+                        await new Promise(r => setTimeout(r, Math.min(2000 + attempt * 1000, 10000)));
+                        continue;
+                    }
+                }
+
                 const data = await readJsonSafe(response, 'Unable to process link.');
 
                 if (response.ok && data.success) {
@@ -1336,13 +1540,8 @@
                     scrollToElement(resultBox);
                 }
             } catch (error) {
-                const isBadNetwork = /failed to fetch|networkerror|load failed|timed out|timeout/i.test(error?.message || '');
-                if (isBadNetwork) {
-                    showResult('error', 'Bad Network', 'Your network is slow or disconnected. Please check your network and try again.');
-                    showToast('error', 'Bad network', 'Please check your network connection and try again.');
-                } else {
-                    showResult('error', 'Connection Error', error?.message || 'We could not communicate with the server. Please refresh the page and try again.');
-                }
+                // Only truly fatal errors reach here
+                showResult('error', 'Connection Error', error?.message || 'We could not communicate with the server. Please refresh the page and try again.');
                 showCloseButton();
                 scrollToElement(resultBox);
             } finally {
@@ -1352,12 +1551,8 @@
                 buttonText.textContent = 'Process Facebook Link';
             }
         });
+
     </script>
 
 </body>
 </html>
-
-
-and write the code in full
-
-so that my investors will love it and recommend it for other investors

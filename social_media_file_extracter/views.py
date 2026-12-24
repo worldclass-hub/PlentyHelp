@@ -384,8 +384,8 @@ def resolve_facebook_share_url(url, max_hops=6):
 MEDIA_INFO_CACHE = {}
 URL_CACHE = {}
 CACHE_LOCK = threading.Lock()
-MEDIA_INFO_TTL = 300      # 5 minutes — metadata
-URL_CACHE_TTL = 120       # 2 minutes — direct CDN URLs (Facebook expires them ~1–2h)
+MEDIA_INFO_TTL = 300
+URL_CACHE_TTL = 120
 MAX_CACHE_ENTRIES = 500
 
 
@@ -482,18 +482,23 @@ def facebook_error_message(error):
 
 
 def facebook_base_options():
+    """
+    Infinite-patience network options.
+    yt-dlp retries forever on flaky connections, resuming fragments and
+    never giving up on a bad network until the download finishes.
+    """
     options = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
-        "socket_timeout": 40,
-        "retries": 10,
-        "extractor_retries": 5,
-        "fragment_retries": 10,
+        "socket_timeout": 60,
+        "retries": float("inf"),
+        "fragment_retries": float("inf"),
+        "extractor_retries": float("inf"),
         "retry_sleep_functions": {
-            "http": lambda n: min(2 ** n, 8),
-            "fragment": lambda n: min(1.5 * n, 6),
-            "extractor": lambda n: min(3 * n, 10),
+            "http": lambda n: min(1 + n * 1.5, 15),
+            "fragment": lambda n: min(1 + n * 1.0, 10),
+            "extractor": lambda n: min(2 + n * 2.0, 20),
         },
         "continuedl": True,
         "cachedir": False,
@@ -830,8 +835,11 @@ MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
 JOB_TTL_SECONDS = 30 * 60
 
 SLOW_SPEED_BYTES_PER_SEC = 60 * 1024
-SLOW_SUSTAIN_SECONDS = 8
-STALL_SECONDS = 120
+SLOW_SUSTAIN_SECONDS = 10
+# Never abort for a stall. Warn only.
+STALL_WARN_SECONDS = 30
+# Truly dead connection only after 10 full minutes of zero progress.
+HARD_STALL_ABORT_SECONDS = 600
 
 
 def _job_update(job_id, **changes):
@@ -1204,8 +1212,15 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
                     net_state["last_bytes"] = downloaded
                     net_state["last_activity_at"] = now
                 idle_for = now - net_state["last_activity_at"]
-                if idle_for >= STALL_SECONDS:
-                    raise yt_dlp.utils.DownloadError("stalled: bad network connection")
+
+                # Warn, do NOT abort, on stall
+                if idle_for >= STALL_WARN_SECONDS and not net_state["slow_flagged"]:
+                    net_state["slow_flagged"] = True
+                    _job_update(job_id, network_slow=True, stage="Network is weak — still trying, please wait...")
+
+                # Only a truly dead connection after 10 full minutes gets retried fresh
+                if idle_for >= HARD_STALL_ABORT_SECONDS:
+                    raise yt_dlp.utils.DownloadError("stalled: retrying whole download")
 
                 is_slow_now = (speed is not None and 0 < speed < SLOW_SPEED_BYTES_PER_SEC)
                 if is_slow_now:
@@ -1233,7 +1248,7 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
 
                 stage = "Fetching media"
                 if net_state["slow_flagged"]:
-                    stage = "Network is slow — still fetching, please wait"
+                    stage = "Network is weak — still fetching, please wait..."
 
                 _job_update(
                     job_id,
@@ -1275,45 +1290,74 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
         if requested_type == "video_only_silent":
             options["merge_output_format"] = None
 
-        try:
-            with yt_dlp.YoutubeDL(options) as ydl:
-                ydl.extract_info(media_url, download=True)
-        except yt_dlp.utils.DownloadError as first_error:
-            error_text = str(first_error).lower()
-            if is_ffmpeg_error_text(error_text) or is_network_error_text(error_text):
-                raise
-            format_problem = (
-                "requested format is not available" in error_text
-                or "requested format not available" in error_text
-                or "no video formats found" in error_text
-                or "no audio formats found" in error_text
-            )
-            if not format_problem or format_selector == fallback_selector:
-                raise
+        # Retry forever on network errors; only give up on true fatal errors
+        attempt = 0
+        while True:
+            attempt += 1
+            try:
+                with yt_dlp.YoutubeDL(options) as ydl:
+                    ydl.extract_info(media_url, download=True)
+                break
+            except yt_dlp.utils.DownloadError as attempt_error:
+                error_text = str(attempt_error).lower()
 
-            logger.warning(
-                "Facebook format %s unavailable for job %s; falling back to %s",
-                format_selector, job_id, fallback_selector,
-            )
-            _job_update(
-                job_id,
-                stage="That quality is no longer available; retrying with the best available format",
-                percent=0,
-                downloaded_bytes=0,
-                total_bytes=None,
-                speed=None,
-                eta=None,
-            )
-            for name in os.listdir(directory):
-                partial = os.path.join(directory, name)
-                if os.path.isfile(partial):
-                    try:
-                        os.remove(partial)
-                    except OSError:
-                        pass
-            options["format"] = fallback_selector
-            with yt_dlp.YoutubeDL(options) as ydl:
-                ydl.extract_info(media_url, download=True)
+                # Fatal errors — do not retry
+                if is_ffmpeg_error_text(error_text):
+                    raise
+                if any(tag in error_text for tag in (
+                    "no video found", "requires authentication", "private",
+                    "unsupported url", "exceeds the maximum file size",
+                )):
+                    raise
+
+                # Format unavailable → fall back once, then continue retry loop
+                format_problem = (
+                    "requested format is not available" in error_text
+                    or "requested format not available" in error_text
+                    or "no video formats found" in error_text
+                    or "no audio formats found" in error_text
+                )
+                if format_problem and format_selector != fallback_selector:
+                    logger.warning(
+                        "Facebook format %s unavailable for job %s; falling back to %s",
+                        format_selector, job_id, fallback_selector,
+                    )
+                    _job_update(
+                        job_id,
+                        stage="That quality is no longer available; retrying with the best available format",
+                        percent=0,
+                        downloaded_bytes=0,
+                        total_bytes=None,
+                        speed=None,
+                        eta=None,
+                    )
+                    for name in os.listdir(directory):
+                        partial = os.path.join(directory, name)
+                        if os.path.isfile(partial):
+                            try:
+                                os.remove(partial)
+                            except OSError:
+                                pass
+                    options["format"] = fallback_selector
+                    format_selector = fallback_selector
+                    continue
+
+                # Network / stall / transient error → wait and retry
+                wait_seconds = min(3 + attempt * 2, 20)
+                logger.warning(
+                    "Facebook job %s network error on attempt %d: %s — retrying in %ds",
+                    job_id, attempt, str(attempt_error)[:200], wait_seconds,
+                )
+                _job_update(
+                    job_id,
+                    status="downloading",
+                    stage=f"Network is weak — retrying ({attempt})…",
+                    network_slow=True,
+                    speed=None,
+                    eta=None,
+                )
+                time.sleep(wait_seconds)
+                continue
 
         filepath = _find_final_file(directory)
         if not filepath or not os.path.isfile(filepath):
@@ -1342,23 +1386,20 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
 
             already_universal = False
             try:
-                with yt_dlp.YoutubeDL({**facebook_base_options(), "skip_download": True}) as ydl:
-                    probe_info = ydl.extract_info(media_url, download=False)
-                if probe_info:
-                    if selected:
-                        if selected.get("media_type") == "audio_video":
-                            already_universal = _is_universal_h264_aac(selected.get("vcodec"), selected.get("acodec"))
-                        elif selected.get("media_type") == "video_only":
-                            already_universal = (selected.get("vcodec") or "").lower().startswith("avc1") or "h264" in (selected.get("vcodec") or "").lower()
-                    elif format_id == "__best_combined__":
-                        best_v = max(
-                            (f for f in serialized_formats if f["has_video"]),
-                            key=lambda f: (f.get("displayed_height") or 0, f.get("tbr") or 0),
-                            default=None,
-                        )
-                        best_a = audio_pool[0] if audio_pool else None
-                        if best_v and best_a:
-                            already_universal = _is_universal_h264_aac(best_v.get("vcodec"), best_a.get("acodec"))
+                if selected:
+                    if selected.get("media_type") == "audio_video":
+                        already_universal = _is_universal_h264_aac(selected.get("vcodec"), selected.get("acodec"))
+                    elif selected.get("media_type") == "video_only":
+                        already_universal = (selected.get("vcodec") or "").lower().startswith("avc1") or "h264" in (selected.get("vcodec") or "").lower()
+                elif format_id == "__best_combined__":
+                    best_v = max(
+                        (f for f in serialized_formats if f["has_video"]),
+                        key=lambda f: (f.get("displayed_height") or 0, f.get("tbr") or 0),
+                        default=None,
+                    )
+                    best_a = audio_pool[0] if audio_pool else None
+                    if best_v and best_a:
+                        already_universal = _is_universal_h264_aac(best_v.get("vcodec"), best_a.get("acodec"))
             except Exception:
                 already_universal = False
 
@@ -1455,14 +1496,14 @@ def _run_facebook_download(job_id, owner, media_url, format_id, title, requested
         raw_msg = str(error)
         raw_lower = raw_msg.lower()
         is_ffmpeg = is_ffmpeg_error_text(raw_lower)
-        is_net = (not is_ffmpeg) and is_network_error_text(raw_lower)
         friendly = facebook_error_message(error)
+        # Only truly fatal errors reach here — never network errors (those are retried forever).
         _job_update(
             job_id,
             status="failed",
-            stage="Download stopped due to bad network" if is_net else "Download failed",
+            stage="FFmpeg missing on server" if is_ffmpeg else "Download failed",
             error=friendly,
-            network_error=is_net,
+            network_error=False,
             speed=None,
             eta=None,
         )
@@ -1615,9 +1656,8 @@ def get_download_url(request):
 def merge_urls(request):
     """
     Fast server-side fallback: FFmpeg merges direct CDN URLs with -c copy.
-    Guarded by:
-      - max 1 concurrent merge per session
-      - max 2 concurrent merges globally
+    Patient retry — up to 5 FFmpeg attempts. Never fails on bad network
+    if FFmpeg can eventually read the URLs.
     """
     video_url = request.POST.get("video_url", "").strip()
     audio_url = request.POST.get("audio_url", "").strip()
@@ -1635,7 +1675,6 @@ def merge_urls(request):
     except Exception:
         sess = None
 
-    # Concurrency guards
     acquired = False
     if sess:
         with ACTIVE_MERGES_LOCK:
@@ -1671,17 +1710,29 @@ def merge_urls(request):
         else:
             ffmpeg_args += ["-c", "copy", "-movflags", "+faststart", output_path]
 
-        try:
-            proc = subprocess.run(ffmpeg_args, capture_output=True, text=True, timeout=90)
-        except FileNotFoundError:
-            shutil.rmtree(directory, ignore_errors=True)
-            return JsonResponse({"success": False, "error": "FFmpeg is not installed on the server."}, status=500)
-        except subprocess.TimeoutExpired:
-            shutil.rmtree(directory, ignore_errors=True)
-            return JsonResponse({"success": False, "error": "Merge timed out. Please try again."}, status=504)
+        proc = None
+        for merge_attempt in range(1, 6):
+            try:
+                proc = subprocess.run(ffmpeg_args, capture_output=True, text=True, timeout=180)
+            except FileNotFoundError:
+                shutil.rmtree(directory, ignore_errors=True)
+                return JsonResponse({"success": False, "error": "FFmpeg is not installed on the server."}, status=500)
+            except subprocess.TimeoutExpired:
+                logger.warning("FFmpeg merge attempt %d timed out", merge_attempt)
+                proc = None
+                time.sleep(2)
+                continue
+            if proc.returncode == 0 and os.path.isfile(output_path) and os.path.getsize(output_path) > 0:
+                break
+            logger.warning("FFmpeg merge attempt %d failed: %s", merge_attempt, (proc.stderr or "")[-500:])
+            if os.path.isfile(output_path):
+                try:
+                    os.remove(output_path)
+                except OSError:
+                    pass
+            time.sleep(2 + merge_attempt)
 
-        if proc.returncode != 0 or not os.path.isfile(output_path) or os.path.getsize(output_path) == 0:
-            logger.warning("FFmpeg merge-urls failed: %s", (proc.stderr or "")[-1000:])
+        if proc is None or proc.returncode != 0 or not os.path.isfile(output_path) or os.path.getsize(output_path) == 0:
             shutil.rmtree(directory, ignore_errors=True)
             return JsonResponse({"success": False, "error": "Could not merge the streams on the server."}, status=422)
 

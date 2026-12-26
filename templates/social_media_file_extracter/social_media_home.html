@@ -44,18 +44,15 @@
 
     <style>
         * { box-sizing: border-box; font-family: 'DM Sans', sans-serif; }
-        html, body {
-            width: 100%; height: 100%; margin: 0; padding: 0;
-            overflow: hidden; position: fixed; inset: 0;
-            background: #f4f7fc; overscroll-behavior: none;
+        html {
+            scroll-behavior: smooth;
         }
-        .scroll-container {
-            position: absolute; inset: 0; width: 100%; height: 100%;
-            overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-            overscroll-behavior: none; scrollbar-width: none; -ms-overflow-style: none;
-            scroll-behavior: smooth; background: #f4f7fc;
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f4f7fc;
+            overflow-x: hidden;
         }
-        .scroll-container::-webkit-scrollbar { display: none; }
         .brand-text { font-family: 'Manrope', sans-serif; font-size: 25px; font-weight: 900; letter-spacing: -1.2px; line-height: 1; }
         .brand-black { color: #101936; }
         .brand-blue { color: #087FA8; }
@@ -103,8 +100,6 @@
         .platform-card[hidden] { display: none !important; }
         .mobile-menu { transition: opacity .2s ease, transform .2s ease; }
         .step-number { font-family: 'Manrope', sans-serif; }
-        .scroll-boundary { position: fixed; z-index: 100; bottom: 0; left: 0; width: 100%; height: 3px; pointer-events: none; opacity: 0; transition: opacity .25s; background: linear-gradient(90deg,#087FA8,#12B8D6,#7255D9); }
-        .scroll-boundary.visible { opacity: 1; }
         .fade-up { animation: fadeUp .65s ease both; }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
         @media (max-width: 640px) {
@@ -119,9 +114,6 @@
     </style>
 </head>
 <body>
-<div id="scrollBoundary" class="scroll-boundary"></div>
-<div class="scroll-container" id="scrollContainer">
-<div class="min-h-full">
 
     <!-- HEADER -->
     <header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
@@ -165,7 +157,7 @@
         </div>
     </header>
 
-    <!-- HERO: platform ecosystem visual, not a duplicate downloader card -->
+    <!-- HERO -->
     <section class="hero-shell relative isolate overflow-hidden">
         <div class="hero-grid pointer-events-none absolute inset-0 opacity-80"></div>
         <div class="pointer-events-none absolute -left-28 top-28 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
@@ -199,7 +191,6 @@
                 </div>
             </div>
 
-            <!-- Decorative social platform constellation -->
             <div class="relative mx-auto h-[330px] w-full max-w-[510px] sm:h-[390px] lg:h-[440px]" aria-label="Illustration of connected social media platforms">
                 <div class="absolute left-1/2 top-1/2 h-[250px] w-[250px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 sm:h-[320px] sm:w-[320px]"></div>
                 <div class="absolute left-1/2 top-1/2 h-[185px] w-[185px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-cyan-200/25 sm:h-[245px] sm:w-[245px]"></div>
@@ -256,7 +247,7 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-3 self-start rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm lg:self-auto">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-plenty-blue"><i class="fa-solid fa-grid-2"></i></span>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-plenty-blue text-lg"><i class="fa-solid fa-table-cells-large"></i></span>
                     <span><strong id="platformCount" class="block font-display text-xl font-black text-plenty-navy">9</strong><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Platforms listed</span></span>
                 </div>
             </div>
@@ -483,23 +474,10 @@
         </div>
     </footer>
 
-</div>
-</div>
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const currentYear = document.getElementById('currentYear');
     if (currentYear) currentYear.textContent = new Date().getFullYear();
-
-    const scrollContainer = document.getElementById('scrollContainer');
-    const scrollBoundary = document.getElementById('scrollBoundary');
-
-    if (scrollContainer && scrollBoundary) {
-        scrollContainer.addEventListener('scroll', function () {
-            const atBottom = scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 4;
-            scrollBoundary.classList.toggle('visible', atBottom);
-        }, { passive: true });
-    }
 
     const mobileMenuButton = document.getElementById('mobileMenuButton');
     const mobileMenu = document.getElementById('mobileMenu');
@@ -526,27 +504,6 @@ document.addEventListener('DOMContentLoaded', function () {
             link.addEventListener('click', closeMobileMenu);
         });
     }
-
-    document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-        anchor.addEventListener('click', function (e) {
-            const targetId = this.getAttribute('href');
-            if (!targetId || targetId === '#') return;
-            const target = document.querySelector(targetId);
-            if (!target) return;
-
-            e.preventDefault();
-
-            if (scrollContainer) {
-                const rect = target.getBoundingClientRect();
-                const containerRect = scrollContainer.getBoundingClientRect();
-                const targetTop = scrollContainer.scrollTop + (rect.top - containerRect.top) - 82;
-                scrollContainer.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
-            } else {
-                target.scrollIntoView({ behavior: 'smooth' });
-            }
-            closeMobileMenu();
-        });
-    });
 
     const searchInput = document.getElementById('platformSearch');
     const filterButtons = document.querySelectorAll('.filter-button');

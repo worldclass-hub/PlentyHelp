@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -5,14 +6,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1e1b4b">
-  <meta name="description" content="PlentyHelp brings practical learning resources and digital tools together. Find. Learn. Grow.">
-  <title>PlentyHelp — Find. Learn. Grow.</title>
+  <meta name="description" content="PlentyHelp is working on an update. Please check back later.">
+  <title>PlentyHelp — We're Updating</title>
+
   <link rel="icon" type="image/x-icon" href="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
   <script>
     tailwind.config = {
       theme: {
@@ -31,572 +36,722 @@
           fontFamily: {
             sans: ['DM Sans', 'sans-serif'],
             display: ['Manrope', 'sans-serif']
-          },
-          boxShadow: {
-            soft: '0 18px 55px rgba(30, 27, 75, .08)',
-            lift: '0 25px 65px rgba(30, 27, 75, .14)'
           }
         }
       }
     };
   </script>
+
   <style>
-    :root { --navy:#1e1b4b; --blue:#0083B0; --cyan:#00B4DB; --green:#00A859; --purple:#7654D8; }
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; scroll-padding-top:90px; }
-    body { margin:0; font-family:'DM Sans',sans-serif; color:#172033; background:#fff; overflow-x:hidden; }
-    body.menu-open { overflow:hidden; }
-    h1,h2,h3,h4,.display { font-family:'Manrope',sans-serif; }
-    a,button { -webkit-tap-highlight-color:transparent; }
-    button:focus-visible,a:focus-visible,input:focus-visible { outline:3px solid rgba(0,180,219,.55); outline-offset:3px; }
-    .gradient-brand { background:linear-gradient(115deg,#0083B0 0%,#00B4DB 52%,#7654D8 100%); }
-    .gradient-text { background:linear-gradient(110deg,#0083B0,#00A859 48%,#7654D8); -webkit-background-clip:text; background-clip:text; color:transparent; }
-    .hero-grid {
-      background-image:radial-gradient(rgba(0,131,176,.13) 1px,transparent 1px);
-      background-size:23px 23px;
-      mask-image:linear-gradient(to bottom,black,transparent 92%);
+    :root {
+      --navy: #1e1b4b;
+      --blue: #0083B0;
+      --cyan: #00B4DB;
+      --green: #00A859;
+      --purple: #7654D8;
     }
-    .hero-orb { filter:blur(2px); border-radius:9999px; position:absolute; pointer-events:none; }
-    .glass { background:rgba(255,255,255,.78); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.85); }
-    .section-kicker { display:inline-flex; align-items:center; gap:.55rem; border:1px solid #d9edf5; color:#00769e; background:#f0faff; padding:.48rem .85rem; border-radius:999px; font-size:.72rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
-    .solution-card { position:relative; isolation:isolate; transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease; }
-    .solution-card:hover { transform:translateY(-7px); box-shadow:0 24px 55px rgba(30,27,75,.12); border-color:#cce8f2; }
-    .solution-card:before { content:""; position:absolute; inset:0 0 auto; height:4px; background:var(--accent); border-radius:1.5rem 1.5rem 0 0; opacity:.9; }
-    .icon-tile { background:var(--tile); color:var(--accent); }
-    .feature-panel { background:linear-gradient(135deg,#1e1b4b 0%,#163b63 55%,#087e9d 100%); }
-    .feature-glow { background:radial-gradient(circle,rgba(0,180,219,.25),transparent 68%); }
-    .step-number { background:linear-gradient(135deg,#0083B0,#00B4DB); box-shadow:0 9px 22px rgba(0,131,176,.22); }
-    .blog-card img { transition:transform .6s ease; }
-    .blog-card:hover img { transform:scale(1.05); }
-    .faq-answer { display:grid; grid-template-rows:0fr; transition:grid-template-rows .25s ease; }
-    .faq-item.active .faq-answer { grid-template-rows:1fr; }
-    .faq-answer > div { overflow:hidden; }
-    .faq-item.active .faq-chevron { transform:rotate(180deg); }
-    .faq-chevron { transition:transform .2s ease; }
-    .mobile-menu { visibility:hidden; opacity:0; transform:translateY(-8px); transition:opacity .2s ease,transform .2s ease,visibility .2s; }
-    .mobile-menu.open { visibility:visible; opacity:1; transform:translateY(0); }
-    .reveal { opacity:0; transform:translateY(22px); transition:opacity .65s ease,transform .65s ease; }
-    .reveal.visible { opacity:1; transform:translateY(0); }
-    .float { animation:float 6s ease-in-out infinite; }
-    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
-    @media (prefers-reduced-motion:reduce) {
-      *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
-      .reveal { opacity:1; transform:none; }
+
+    * {
+      box-sizing: border-box;
     }
-    @media (max-width:767px) {
-      .hero-title { font-size:clamp(2.45rem,11vw,4rem); line-height:1.08; letter-spacing:-.055em; }
-      .section-space { padding-top:4.25rem; padding-bottom:4.25rem; }
+
+    html {
+      min-height: 100%;
     }
-    @media (min-width:768px) and (max-width:1023px) {
-      .hero-title { font-size:clamp(3.5rem,7vw,5rem); }
-      .section-space { padding-top:5.5rem; padding-bottom:5.5rem; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'DM Sans', sans-serif;
+      color: #172033;
+      overflow-x: hidden;
+      background: #f7fbff;
     }
-    @media (min-width:1024px) {
-      .hero-title { font-size:clamp(4.2rem,5.2vw,5.7rem); }
-      .section-space { padding-top:6.5rem; padding-bottom:6.5rem; }
+
+    .display {
+      font-family: 'Manrope', sans-serif;
+    }
+
+    .main-background {
+      background:
+        radial-gradient(circle at 12% 15%, rgba(0,180,219,.12), transparent 30%),
+        radial-gradient(circle at 90% 80%, rgba(118,84,216,.10), transparent 32%),
+        linear-gradient(135deg, #f1faff 0%, #ffffff 48%, #f7f4ff 100%);
+    }
+
+    .dot-pattern {
+      background-image: radial-gradient(rgba(0,131,176,.13) 1px, transparent 1px);
+      background-size: 25px 25px;
+      mask-image: linear-gradient(to bottom, black, transparent 90%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(3px);
+      pointer-events: none;
+    }
+
+    .glass-card {
+      background: rgba(255,255,255,.77);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,.9);
+      box-shadow: 0 30px 100px rgba(30,27,75,.09);
+    }
+
+    .gradient-text {
+      background: linear-gradient(110deg, #0083B0, #00A859 50%, #7654D8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Bottle animation */
+
+    .bottle-scene {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: 420px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .bottle {
+      position: absolute;
+      width: 210px;
+      height: 340px;
+      bottom: 20px;
+      z-index: 3;
+      filter: drop-shadow(0 22px 22px rgba(0,131,176,.13));
+      animation: bottleFloat 5s ease-in-out infinite;
+    }
+
+    .bottle-glass {
+      fill: rgba(255,255,255,.46);
+      stroke: #8bd8ed;
+      stroke-width: 3;
+    }
+
+    .bottle-highlight {
+      fill: none;
+      stroke: rgba(255,255,255,.95);
+      stroke-width: 7;
+      stroke-linecap: round;
+    }
+
+    .bottle-water {
+      fill: url(#waterGradient);
+      opacity: .9;
+    }
+
+    .water-wave {
+      fill: none;
+      stroke: rgba(255,255,255,.8);
+      stroke-width: 3;
+      stroke-linecap: round;
+      animation: waveMove 2.5s ease-in-out infinite;
+    }
+
+    .pour-stream {
+      position: absolute;
+      z-index: 5;
+      top: 34px;
+      left: 50%;
+      width: 9px;
+      height: 115px;
+      transform: translateX(-50%);
+      border-radius: 100%;
+      background: linear-gradient(
+        90deg,
+        rgba(0,180,219,.2),
+        #67d9f4,
+        #ffffff,
+        #00a8d5
+      );
+      animation: pourFlow .55s linear infinite;
+      box-shadow: 0 0 15px rgba(0,180,219,.35);
+    }
+
+    .pour-stream::before,
+    .pour-stream::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      border-radius: 50%;
+      background: rgba(0,180,219,.45);
+    }
+
+    .pour-stream::before {
+      left: -6px;
+    }
+
+    .pour-stream::after {
+      right: -6px;
+    }
+
+    .pour-drop {
+      position: absolute;
+      z-index: 6;
+      width: 11px;
+      height: 17px;
+      top: 125px;
+      left: calc(50% + 7px);
+      border-radius: 80% 20% 65% 35%;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #b9f2ff, #00a6d4);
+      animation: dropFall 1.3s linear infinite;
+    }
+
+    .pour-drop:nth-child(2) {
+      animation-delay: -.45s;
+      left: calc(50% - 13px);
+    }
+
+    .pour-drop:nth-child(3) {
+      animation-delay: -.9s;
+      left: calc(50% + 17px);
+    }
+
+    .water-ripple {
+      position: absolute;
+      z-index: 4;
+      top: 139px;
+      left: 50%;
+      width: 70px;
+      height: 15px;
+      border: 2px solid rgba(0,180,219,.5);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      animation: ripple 1.5s ease-out infinite;
+    }
+
+    .water-ripple:nth-of-type(2) {
+      animation-delay: .75s;
+    }
+
+    .bottle-shadow {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      width: 170px;
+      height: 20px;
+      background: rgba(0,131,176,.12);
+      border-radius: 50%;
+      filter: blur(10px);
+      transform: translateX(-50%);
+    }
+
+    .water-drop-decoration {
+      position: absolute;
+      width: 12px;
+      height: 17px;
+      border-radius: 80% 20% 65% 35%;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #b9f2ff, #00a6d4);
+      opacity: .7;
+      animation: decorationFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes bottleFloat {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-9px) rotate(1deg); }
+    }
+
+    @keyframes pourFlow {
+      0% { opacity: .75; transform: translateX(-50%) scaleX(.8); }
+      50% { opacity: 1; transform: translateX(-50%) scaleX(1.1); }
+      100% { opacity: .8; transform: translateX(-50%) scaleX(.8); }
+    }
+
+    @keyframes dropFall {
+      0% { transform: translateY(-10px) rotate(45deg) scale(.7); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(75px) rotate(45deg) scale(.3); opacity: 0; }
+    }
+
+    @keyframes ripple {
+      0% { transform: translateX(-50%) scale(.5); opacity: .8; }
+      100% { transform: translateX(-50%) scale(1.6); opacity: 0; }
+    }
+
+    @keyframes waveMove {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(5px); }
+    }
+
+    @keyframes decorationFloat {
+      0%, 100% { transform: translateY(0) rotate(45deg); }
+      50% { transform: translateY(-15px) rotate(65deg); }
+    }
+
+    .status-dot {
+      animation: statusPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,168,89,.3); }
+      50% { box-shadow: 0 0 0 7px rgba(0,168,89,0); }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 100px;
+      background: #e8f0f6;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 35%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #0083B0, #00B4DB, #7654D8);
+      animation: progressMove 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes progressMove {
+      from { transform: translateX(-15%); }
+      to { transform: translateX(185%); }
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp .8s ease forwards;
+    }
+
+    .delay-1 { animation-delay: .15s; }
+    .delay-2 { animation-delay: .3s; }
+    .delay-3 { animation-delay: .45s; }
+    .delay-4 { animation-delay: .6s; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .bottle-scene {
+        height: 330px;
+        max-width: 310px;
+      }
+
+      .bottle {
+        width: 175px;
+        height: 285px;
+        bottom: 8px;
+      }
+
+      .pour-stream {
+        height: 90px;
+        top: 24px;
+      }
+
+      .pour-drop {
+        top: 105px;
+      }
+
+      .water-ripple {
+        top: 115px;
+      }
+
+      .bottle-shadow {
+        width: 140px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .bottle-scene {
+        height: 295px;
+      }
+
+      .bottle {
+        width: 155px;
+        height: 260px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+
+      .fade-up {
+        opacity: 1;
+        transform: none;
+      }
     }
   </style>
 </head>
-<body>
-  <!-- Navigation -->
-  <header class="fixed inset-x-0 top-0 z-50 border-b border-slate-100/80 bg-white/90 backdrop-blur-xl">
-    <div class="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-      <a href="#" class="flex shrink-0 items-center gap-2.5" aria-label="PlentyHelp home">
-        <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp logo" class="h-11 w-auto sm:h-12">
-        <span class="flex flex-col">
-          <span class="display text-[23px] font-extrabold leading-none tracking-[-1.2px] sm:text-[26px]"><span class="text-[#1e1b4b]">Plenty</span><span class="text-[#0083B0]">Help</span></span>
-          <span class="mt-1 text-[9px] font-bold tracking-[.12em] text-slate-400 sm:text-[10px]">FIND<span class="text-[#0083B0]">.</span> LEARN<span class="text-[#00A859]">.</span> GROW<span class="text-[#7654D8]">.</span></span>
-        </span>
-      </a>
 
-      <nav class="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
-        <a href="#solutions" class="text-sm font-semibold text-slate-600 transition hover:text-[#0083B0]">Solutions</a>
-        <a href="#how-it-works" class="text-sm font-semibold text-slate-600 transition hover:text-[#0083B0]">How it works</a>
-        <a href="#about" class="text-sm font-semibold text-slate-600 transition hover:text-[#0083B0]">About</a>
-        <a href="#insights" class="text-sm font-semibold text-slate-600 transition hover:text-[#0083B0]">Insights</a>
-        <a href="#faq" class="text-sm font-semibold text-slate-600 transition hover:text-[#0083B0]">FAQs</a>
-      </nav>
+<body class="main-background">
 
-      <div class="hidden items-center gap-2 lg:flex">
-        <a href="https://whatsapp.com/channel/0029Vb8KkYL1dAw69MRESM1S" target="_blank" rel="noopener noreferrer" aria-label="Join PlentyHelp WhatsApp Channel" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 text-emerald-600 transition hover:-translate-y-0.5 hover:bg-emerald-100" title="Join our WhatsApp Channel"><i class="fa-brands fa-whatsapp text-lg"></i></a>
-        <a href="https://t.me/plentyhelp" target="_blank" rel="noopener noreferrer" aria-label="Join PlentyHelp Telegram Channel" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sky-100 bg-sky-50 text-sky-600 transition hover:-translate-y-0.5 hover:bg-sky-100" title="Join our Telegram Channel"><i class="fa-brands fa-telegram text-lg"></i></a>
-        <a href="#solutions" class="rounded-full px-3 py-2.5 text-sm font-bold text-[#1e1b4b] transition hover:bg-slate-50">Explore tools</a>
-        <a href="{% url 'student_portal:bece_dashboard' %}" class="gradient-brand inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-cyan-900/15 transition hover:-translate-y-0.5 hover:shadow-xl">Start for free <i class="fa-solid fa-arrow-right text-xs"></i></a>
-      </div>
+  <main class="relative flex min-h-screen flex-col overflow-hidden">
 
-      <button id="menu-toggle" class="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-[#1e1b4b] lg:hidden" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu">
-        <i id="menu-icon" class="fa-solid fa-bars text-lg"></i>
-      </button>
-    </div>
+    <!-- Background decorations -->
+    <div class="dot-pattern pointer-events-none absolute inset-0 opacity-60"></div>
 
-    <div id="mobile-menu" class="mobile-menu absolute inset-x-0 top-full border-b border-slate-100 bg-white shadow-xl lg:hidden">
-      <nav class="mx-auto flex max-w-7xl flex-col px-5 py-4 sm:px-8" aria-label="Mobile navigation">
-        <a class="mobile-link border-b border-slate-100 py-3.5 font-semibold text-slate-700" href="#solutions">Solutions</a>
-        <a class="mobile-link border-b border-slate-100 py-3.5 font-semibold text-slate-700" href="#how-it-works">How it works</a>
-        <a class="mobile-link border-b border-slate-100 py-3.5 font-semibold text-slate-700" href="#about">About</a>
-        <a class="mobile-link border-b border-slate-100 py-3.5 font-semibold text-slate-700" href="#insights">Insights</a>
-        <a class="mobile-link py-3.5 font-semibold text-slate-700" href="#faq">FAQs</a>
+    <div class="orb -left-32 top-20 h-72 w-72 bg-cyan-200/40"></div>
+    <div class="orb -right-32 bottom-10 h-96 w-96 bg-violet-200/40"></div>
+    <div class="orb right-1/3 top-1/4 h-32 w-32 bg-emerald-100/50"></div>
 
-        <!-- Social media downloader button (from Code B) -->
-        <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="mt-2 rounded-xl bg-[#f0f9fc] px-4 py-3 font-bold text-[#0083B0]">Social media downloader <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i></a>
+    <!-- Header -->
+    <header class="relative z-20 w-full border-b border-white/70 bg-white/65 backdrop-blur-xl">
+      <div class="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
 
-        <!-- Community channels in the mobile dropdown (from Code B) -->
-        <div class="mt-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-[#f3fbff] to-[#f7f5ff] p-4">
-          <div class="flex items-center gap-2 text-sm font-black text-[#1e1b4b]"><i class="fa-solid fa-bell text-[#0083B0]"></i> Stay connected with PlentyHelp</div>
-          <p class="mt-1 text-xs leading-5 text-slate-500">Join our channels for latest updates, new tools, announcements and useful resources.</p>
-          <div class="mt-3 grid grid-cols-2 gap-2">
-            <a href="https://whatsapp.com/channel/0029Vb8KkYL1dAw69MRESM1S" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 rounded-xl bg-[#16a34a] px-3 py-3 text-center text-xs font-extrabold text-white shadow-sm transition hover:bg-[#15803d]"><i class="fa-brands fa-whatsapp text-base"></i> WhatsApp</a>
-            <a href="https://t.me/plentyhelp" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-3 py-3 text-center text-xs font-extrabold text-white shadow-sm transition hover:bg-[#1688c2]"><i class="fa-brands fa-telegram text-base"></i> Telegram</a>
-          </div>
+        <a href="#" class="flex items-center gap-2.5" aria-label="PlentyHelp">
+          <img
+            src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png"
+            alt="PlentyHelp Logo"
+            class="h-11 w-auto sm:h-12"
+          >
+
+          <span>
+            <span class="display block text-[23px] font-black leading-none tracking-tight text-[#1e1b4b] sm:text-[26px]">
+              Plenty<span class="text-[#0083B0]">Help</span>
+            </span>
+            <span class="mt-1 block text-[9px] font-extrabold tracking-[.13em] text-slate-400">
+              FIND<span class="text-[#0083B0]">.</span>
+              LEARN<span class="text-[#00A859]">.</span>
+              GROW<span class="text-[#7654D8]">.</span>
+            </span>
+          </span>
+        </a>
+
+        <div class="flex items-center gap-2 rounded-full border border-emerald-100 bg-white/80 px-3 py-2 sm:px-4">
+          <span class="status-dot h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 sm:text-xs">
+            Update in progress
+          </span>
         </div>
 
-        <a href="{% url 'student_portal:bece_dashboard' %}" class="gradient-brand mt-3 rounded-xl px-5 py-3.5 text-center font-extrabold text-white">Start for free <i class="fa-solid fa-arrow-right ml-2"></i></a>
-      </nav>
-    </div>
-  </header>
+      </div>
+    </header>
 
-  <main class="pt-[76px]">
-    <!-- Hero -->
-    <section class="relative isolate overflow-hidden bg-gradient-to-br from-[#f0faff] via-white to-[#f5f2ff]">
-      <div class="hero-grid absolute inset-0 -z-10 opacity-70"></div>
-      <div class="hero-orb -right-28 top-8 -z-10 h-80 w-80 bg-cyan-200/40"></div>
-      <div class="hero-orb -left-28 bottom-0 -z-10 h-72 w-72 bg-violet-200/35"></div>
+    <!-- Main content -->
+    <section class="relative z-10 flex flex-1 items-center justify-center px-4 py-10 sm:px-8 sm:py-14 lg:px-12">
 
-      <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 md:py-24 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-8 lg:py-28">
-        <div class="reveal text-center lg:text-left">
-          <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/85 px-4 py-2 text-xs font-extrabold text-emerald-700 shadow-sm sm:text-sm">
-            <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span></span>
-            Useful digital tools. Easy access. Free to start.
+      <div class="mx-auto grid w-full max-w-7xl items-center gap-5 lg:grid-cols-2 lg:gap-12">
+
+        <!-- Left: Main message -->
+        <div class="order-2 text-center lg:order-1 lg:text-left">
+
+          <div class="fade-up inline-flex items-center gap-2 rounded-full border border-cyan-100 bg-white/85 px-4 py-2.5 shadow-sm">
+            <span class="flex h-2 w-2 rounded-full bg-[#0083B0]"></span>
+            <span class="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#0083B0] sm:text-xs">
+              A better experience is on the way
+            </span>
           </div>
-          <h1 class="hero-title display mx-auto max-w-3xl font-black text-[#1e1b4b] lg:mx-0">
-            One platform.<br class="hidden sm:block">
-            <span class="gradient-text">More possibilities.</span>
+
+          <h1 class="display fade-up delay-1 mx-auto mt-7 max-w-2xl text-[2.65rem] font-black leading-[1.08] tracking-[-.065em] text-[#1e1b4b] sm:text-5xl md:text-6xl lg:mx-0 lg:text-[4.5rem]">
+            We're working on an
+            <span class="gradient-text"> exciting update.</span>
           </h1>
-          <p class="mx-auto mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg lg:mx-0">
-            From BECE practice to practical digital resources, PlentyHelp brings helpful tools together so students, families, educators and organisations can move forward with confidence.
+
+          <p class="fade-up delay-2 mx-auto mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg lg:mx-0">
+            Great things take time! We're currently refreshing PlentyHelp to bring you an even better experience, improved features and more helpful digital solutions.
           </p>
-          <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-            <a href="{% url 'student_portal:bece_dashboard' %}" class="gradient-brand inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl px-7 py-4 text-base font-extrabold text-white shadow-xl shadow-cyan-900/15 transition hover:-translate-y-1 hover:shadow-2xl">
-              Explore free learning <i class="fa-solid fa-arrow-right"></i>
-            </a>
-            <a href="#solutions" class="inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white px-7 py-4 text-base font-extrabold text-[#1e1b4b] shadow-sm transition hover:border-cyan-300 hover:bg-cyan-50">
-              Discover our tools <i class="fa-solid fa-grid-2 text-[#0083B0]"></i>
-            </a>
-          </div>
-          <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-semibold text-slate-500 sm:text-sm lg:justify-start">
-            <span class="inline-flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Simple to use</span>
-            <span class="inline-flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> No sign-up for featured tools</span>
-            <span class="inline-flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Built for everyday needs</span>
-          </div>
-        </div>
 
-        <!-- Product-style visual: responsive and CSS-built, no external illustration dependency -->
-        <div class="reveal relative mx-auto w-full max-w-[570px]">
-          <div class="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-br from-cyan-200/60 via-white to-violet-200/70 blur-2xl"></div>
-          <div class="glass relative rounded-[2rem] p-3 shadow-lift sm:p-5">
-            <div class="rounded-[1.5rem] bg-white p-4 sm:p-6">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div class="flex items-center gap-3">
-                  <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="" class="h-9 w-9 object-contain">
-                  <div><p class="text-sm font-extrabold text-[#1e1b4b]">Your PlentyHelp space</p><p class="text-[11px] text-slate-400">A little help goes a long way.</p></div>
-                </div>
-                <span class="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-extrabold text-emerald-700">READY TO EXPLORE</span>
-              </div>
-              <div class="py-6">
-                <p class="text-xs font-bold uppercase tracking-[.15em] text-slate-400">What would you like to do?</p>
-                <h2 class="display mt-2 text-2xl font-extrabold tracking-tight text-[#1e1b4b] sm:text-3xl">Make your next step easier.</h2>
-                <div class="mt-5 grid grid-cols-2 gap-3">
-                  <a href="{% url 'student_portal:bece_dashboard' %}" class="group rounded-2xl border border-cyan-100 bg-cyan-50/70 p-4 transition hover:-translate-y-1 hover:shadow-md">
-                    <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#0083B0] to-[#00B4DB] text-lg text-white shadow-md"><i class="fa-solid fa-graduation-cap"></i></span>
-                    <span class="block text-sm font-extrabold text-[#1e1b4b]">Learn & practise</span><span class="mt-1 block text-[11px] leading-5 text-slate-500">Prepare with BECE practice tests.</span>
-                  </a>
-                  <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="group rounded-2xl border border-violet-100 bg-violet-50/70 p-4 transition hover:-translate-y-1 hover:shadow-md">
-                    <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-lg text-white shadow-md"><i class="fa-solid fa-cloud-arrow-down"></i></span>
-                    <span class="block text-sm font-extrabold text-[#1e1b4b]">Get digital files</span><span class="mt-1 block text-[11px] leading-5 text-slate-500">Access the social media downloader.</span>
-                  </a>
-                  <div class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
-                    <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#00A859] to-[#00C853] text-lg text-white shadow-md"><i class="fa-solid fa-chalkboard-user"></i></span>
-                    <span class="block text-sm font-extrabold text-[#1e1b4b]">For educators</span><span class="mt-1 block text-[11px] leading-5 text-slate-500">More learning and school tools are in development.</span>
-                  </div>
-                  <div class="rounded-2xl border border-amber-100 bg-amber-50/70 p-4">
-                    <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#F97316] text-lg text-white shadow-md"><i class="fa-solid fa-lightbulb"></i></span>
-                    <span class="block text-sm font-extrabold text-[#1e1b4b]">Discover more</span><span class="mt-1 block text-[11px] leading-5 text-slate-500">Explore useful resources as they arrive.</span>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
-                <span class="text-xs font-semibold text-slate-500"><i class="fa-solid fa-heart mr-1 text-rose-400"></i> Made to make things easier</span>
-                <span class="text-xs font-extrabold text-[#0083B0]">Find. Learn. Grow.</span>
+          <div class="fade-up delay-3 mx-auto mt-8 max-w-md rounded-2xl border border-white bg-white/80 p-5 text-left shadow-[0_15px_45px_rgba(30,27,75,.06)] lg:mx-0">
+
+            <div class="flex items-start gap-4">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-50 text-xl text-[#0083B0]">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+              </span>
+
+              <div>
+                <h2 class="display text-sm font-extrabold text-[#1e1b4b] sm:text-base">
+                  Something better is brewing!
+                </h2>
+
+                <p class="mt-1 text-xs leading-6 text-slate-500 sm:text-sm">
+                  Our team is working behind the scenes to make your next visit even more worthwhile.
+                </p>
               </div>
             </div>
-          </div>
-          <div class="float absolute -left-3 top-12 hidden rounded-2xl bg-white px-4 py-3 shadow-xl sm:block md:-left-8">
-            <div class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><i class="fa-solid fa-bolt"></i></span><div><p class="text-xs font-extrabold text-[#1e1b4b]">Quick access</p><p class="text-[10px] text-slate-400">Less friction, more progress</p></div></div>
-          </div>
-          <div class="float absolute -right-2 bottom-12 hidden rounded-2xl bg-white px-4 py-3 shadow-xl sm:block md:-right-7" style="animation-delay:-2s">
-            <div class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><i class="fa-solid fa-layer-group"></i></span><div><p class="text-xs font-extrabold text-[#1e1b4b]">Tools in one place</p><p class="text-[10px] text-slate-400">Built around real needs</p></div></div>
-          </div>
-        </div>
-      </div>
 
-      <div class="border-t border-white/80 bg-white/65">
-        <div class="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 py-6 text-center sm:grid-cols-4 sm:px-6 lg:px-8">
-          <div><p class="display text-xl font-black text-[#1e1b4b] sm:text-2xl">Learning</p><p class="mt-1 text-xs font-semibold text-slate-500">Resources for students</p></div>
-          <div><p class="display text-xl font-black text-[#1e1b4b] sm:text-2xl">Digital</p><p class="mt-1 text-xs font-semibold text-slate-500">Practical online tools</p></div>
-          <div><p class="display text-xl font-black text-[#1e1b4b] sm:text-2xl">Accessible</p><p class="mt-1 text-xs font-semibold text-slate-500">Designed for ease</p></div>
-          <div><p class="display text-xl font-black text-[#1e1b4b] sm:text-2xl">Growing</p><p class="mt-1 text-xs font-semibold text-slate-500">More solutions ahead</p></div>
-        </div>
-      </div>
-    </section>
+            <div class="mt-5">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Platform refresh
+                </span>
+                <span class="text-[10px] font-extrabold text-[#0083B0]">
+                  IN PROGRESS
+                </span>
+              </div>
 
-    <!-- Solutions -->
-    <section id="solutions" class="section-space bg-[#F7FAFD]">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal mx-auto mb-12 max-w-2xl text-center sm:mb-14">
-          <span class="section-kicker"><i class="fa-solid fa-shapes"></i> The PlentyHelp ecosystem</span>
-          <h2 class="display mt-5 text-3xl font-black tracking-tight text-[#1e1b4b] sm:text-4xl lg:text-5xl">Useful solutions for <span class="gradient-text">everyday progress.</span></h2>
-          <p class="mt-4 text-base leading-7 text-slate-600 sm:text-lg">Explore what is available today and see what we are working towards. Every solution is designed to make a task simpler.</p>
-        </div>
-
-        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          <!-- LIVE -->
-          <article class="solution-card reveal rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-7" style="--accent:#0083B0;--tile:#e8f8fd">
-            <div class="flex items-start justify-between"><span class="icon-tile flex h-14 w-14 items-center justify-center rounded-2xl text-2xl" style="--accent:#0083B0;--tile:#e8f8fd"><i class="fa-solid fa-graduation-cap"></i></span><span class="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700"><i class="fa-solid fa-circle mr-1 text-[6px]"></i> Available now</span></div>
-            <h3 class="display mt-6 text-xl font-extrabold text-[#1e1b4b]">Free CBT BECE Tests</h3>
-            <p class="mt-3 min-h-[72px] text-sm leading-6 text-slate-600">Build confidence with BECE practice questions and instant scoring. Start practising without creating an account.</p>
-            <a href="{% url 'student_portal:bece_dashboard' %}" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0083B0] px-4 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#006f96]">Take a practice test <i class="fa-solid fa-arrow-right text-xs"></i></a>
-          </article>
-
-          <article class="solution-card reveal rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-7" style="--accent:#00A859;--tile:#eafaf1">
-            <div class="flex items-start justify-between"><span class="icon-tile flex h-14 w-14 items-center justify-center rounded-2xl text-2xl" style="--accent:#00A859;--tile:#eafaf1"><i class="fa-solid fa-chalkboard-user"></i></span><span class="rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700">In development</span></div>
-            <h3 class="display mt-6 text-xl font-extrabold text-[#1e1b4b]">School Lesson Tools</h3>
-            <p class="mt-3 min-h-[72px] text-sm leading-6 text-slate-600">A planned collection of curriculum resources, lesson support and tools to help make classroom preparation easier.</p>
-            <span class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 py-3.5 text-sm font-extrabold text-emerald-700">Coming soon <i class="fa-regular fa-clock text-xs"></i></span>
-          </article>
-
-          <article class="solution-card reveal rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-7" style="--accent:#0D9488;--tile:#e7f8f6">
-            <div class="flex items-start justify-between"><span class="icon-tile flex h-14 w-14 items-center justify-center rounded-2xl text-2xl" style="--accent:#0D9488;--tile:#e7f8f6"><i class="fa-solid fa-school"></i></span><span class="rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700">In development</span></div>
-            <h3 class="display mt-6 text-xl font-extrabold text-[#1e1b4b]">School Management Suite</h3>
-            <p class="mt-3 min-h-[72px] text-sm leading-6 text-slate-600">A planned digital workspace for school administration, including student records, attendance, results, report cards and fee tracking.</p>
-            <span class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-50 px-4 py-3.5 text-sm font-extrabold text-teal-700">Coming soon <i class="fa-regular fa-clock text-xs"></i></span>
-          </article>
-
-          <article class="solution-card reveal rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-7" style="--accent:#4F46E5;--tile:#eeedff">
-            <div class="flex items-start justify-between"><span class="icon-tile flex h-14 w-14 items-center justify-center rounded-2xl text-2xl" style="--accent:#4F46E5;--tile:#eeedff"><i class="fa-solid fa-briefcase"></i></span><span class="rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700">In development</span></div>
-            <h3 class="display mt-6 text-xl font-extrabold text-[#1e1b4b]">Small Business Toolkit</h3>
-            <p class="mt-3 min-h-[72px] text-sm leading-6 text-slate-600">A planned set of everyday business utilities for invoices, receipts, inventory, customer records and point-of-sale workflows.</p>
-            <span class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 px-4 py-3.5 text-sm font-extrabold text-indigo-700">Coming soon <i class="fa-regular fa-clock text-xs"></i></span>
-          </article>
-
-          <article class="solution-card reveal rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-7" style="--accent:#DB4B91;--tile:#fff0f7">
-            <div class="flex items-start justify-between"><span class="icon-tile flex h-14 w-14 items-center justify-center rounded-2xl text-2xl" style="--accent:#DB4B91;--tile:#fff0f7"><i class="fa-solid fa-hand-holding-heart"></i></span><span class="rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700">In development</span></div>
-            <h3 class="display mt-6 text-xl font-extrabold text-[#1e1b4b]">Church & NGO Manager</h3>
-            <p class="mt-3 min-h-[72px] text-sm leading-6 text-slate-600">A planned management solution to help community organisations coordinate members, donations, attendance and activities.</p>
-            <span class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-pink-50 px-4 py-3.5 text-sm font-extrabold text-pink-700">Coming soon <i class="fa-regular fa-clock text-xs"></i></span>
-          </article>
-
-          <article class="solution-card reveal rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-7" style="--accent:#7654D8;--tile:#f1edff">
-            <div class="flex items-start justify-between"><span class="icon-tile flex h-14 w-14 items-center justify-center rounded-2xl text-2xl" style="--accent:#7654D8;--tile:#f1edff"><i class="fa-solid fa-cloud-arrow-down"></i></span><span class="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700"><i class="fa-solid fa-circle mr-1 text-[6px]"></i> Available now</span></div>
-            <h3 class="display mt-6 text-xl font-extrabold text-[#1e1b4b]">Social Media File Downloader</h3>
-            <p class="mt-3 min-h-[72px] text-sm leading-6 text-slate-600">Access the social media file tool to download supported videos, images and audio through a straightforward workflow.</p>
-            <a href="{% url 'social_media_file_extracter:social_media_home' %}" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7654D8] px-4 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#6242c0]">Open downloader <i class="fa-solid fa-arrow-right text-xs"></i></a>
-          </article>
-        </div>
-        <p class="reveal mt-7 text-center text-xs leading-6 text-slate-500"><i class="fa-solid fa-circle-info mr-1 text-[#0083B0]"></i> Features marked “Coming soon” are planned and are not currently available.</p>
-      </div>
-    </section>
-
-    <!-- How it works -->
-    <section id="how-it-works" class="section-space bg-white">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal mx-auto max-w-2xl text-center">
-          <span class="section-kicker"><i class="fa-solid fa-route"></i> A simpler way forward</span>
-          <h2 class="display mt-5 text-3xl font-black tracking-tight text-[#1e1b4b] sm:text-4xl lg:text-5xl">Getting started is <span class="gradient-text">easy.</span></h2>
-          <p class="mt-4 text-base leading-7 text-slate-600 sm:text-lg">No complicated journey. Choose what you need and get moving.</p>
-        </div>
-        <div class="relative mt-14 grid gap-8 md:grid-cols-3 md:gap-6">
-          <div class="absolute left-[16.5%] right-[16.5%] top-8 hidden border-t-2 border-dashed border-cyan-100 md:block"></div>
-          <div class="reveal relative text-center">
-            <div class="step-number relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-xl font-black text-white">01</div>
-            <h3 class="display mt-6 text-xl font-extrabold text-[#1e1b4b]">Choose a solution</h3>
-            <p class="mx-auto mt-2 max-w-xs text-sm leading-6 text-slate-600">Browse the available tools and select the one that matches your immediate need.</p>
-          </div>
-          <div class="reveal relative text-center">
-            <div class="step-number relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-xl font-black text-white">02</div>
-            <h3 class="display mt-6 text-xl font-extrabold text-[#1e1b4b]">Use it with ease</h3>
-            <p class="mx-auto mt-2 max-w-xs text-sm leading-6 text-slate-600">Follow the simple on-screen steps and make the most of the resource.</p>
-          </div>
-          <div class="reveal relative text-center">
-            <div class="step-number relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-xl font-black text-white">03</div>
-            <h3 class="display mt-6 text-xl font-extrabold text-[#1e1b4b]">Keep growing</h3>
-            <p class="mx-auto mt-2 max-w-xs text-sm leading-6 text-slate-600">Return as you need more support and explore new tools as they become available.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- About / mission -->
-    <section id="about" class="section-space overflow-hidden bg-[#F5F8FC]">
-      <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
-        <div class="reveal relative">
-          <div class="feature-panel relative overflow-hidden rounded-[2rem] p-7 text-white shadow-lift sm:p-10">
-            <div class="feature-glow absolute -right-16 -top-16 h-80 w-80 rounded-full"></div>
-            <div class="relative">
-              <span class="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.15em] text-cyan-100">Our purpose</span>
-              <h3 class="display mt-6 max-w-md text-3xl font-black leading-tight sm:text-4xl">Make useful digital support easier to reach.</h3>
-              <p class="mt-5 max-w-lg text-sm leading-7 text-blue-100 sm:text-base">We believe access to helpful resources should feel straightforward. PlentyHelp brings learning resources and practical digital tools into one growing platform.</p>
-              <div class="mt-9 grid grid-cols-2 gap-3">
-                <div class="rounded-2xl border border-white/15 bg-white/10 p-4"><i class="fa-solid fa-compass text-xl text-cyan-200"></i><p class="mt-3 text-sm font-extrabold">Find what helps</p><p class="mt-1 text-xs leading-5 text-blue-100/80">Clear paths to useful resources.</p></div>
-                <div class="rounded-2xl border border-white/15 bg-white/10 p-4"><i class="fa-solid fa-seedling text-xl text-emerald-200"></i><p class="mt-3 text-sm font-extrabold">Grow with confidence</p><p class="mt-1 text-xs leading-5 text-blue-100/80">Tools designed around progress.</p></div>
+              <div class="progress-track">
+                <div class="progress-bar"></div>
               </div>
             </div>
+
           </div>
-          <div class="absolute -bottom-5 -right-3 -z-0 h-24 w-24 rounded-full border-[14px] border-cyan-200/60 sm:-right-6"></div>
+
+          <!-- Important message -->
+          <div class="fade-up delay-4 mt-7 flex items-center justify-center gap-3 text-sm text-slate-500 lg:justify-start">
+            <i class="fa-regular fa-clock text-lg text-[#0083B0]"></i>
+            <span>Thank you for your patience and understanding.</span>
+          </div>
+
+          <p class="fade-up delay-4 mt-5 text-sm font-extrabold text-[#1e1b4b]">
+            Please check back later.
+            <i class="fa-solid fa-heart ml-1 text-rose-400"></i>
+          </p>
+
         </div>
-        <div class="reveal">
-          <span class="section-kicker"><i class="fa-solid fa-heart"></i> Why PlentyHelp</span>
-          <h2 class="display mt-5 text-3xl font-black leading-tight tracking-tight text-[#1e1b4b] sm:text-4xl">Technology should make life <span class="gradient-text">simpler, not harder.</span></h2>
-          <p class="mt-5 text-base leading-7 text-slate-600">Students, parents, teachers and organisations all have things they need to get done. Our goal is to make useful digital support easier to discover and easier to use.</p>
-          <div class="mt-8 space-y-5">
-            <div class="flex gap-4"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-[#0083B0]"><i class="fa-solid fa-hand-pointer"></i></span><div><h3 class="font-extrabold text-[#1e1b4b]">Simple experiences</h3><p class="mt-1 text-sm leading-6 text-slate-600">Clear navigation, readable content and straightforward actions across screen sizes.</p></div></div>
-            <div class="flex gap-4"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><i class="fa-solid fa-people-group"></i></span><div><h3 class="font-extrabold text-[#1e1b4b]">Made for different needs</h3><p class="mt-1 text-sm leading-6 text-slate-600">A growing collection of resources for learners, families, educators and organisations.</p></div></div>
-            <div class="flex gap-4"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700"><i class="fa-solid fa-arrows-rotate"></i></span><div><h3 class="font-extrabold text-[#1e1b4b]">Built to keep evolving</h3><p class="mt-1 text-sm leading-6 text-slate-600">We are expanding the platform carefully, with clarity about what is available now and what is still being developed.</p></div></div>
+
+        <!-- Right: Animated water bottle -->
+        <div class="order-1 flex justify-center lg:order-2">
+
+          <div class="glass-card relative w-full max-w-[530px] overflow-hidden rounded-[2.5rem] px-4 pb-7 pt-5 sm:px-8 sm:pb-10 sm:pt-8">
+
+            <!-- Visual header -->
+            <div class="relative z-10 flex items-center justify-between">
+              <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#0083B0]">
+                  A little refresh
+                </p>
+                <h2 class="display mt-1 text-lg font-black text-[#1e1b4b] sm:text-xl">
+                  Filling up something great.
+                </h2>
+              </div>
+
+              <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-50 text-xl text-[#0083B0]">
+                <i class="fa-solid fa-droplet"></i>
+              </span>
+            </div>
+
+            <!-- Bottle stage -->
+            <div class="bottle-scene">
+
+              <span class="water-drop-decoration left-[12%] top-[35%]"></span>
+              <span class="water-drop-decoration right-[12%] top-[45%]" style="animation-delay:-2s"></span>
+              <span class="water-drop-decoration left-[20%] bottom-[25%]" style="animation-delay:-1s"></span>
+              <span class="water-drop-decoration right-[20%] bottom-[20%]" style="animation-delay:-3s"></span>
+
+              <!-- Water pouring -->
+              <div class="pour-stream"></div>
+              <div class="pour-drop"></div>
+              <div class="pour-drop"></div>
+              <div class="pour-drop"></div>
+
+              <!-- Water splash -->
+              <div class="water-ripple"></div>
+              <div class="water-ripple"></div>
+
+              <!-- Bottle SVG -->
+              <svg
+                class="bottle"
+                viewBox="0 0 220 360"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="An animated transparent bottle filling with water"
+              >
+
+                <defs>
+                  <linearGradient id="glassGradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity=".8"/>
+                    <stop offset="45%" stop-color="#b8edfa" stop-opacity=".16"/>
+                    <stop offset="100%" stop-color="#74cce8" stop-opacity=".38"/>
+                  </linearGradient>
+
+                  <linearGradient id="waterGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#70e1fa"/>
+                    <stop offset="100%" stop-color="#0083B0"/>
+                  </linearGradient>
+
+                  <linearGradient id="capGradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#00B4DB"/>
+                    <stop offset="100%" stop-color="#0083B0"/>
+                  </linearGradient>
+
+                  <clipPath id="bottleClip">
+                    <path d="
+                      M84 66
+                      L84 90
+                      C84 104 48 111 42 137
+                      L29 188
+                      C23 212 21 240 21 267
+                      L21 305
+                      C21 326 35 337 56 337
+                      L164 337
+                      C185 337 199 326 199 305
+                      L199 267
+                      C199 240 197 212 191 188
+                      L178 137
+                      C172 111 136 104 136 90
+                      L136 66 Z
+                    "/>
+                  </clipPath>
+                </defs>
+
+                <!-- Bottle cap -->
+                <rect x="81" y="35" width="58" height="32" rx="8" fill="url(#capGradient)"/>
+                <path d="M84 42 H136 M84 49 H136 M84 56 H136" stroke="#ffffff" stroke-opacity=".5" stroke-width="2"/>
+                <rect x="89" y="64" width="42" height="9" rx="3" fill="#75cfe7"/>
+
+                <!-- Water inside bottle -->
+                <g clip-path="url(#bottleClip)">
+                  <rect x="15" y="337" width="190" height="0" class="bottle-water" id="water-level"/>
+
+                  <path
+                    class="water-wave"
+                    d="M20 240 Q45 229 70 240 T120 240 T170 240 T220 240"
+                  />
+
+                  <path
+                    d="M20 265 Q50 255 80 265 T140 265 T200 265 L210 350 L10 350 Z"
+                    fill="url(#waterGradient)"
+                    opacity=".55"
+                  />
+
+                  <circle cx="74" cy="280" r="4" fill="#ffffff" opacity=".5"/>
+                  <circle cx="145" cy="300" r="3" fill="#ffffff" opacity=".6"/>
+                  <circle cx="112" cy="320" r="5" fill="#ffffff" opacity=".4"/>
+                  <circle cx="165" cy="270" r="3" fill="#ffffff" opacity=".5"/>
+                </g>
+
+                <!-- Glass body -->
+                <path
+                  d="
+                    M84 66
+                    L84 90
+                    C84 104 48 111 42 137
+                    L29 188
+                    C23 212 21 240 21 267
+                    L21 305
+                    C21 326 35 337 56 337
+                    L164 337
+                    C185 337 199 326 199 305
+                    L199 267
+                    C199 240 197 212 191 188
+                    L178 137
+                    C172 111 136 104 136 90
+                    L136 66 Z
+                  "
+                  fill="url(#glassGradient)"
+                  stroke="#8bd8ed"
+                  stroke-width="3"
+                />
+
+                <!-- Glass highlights -->
+                <path class="bottle-highlight" d="M45 190 Q39 226 40 268 L40 300"/>
+                <path d="M177 175 Q187 218 185 268" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+
+                <path d="M54 125 Q110 110 166 125" stroke="#ffffff" stroke-width="2" fill="none" opacity=".5"/>
+
+                <!-- Brand-like detail -->
+                <rect x="53" y="190" width="114" height="65" rx="12" fill="#ffffff" fill-opacity=".65" stroke="#b5e8f4" stroke-width="1.5"/>
+                <text x="110" y="215" text-anchor="middle" font-size="13" font-weight="900" fill="#1e1b4b" font-family="Manrope, sans-serif">PLENTY</text>
+                <text x="110" y="231" text-anchor="middle" font-size="13" font-weight="900" fill="#0083B0" font-family="Manrope, sans-serif">HELP</text>
+                <path d="M79 239 H141" stroke="#00B4DB" stroke-width="1.5" opacity=".6"/>
+                <text x="110" y="249" text-anchor="middle" font-size="6" letter-spacing="1.2" fill="#64748b">FIND. LEARN. GROW.</text>
+
+              </svg>
+
+              <div class="bottle-shadow"></div>
+
+            </div>
+
+            <!-- Bottom visual information -->
+            <div class="relative z-10 rounded-2xl border border-cyan-100 bg-gradient-to-r from-cyan-50/90 to-blue-50/90 p-4 sm:p-5">
+
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-lg text-[#0083B0] shadow-sm">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+
+                <div>
+                  <p class="text-sm font-extrabold text-[#1e1b4b]">
+                    Refreshing. Improving. Growing.
+                  </p>
+                  <p class="mt-1 text-xs leading-5 text-slate-500">
+                    We're preparing something better for you.
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
           </div>
         </div>
+
       </div>
     </section>
 
-    <!-- Insights -->
-    <section id="insights" class="section-space bg-white">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div class="max-w-2xl"><span class="section-kicker"><i class="fa-regular fa-lightbulb"></i> Ideas & resources</span><h2 class="display mt-5 text-3xl font-black tracking-tight text-[#1e1b4b] sm:text-4xl">A little knowledge can take you <span class="gradient-text">further.</span></h2><p class="mt-3 text-base leading-7 text-slate-600">Explore practical topics connected to learning, digital tools and everyday organisation.</p></div>
-          <span class="text-sm font-semibold text-slate-400">PlentyHelp insights</span>
-        </div>
-        <div class="grid gap-6 md:grid-cols-3">
-          <article class="blog-card reveal overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-soft">
-            <div class="flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-cyan-500 to-blue-700 text-white"><i class="fa-solid fa-book-open-reader text-6xl opacity-90"></i></div>
-            <div class="p-6"><span class="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#0083B0]">Learning</span><h3 class="display mt-3 text-lg font-extrabold leading-snug text-[#1e1b4b]">Build a smarter BECE practice routine</h3><p class="mt-2 text-sm leading-6 text-slate-600">A consistent revision routine can help learners practise, identify gaps and build confidence.</p><span class="mt-5 inline-flex items-center gap-2 text-xs font-bold text-slate-400">Learning resource <i class="fa-solid fa-arrow-right"></i></span></div>
-          </article>
-          <article class="blog-card reveal overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-soft">
-            <div class="flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-500 to-teal-700 text-white"><i class="fa-solid fa-school-flag text-6xl opacity-90"></i></div>
-            <div class="p-6"><span class="text-[10px] font-extrabold uppercase tracking-[.15em] text-emerald-600">Education</span><h3 class="display mt-3 text-lg font-extrabold leading-snug text-[#1e1b4b]">Where digital tools can support schools</h3><p class="mt-2 text-sm leading-6 text-slate-600">Thoughtful digital workflows can help schools organise routine administrative tasks.</p><span class="mt-5 inline-flex items-center gap-2 text-xs font-bold text-slate-400">Education insight <i class="fa-solid fa-arrow-right"></i></span></div>
-          </article>
-          <article class="blog-card reveal overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-soft">
-            <div class="flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-violet-500 to-indigo-800 text-white"><i class="fa-solid fa-laptop-file text-6xl opacity-90"></i></div>
-            <div class="p-6"><span class="text-[10px] font-extrabold uppercase tracking-[.15em] text-violet-600">Digital life</span><h3 class="display mt-3 text-lg font-extrabold leading-snug text-[#1e1b4b]">Choose tools that solve real problems</h3><p class="mt-2 text-sm leading-6 text-slate-600">The best digital tool is one that makes a real task clearer, easier or more manageable.</p><span class="mt-5 inline-flex items-center gap-2 text-xs font-bold text-slate-400">Digital insight <i class="fa-solid fa-arrow-right"></i></span></div>
-          </article>
-        </div>
-      </div>
-    </section>
+    <!-- Bottom brand message -->
+    <footer class="relative z-10 border-t border-white/80 bg-white/55 px-5 py-6 backdrop-blur-xl sm:px-8">
 
-    <!-- FAQ -->
-    <section id="faq" class="section-space bg-[#F7FAFD]">
-      <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:gap-20 lg:px-8">
-        <div class="reveal">
-          <span class="section-kicker"><i class="fa-regular fa-circle-question"></i> Need to know</span>
-          <h2 class="display mt-5 text-3xl font-black tracking-tight text-[#1e1b4b] sm:text-4xl">A few helpful <span class="gradient-text">answers.</span></h2>
-          <p class="mt-4 text-base leading-7 text-slate-600">Here are some quick answers to common questions about using PlentyHelp.</p>
-          <a href="#solutions" class="mt-7 inline-flex items-center gap-2 font-extrabold text-[#0083B0] hover:text-[#1e1b4b]">Explore the solutions <i class="fa-solid fa-arrow-right text-xs"></i></a>
-        </div>
-        <div class="reveal space-y-3">
-          <div class="faq-item rounded-2xl border border-slate-200 bg-white">
-            <button class="faq-question flex w-full items-center justify-between gap-4 p-5 text-left" aria-expanded="false"><span class="font-extrabold text-[#1e1b4b]">What is PlentyHelp?</span><i class="faq-chevron fa-solid fa-chevron-down text-sm text-[#0083B0]"></i></button>
-            <div class="faq-answer"><div><p class="px-5 pb-5 text-sm leading-6 text-slate-600">PlentyHelp is a growing platform bringing together learning resources and practical digital tools for individuals, families, educators and organisations.</p></div></div>
-          </div>
-          <div class="faq-item rounded-2xl border border-slate-200 bg-white">
-            <button class="faq-question flex w-full items-center justify-between gap-4 p-5 text-left" aria-expanded="false"><span class="font-extrabold text-[#1e1b4b]">Do I need an account to use the BECE practice tests?</span><i class="faq-chevron fa-solid fa-chevron-down text-sm text-[#0083B0]"></i></button>
-            <div class="faq-answer"><div><p class="px-5 pb-5 text-sm leading-6 text-slate-600">The BECE practice tests are presented as a free resource that can be accessed without signing up. Open the test area to get started.</p></div></div>
-          </div>
-          <div class="faq-item rounded-2xl border border-slate-200 bg-white">
-            <button class="faq-question flex w-full items-center justify-between gap-4 p-5 text-left" aria-expanded="false"><span class="font-extrabold text-[#1e1b4b]">Are all the tools available now?</span><i class="faq-chevron fa-solid fa-chevron-down text-sm text-[#0083B0]"></i></button>
-            <div class="faq-answer"><div><p class="px-5 pb-5 text-sm leading-6 text-slate-600">Not yet. The BECE practice tests and Social Media File Downloader are currently available. Other solutions are marked as in development so visitors can easily distinguish planned features from live tools.</p></div></div>
-          </div>
-          <div class="faq-item rounded-2xl border border-slate-200 bg-white">
-            <button class="faq-question flex w-full items-center justify-between gap-4 p-5 text-left" aria-expanded="false"><span class="font-extrabold text-[#1e1b4b]">Can I use PlentyHelp on my phone or tablet?</span><i class="faq-chevron fa-solid fa-chevron-down text-sm text-[#0083B0]"></i></button>
-            <div class="faq-answer"><div><p class="px-5 pb-5 text-sm leading-6 text-slate-600">Yes. This landing page is designed to adapt to mobile phones, tablets, laptops and desktop screens.</p></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
+      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
 
-    <!-- Community updates (from Code B design) -->
-    <section id="community" class="relative overflow-hidden border-y border-slate-100 bg-gradient-to-br from-[#f1fbff] via-white to-[#f7f5ff] py-14 sm:py-18">
-      <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-[#0083B0]/10"></div>
-      <div class="pointer-events-none absolute -bottom-36 -left-20 h-72 w-72 rounded-full border border-[#7C3AED]/10"></div>
-      <div class="relative mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_auto] lg:px-8">
-        <div class="reveal max-w-2xl">
-          <span class="section-kicker">Be part of the community</span>
-          <h2 class="display mt-4 text-3xl font-black tracking-tight text-[#1e1b4b] sm:text-4xl">Don't miss the next PlentyHelp update.</h2>
-          <p class="mt-4 text-base leading-7 text-slate-600">Join our WhatsApp or Telegram channel to get the latest updates on new tools, learning resources, platform improvements and important announcements.</p>
-          <div class="mt-5 flex flex-wrap gap-3 text-xs font-bold text-slate-500">
-            <span class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 shadow-sm"><i class="fa-solid fa-bolt text-[#0083B0]"></i> New feature alerts</span>
-            <span class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 shadow-sm"><i class="fa-solid fa-book-open text-[#7C3AED]"></i> Useful resources</span>
-            <span class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 shadow-sm"><i class="fa-solid fa-bullhorn text-[#00A859]"></i> Platform announcements</span>
-          </div>
-        </div>
-        <div class="reveal grid w-full gap-3 sm:grid-cols-2 lg:w-[430px] lg:grid-cols-1">
-          <a href="https://whatsapp.com/channel/0029Vb8KkYL1dAw69MRESM1S" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-4 rounded-2xl border border-green-100 bg-white p-4 shadow-soft transition hover:-translate-y-1 hover:border-green-300 hover:shadow-lift">
-            <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#16a34a] text-2xl text-white shadow-lg shadow-green-900/15"><i class="fa-brands fa-whatsapp"></i></span>
-            <span class="min-w-0 flex-1"><span class="block font-display text-base font-black text-[#1e1b4b]">WhatsApp Channel</span><span class="mt-1 block text-xs leading-5 text-slate-500">Follow PlentyHelp for quick updates.</span></span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-sm text-green-600 transition group-hover:translate-x-1"></i>
-          </a>
-          <a href="https://t.me/plentyhelp" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-4 rounded-2xl border border-sky-100 bg-white p-4 shadow-soft transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-lift">
-            <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#229ED9] text-2xl text-white shadow-lg shadow-sky-900/15"><i class="fa-brands fa-telegram"></i></span>
-            <span class="min-w-0 flex-1"><span class="block font-display text-base font-black text-[#1e1b4b]">Telegram Channel</span><span class="mt-1 block text-xs leading-5 text-slate-500">Stay informed about what's new.</span></span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-sm text-sky-600 transition group-hover:translate-x-1"></i>
-          </a>
-        </div>
-      </div>
-    </section>
+        <p class="text-xs font-semibold text-slate-500">
+          &copy; <span id="current-year"></span> PlentyHelp. All rights reserved.
+        </p>
 
-    <!-- Closing CTA -->
-    <section class="relative isolate overflow-hidden bg-[#1e1b4b] py-16 sm:py-20">
-      <div class="absolute -right-20 -top-36 -z-10 h-96 w-96 rounded-full bg-cyan-500/20 blur-3xl"></div>
-      <div class="absolute -bottom-40 -left-20 -z-10 h-96 w-96 rounded-full bg-violet-500/20 blur-3xl"></div>
-      <div class="reveal mx-auto max-w-4xl px-4 text-center sm:px-6">
-        <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-cyan-100"><i class="fa-solid fa-sparkles"></i> Your next step starts here</span>
-        <h2 class="display mt-6 text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Find what you need.<br><span class="text-cyan-300">Learn something useful. Grow.</span></h2>
-        <p class="mx-auto mt-5 max-w-2xl text-base leading-7 text-blue-100 sm:text-lg">Explore the tools currently available on PlentyHelp and take a simple step forward today.</p>
-        <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <a href="{% url 'student_portal:bece_dashboard' %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 font-extrabold text-[#1e1b4b] shadow-lg transition hover:-translate-y-1 hover:bg-cyan-50">Start learning free <i class="fa-solid fa-arrow-right text-xs"></i></a>
-          <a href="#solutions" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-7 py-4 font-extrabold text-white transition hover:bg-white/15">View all solutions</a>
+        <div class="flex items-center gap-2 text-xs font-extrabold text-[#1e1b4b]">
+          <span>Find.</span>
+          <span class="text-[#0083B0]">Learn.</span>
+          <span class="text-[#00A859]">Grow.</span>
+          <i class="fa-solid fa-heart ml-1 text-rose-400"></i>
         </div>
+
       </div>
-    </section>
+
+    </footer>
+
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-[#11102f] text-white">
-    <div class="mx-auto max-w-7xl px-4 pb-7 pt-14 sm:px-6 lg:px-8">
-      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_.8fr_1fr] lg:gap-16">
-        <div>
-          <a href="#" class="inline-flex items-center gap-3">
-            <img src="https://ncctazjcffmpuniwctkz.supabase.co/storage/v1/object/public/user-uploads/PlentyHelp-Icon-Light.png" alt="PlentyHelp logo" class="h-11 w-auto">
-            <span class="display text-2xl font-extrabold tracking-tight"><span class="text-white">Plenty</span><span class="text-[#00B4DB]">Help</span></span>
-          </a>
-          <p class="mt-5 max-w-md text-sm leading-7 text-slate-400">A growing home for learning resources and practical digital tools. Helping people find what they need, learn with confidence and keep growing.</p>
-          <p class="mt-5 text-sm font-bold text-slate-300">Find<span class="text-[#00B4DB]">.</span> Learn<span class="text-[#00A859]">.</span> Grow<span class="text-[#9B83F4]">.</span></p>
-          <div class="mt-6"><p class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Join our update channels</p><div class="mt-3 flex flex-wrap gap-2">
-            <a href="https://whatsapp.com/channel/0029Vb8KkYL1dAw69MRESM1S" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:border-emerald-400/40 hover:bg-emerald-500/15 hover:text-white"><i class="fa-brands fa-whatsapp text-base text-[#25D366]"></i> WhatsApp</a>
-            <a href="https://t.me/plentyhelp" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-white"><i class="fa-brands fa-telegram text-base text-[#38BDF8]"></i> Telegram</a>
-          </div></div>
-        </div>
-        <div>
-          <h3 class="display text-sm font-extrabold uppercase tracking-wider text-white">Explore</h3>
-          <ul class="mt-5 space-y-3 text-sm text-slate-400">
-            <li><a href="#solutions" class="transition hover:text-cyan-300">Our solutions</a></li>
-            <li><a href="#how-it-works" class="transition hover:text-cyan-300">How it works</a></li>
-            <li><a href="#about" class="transition hover:text-cyan-300">About PlentyHelp</a></li>
-            <li><a href="#insights" class="transition hover:text-cyan-300">Insights</a></li>
-            <li><a href="#faq" class="transition hover:text-cyan-300">FAQs</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="display text-sm font-extrabold uppercase tracking-wider text-white">Available tools</h3>
-          <ul class="mt-5 space-y-3 text-sm text-slate-400">
-            <li><a href="{% url 'student_portal:bece_dashboard' %}" class="transition hover:text-cyan-300">Free CBT BECE Tests</a></li>
-            <li><a href="{% url 'social_media_file_extracter:social_media_home' %}" class="transition hover:text-cyan-300">Social Media Downloader</a></li>
-          </ul>
-          <p class="mt-5 text-xs leading-6 text-slate-500">More tools are being developed. Availability is shown on each solution card.</p>
-        </div>
-      </div>
-      <div class="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-center text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:text-left">
-        <p>&copy; <span id="current-year"></span> PlentyHelp. All rights reserved.</p>
-        <p>Designed to help you <span class="font-bold text-slate-300">Find. Learn. Grow.</span></p>
-      </div>
-    </div>
-  </footer>
-
-  <button id="back-to-top" class="fixed bottom-5 right-5 z-40 flex h-12 w-12 translate-y-5 items-center justify-center rounded-full bg-[#1e1b4b] text-white opacity-0 shadow-xl transition-all duration-300 hover:bg-[#0083B0]" aria-label="Back to top">
-    <i class="fa-solid fa-arrow-up"></i>
-  </button>
-
   <script>
-    // Mobile navigation
-    const menuToggle = document.getElementById('menu-toggle');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const menuIcon = document.getElementById('menu-icon');
+    // Automatically update copyright year
+    document.getElementById('current-year').textContent =
+      new Date().getFullYear();
 
-    function closeMenu() {
-      mobileMenu.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-      menuToggle.setAttribute('aria-label', 'Open navigation menu');
-      menuIcon.className = 'fa-solid fa-bars text-lg';
-      document.body.classList.remove('menu-open');
-    }
+    // Animate the water level inside the bottle
+    const waterLevel = document.getElementById('water-level');
 
-    menuToggle.addEventListener('click', () => {
-      const isOpen = mobileMenu.classList.toggle('open');
-      menuToggle.setAttribute('aria-expanded', String(isOpen));
-      menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
-      menuIcon.className = isOpen ? 'fa-solid fa-xmark text-xl' : 'fa-solid fa-bars text-lg';
-      document.body.classList.toggle('menu-open', isOpen);
-    });
+    let currentLevel = 0;
+    let increasing = true;
 
-    document.querySelectorAll('.mobile-link, #mobile-menu a').forEach(link => {
-      link.addEventListener('click', closeMenu);
-    });
+    function animateWater() {
+      if (!waterLevel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
 
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') closeMenu();
-    });
+      if (increasing) {
+        currentLevel += 0.18;
 
-    // Close the mobile menu if the viewport becomes desktop-sized.
-    window.addEventListener('resize', () => {
-      if (window.innerWidth >= 1024) closeMenu();
-    });
-
-    // Accessible FAQ accordion: one answer open at a time.
-    document.querySelectorAll('.faq-question').forEach(button => {
-      button.addEventListener('click', () => {
-        const item = button.closest('.faq-item');
-        const wasOpen = item.classList.contains('active');
-
-        document.querySelectorAll('.faq-item').forEach(other => {
-          other.classList.remove('active');
-          other.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
-        });
-
-        if (!wasOpen) {
-          item.classList.add('active');
-          button.setAttribute('aria-expanded', 'true');
+        if (currentLevel >= 75) {
+          currentLevel = 75;
+          increasing = false;
         }
-      });
-    });
+      } else {
+        currentLevel -= 0.18;
 
-    // Subtle entrance effects; content remains visible if reduced motion is preferred.
-    const revealItems = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
-      revealItems.forEach(item => revealObserver.observe(item));
-    } else {
-      revealItems.forEach(item => item.classList.add('visible'));
+        if (currentLevel <= 0) {
+          currentLevel = 0;
+          increasing = true;
+        }
+      }
+
+      const height = currentLevel * 2.1;
+      const y = 337 - height;
+
+      waterLevel.setAttribute('height', height);
+      waterLevel.setAttribute('y', y);
+
+      requestAnimationFrame(animateWater);
     }
 
-    // Back-to-top control.
-    const backToTop = document.getElementById('back-to-top');
-    window.addEventListener('scroll', () => {
-      const show = window.scrollY > 500;
-      backToTop.classList.toggle('opacity-0', !show);
-      backToTop.classList.toggle('translate-y-5', !show);
-      backToTop.classList.toggle('opacity-100', show);
-      backToTop.classList.toggle('translate-y-0', show);
-    }, { passive: true });
+    animateWater();
 
-    backToTop.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    });
-
-    // Current copyright year.
-    document.getElementById('current-year').textContent = new Date().getFullYear();
   </script>
+
 </body>
 </html>
